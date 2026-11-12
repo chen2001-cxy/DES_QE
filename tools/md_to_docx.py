@@ -1,26 +1,27 @@
-"""把 docs/19-第一阶段实验报告.md 转成 Word（python-docx）。
+"""把 docs/ 下的 Markdown 转成 Word（python-docx）。
 
-只处理报告里用到的 Markdown 子集：标题、段落、表格、代码块、列表、引用、行内粗体/代码。
+只处理文档里用到的 Markdown 子集：标题、段落、表格、代码块、列表、引用、行内粗体/代码。
+
+用法：
+    python tools/md_to_docx.py --src docs/19-第一阶段实验报告.md --dst out.docx
+默认：docs/19 → deliverables/stage1/第一阶段实验报告_重建版.docx
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 from pathlib import Path
 
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Pt, Cm
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "docs" / "19-第一阶段实验报告.md"
-DST = ROOT / "deliverables" / "19-第一阶段实验报告.docx"
-
 INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
 
 
-def set_east_asia(style_or_run, font_name="宋体") -> None:
+def set_east_asia(style_or_run, font_name: str = "宋体") -> None:
     rpr = style_or_run.element.get_or_add_rPr()
     rfonts = rpr.find(qn("w:rFonts"))
     if rfonts is None:
@@ -64,8 +65,8 @@ def flush_table(doc, rows: list[list[str]]) -> None:
     doc.add_paragraph()
 
 
-def main() -> None:
-    text = SRC.read_text(encoding="utf-8")
+def convert(src: Path, dst: Path) -> None:
+    text = src.read_text(encoding="utf-8")
     doc = Document()
 
     normal = doc.styles["Normal"]
@@ -139,9 +140,17 @@ def main() -> None:
             add_inline(p, line.strip())
         i += 1
 
-    DST.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(DST)
-    print("saved:", DST)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(dst)
+    print(f"{src.name} -> {dst}（{dst.stat().st_size / 1024:.1f} KB）")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--src", default="docs/19-第一阶段实验报告.md")
+    parser.add_argument("--dst", default="deliverables/stage1/第一阶段实验报告_重建版.docx")
+    args = parser.parse_args()
+    convert(ROOT / args.src, ROOT / args.dst)
 
 
 if __name__ == "__main__":
