@@ -138,7 +138,7 @@ DES_QE/
 ├─ pytest.ini              # testpaths = tests，避免误收集归档
 ├─ .gitignore
 ├─ configs/                # 5 个 YAML + README（主协议/主实验/分析/v1 对照）
-├─ docs/                   # 8 篇当前文档（00 01 02 03 09 15 18 19）；history/ 14 篇留档
+├─ docs/                   # 索引、协议、决策、台账、结果、报告、阅读路线
 ├─ reports/                # 当前结果（JSON/CSV）+ README
 ├─ scripts/                # 实验主链 01–06
 ├─ tools/                  # md_to_docx.py 等辅助工具

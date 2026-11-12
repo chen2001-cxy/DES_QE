@@ -64,7 +64,7 @@ python scripts/04_run_baselines.py            # ~7 min
 | `scripts/` | 实验主链 01–06 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
 | `tests/` | 51 个测试 |
-| `docs/` | 当前文档；`docs/history/` 为过程留档 |
+| `docs/` | 索引、协议、结果、报告与阅读路线 |
 | `reports/` | 结果 JSON/CSV；`reports/archive/` 为作废/被替代结果 |
 | `deliverables/stage1/` | 第一阶段正式交付物：报告 DOCX + PDF + MANIFEST |
 | `data/`、`data_processed/` | 原始数据与产物（不入库，见 `.gitignore`） |
