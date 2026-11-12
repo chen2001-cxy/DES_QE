@@ -94,7 +94,7 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 ## 5. 项目进度门闸
 
 - **第一阶段（截至 11-15）交付已完成**：可运行基线代码、第一组实验结果、数据协议与复现说明均已落盘；
-  正式结果见 `docs/18-第一组实验结果.md`，交付包在 `deliverables/stage1/`，测试 54 passed。
+  正式结果见 `docs/18-第一组实验结果.md`，交付包在 `deliverables/stage1/`；测试本地 54 passed，干净克隆 52 passed + 2 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），**不得**写成"高阶互补不存在"；
   严格验证与池规模/τ 敏感性属第二阶段（11/16 起）。现有 `reports/archive/05_combination_utility_full_*.json`
   由旧池定义脚本生成，第二阶段用新脚本重跑后替换。
@@ -147,21 +147,26 @@ DES_QE/
 └─ deliverables/stage1/    # 最终 DOCX + PDF + MANIFEST
 ```
 
-`data_processed/` 若必须提交，只保留 `README.md`（说明如何用 `02` 重建），不要提交 `.npz/.npy`。
+`data_processed/metr_la_v2/` 的数组、元数据、`runs/recon_fit/{params.json,climatology.npy}`
+与主线运行 `runs/baselines/full_06eab3e7_1230a740_cbb8527f/` **随仓库提交**（合计约 44 MB），
+保证下载后装好环境即可直接跑 `06`、`05 --smoke` 与测试；只有 v1 对照、旧运行与消融轨迹不提交。
 
 ### 8.2 不提交
 
 | 路径 | 原因 | 处理 |
 | --- | --- | --- |
 | `data/*.h5`、`data/sensor_graph/*.pkl`、`*.csv` | 原始数据 ~192 MB，外部公开可下载 | 已在 `.gitignore` |
-| `data_processed/**`（`.npz/.npy`） | ~98 MB，可由 `02`–`04` 重建 | 忽略，保留 `data_processed/README.md` |
+| `data_processed/metr_la/**`（v1 对照） | 旧协议，体积大 | 忽略 |
+| `data_processed/metr_la_v2/runs/baselines/{full_466e81c9…, full_06eab3e7_fe25…, full_rawablation…}/**` | 旧参数/旧运行/消融轨迹 | 忽略 |
+| `data_processed/metr_la_v2/runs/recon_fit/history/**` | 旧参数归档 | 忽略 |
+| `data_processed/metr_la_v2/runs/baselines/*.{npz,json}`（根下散落文件） | 早期单档试跑 | 忽略 |
 | `scratch/` | 已废弃的越界尝试，仅供本地审计 | 忽略；如需公开，先确认不含误引用 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/` | 缓存 | 已忽略 |
 | `.idea/`、`tmp/` | IDE 配置与临时目录 | 忽略 |
 
 ### 8.3 首次上传检查清单
 
-1. `git status` 中**不出现** `data/`、`data_processed/`、`scratch/`、缓存目录；
+1. `git status` 中**不出现** `data/*.h5`、`data/sensor_graph/*`、v1 对照、旧运行/消融轨迹、`scratch/`、缓存；
 2. `README.md` 的快速开始用固定 conda 环境（`conda activate <你的环境名>` 或 `conda run -n <你的环境名> python`）；
 3. `docs/00-索引.md` 与 `docs/` 实际文件一致；
 4. `reports/README.md` 标明哪些结果是当前、哪些是 legacy/superseded；
@@ -170,13 +175,14 @@ DES_QE/
 
 ### 8.4 建议命令
 
+仓库已初始化并推送到 `https://github.com/chen2001-cxy/QES_QE`（默认分支 `main`）。
+后续更新：
+
 ```powershell
-git init
-git add README.md AGENTS.md requirements.txt pytest.ini .gitignore configs docs reports scripts tools src tests deliverables data_processed/README.md
-git commit -m "DES_QE stage 1: data protocol, frozen reconstructor, baselines, bootstrap"
-git branch -M main
-git remote add origin <your-repo-url>
-git push -u origin main
+git add -A
+git commit -m "描述这次改动"
+git push
 ```
 
-如果确实需要公开数据产物，用 Git LFS 管理 `data_processed/**`，不要直接 `git add`。
+首次推送时若遇到 `couldn't create signal pipe`，说明当前 shell 被沙箱限制，需在普通 PowerShell 中执行。
+原始 h5 与 v1 对照不随仓库发布；需要重建数据时自行下载 METR-LA 放入 `data/`。
