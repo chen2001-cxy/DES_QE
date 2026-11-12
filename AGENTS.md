@@ -165,7 +165,7 @@ DES_QE/
 2. `README.md` 的快速开始用固定 conda 环境（`conda activate <你的环境名>` 或 `conda run -n <你的环境名> python`）；
 3. `docs/00-索引.md` 与 `docs/` 实际文件一致；
 4. `reports/README.md` 标明哪些结果是当前、哪些是 legacy/superseded；
-5. `pytest -q -p no:cacheprovider` 为 54 passed；
+5. `pytest -q -p no:cacheprovider`：本地含 v1 对照时 54 passed；仅仓库内容时 52 passed + 2 skipped；
 6. 提交前确认文档中没有硬编码的本机绝对路径（统一用 `conda run -n <你的环境名> python`）；
 
 ### 8.4 建议命令
