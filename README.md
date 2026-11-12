@@ -75,7 +75,7 @@ python scripts/04_run_baselines.py            # ~7 min
 - 数据协议：`docs/02-预处理与交接说明.md`
 - 决策登记：`docs/03-分叉决策登记表.md`
 - 状态台账：`docs/09-状态台账.md`
-- 正式报告：`docs/19-第一阶段实验报告.md`
+- 正式报告：`deliverables/stage1/第一阶段实验报告.docx`
 
 ## 6. 常见问题
 

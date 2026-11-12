@@ -5,7 +5,7 @@
 以及以 "min" 开头的公式行 → Word 原生公式对象（OMML）。
 
 用法：
-    python tools/md_to_docx.py --src docs/19-第一阶段实验报告.md --dst out.docx
+    python tools/md_to_docx.py --src <输入.md> --dst <输出.docx>
 """
 
 from __future__ import annotations
@@ -234,8 +234,8 @@ def convert(src: Path, dst: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--src", default="docs/19-第一阶段实验报告.md")
-    parser.add_argument("--dst", default="deliverables/stage1/第一阶段实验报告.docx")
+    parser.add_argument("--src", required=True)
+    parser.add_argument("--dst", required=True)
     args = parser.parse_args()
     convert(ROOT / args.src, ROOT / args.dst)
 
