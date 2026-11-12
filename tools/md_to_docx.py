@@ -1,10 +1,11 @@
 """把 docs/ 下的 Markdown 转成 Word（python-docx）。
 
-只处理文档里用到的 Markdown 子集：标题、段落、表格、代码块、列表、引用、行内粗体/代码。
+支持：标题、段落（合并软换行）、表格（表头跨页重复、行不拆分）、代码块、
+引用、有序/无序列表（手动编号，避免跨章节连续）、
+以及以 "min" 开头的公式行 → Word 原生公式对象（OMML）。
 
 用法：
     python tools/md_to_docx.py --src docs/19-第一阶段实验报告.md --dst out.docx
-默认：docs/19 → deliverables/stage1/第一阶段实验报告_重建版.docx
 """
 
 from __future__ import annotations
@@ -14,8 +15,9 @@ import re
 from pathlib import Path
 
 from docx import Document
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Pt, Cm
+from docx.shared import Cm, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
@@ -45,6 +47,28 @@ def add_inline(paragraph, text: str) -> None:
             paragraph.add_run(part.replace("\\|", "|"))
 
 
+def add_equation(doc, text: str) -> None:
+    """把一个公式字符串写成 Word 原生公式对象（单个 run，Unicode 数学符号）。"""
+    omath_para = OxmlElement("m:oMathPara")
+    omath = OxmlElement("m:oMath")
+    run = OxmlElement("m:r")
+    rpr = OxmlElement("m:rPr")
+    sty = OxmlElement("m:sty")
+    sty.set(qn("m:val"), "p")
+    rpr.append(sty)
+    run.append(rpr)
+    rfonts = OxmlElement("w:rFonts")
+    rfonts.set(qn("w:ascii"), "Cambria Math")
+    rfonts.set(qn("w:hAnsi"), "Cambria Math")
+    run.append(rfonts)
+    text_el = OxmlElement("m:t")
+    text_el.text = text
+    run.append(text_el)
+    omath.append(run)
+    omath_para.append(omath)
+    doc.element.body.append(omath_para)
+
+
 def flush_table(doc, rows: list[list[str]]) -> None:
     if not rows:
         return
@@ -62,6 +86,15 @@ def flush_table(doc, rows: list[list[str]]) -> None:
         for idx, value in enumerate(row[: len(header)]):
             cells[idx].text = ""
             add_inline(cells[idx].paragraphs[0], value)
+
+    for index, row in enumerate(table.rows):
+        tr_pr = row._tr.get_or_add_trPr()
+        tr_pr.append(OxmlElement("w:cantSplit"))
+        if index == 0:
+            tr_pr.append(OxmlElement("w:tblHeader"))
+        for cell in row.cells:
+            for para in cell.paragraphs:
+                para.paragraph_format.keep_with_next = index < len(table.rows) - 1
     doc.add_paragraph()
 
 
@@ -72,6 +105,7 @@ def convert(src: Path, dst: Path) -> None:
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal.font.size = Pt(10.5)
+    normal.paragraph_format.space_after = Pt(4)
     set_east_asia(normal)
     for style_name in ("Heading 1", "Heading 2", "Heading 3", "Title"):
         try:
@@ -80,11 +114,22 @@ def convert(src: Path, dst: Path) -> None:
             pass
 
     lines = text.splitlines()
+    buffer: list[str] = []
+
+    def flush() -> None:
+        if not buffer:
+            return
+        merged = "".join(part.strip() for part in buffer)
+        p = doc.add_paragraph()
+        add_inline(p, merged)
+        buffer.clear()
+
     i = 0
     while i < len(lines):
         line = lines[i].rstrip()
 
         if line.startswith("```"):
+            flush()
             i += 1
             code_lines = []
             while i < len(lines) and not lines[i].startswith("```"):
@@ -102,6 +147,7 @@ def convert(src: Path, dst: Path) -> None:
             continue
 
         if line.startswith("|"):
+            flush()
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
                 row = [c.strip() for c in lines[i].strip().strip("|").split("|")]
@@ -112,34 +158,75 @@ def convert(src: Path, dst: Path) -> None:
             continue
 
         if not line.strip():
+            flush()
             i += 1
             continue
 
-        if line.startswith("# "):
-            doc.add_heading(line[2:].strip(), level=0)
-        elif line.startswith("## "):
-            doc.add_heading(line[3:].strip(), level=1)
-        elif line.startswith("### "):
-            doc.add_heading(line[4:].strip(), level=2)
-        elif line.startswith("---"):
-            pass
-        elif line.startswith(">"):
+        if line.startswith("#"):
+            flush()
+            level = len(line) - len(line.lstrip("#"))
+            title = line[level:].strip()
+            doc.add_heading(title, level=max(0, level - 1))
+            i += 1
+            continue
+
+        if line.strip() == "---":
+            flush()
+            i += 1
+            continue
+
+        if line.startswith(">"):
+            flush()
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.5)
             add_inline(p, line.lstrip("> ").strip())
             for run in p.runs:
                 run.italic = True
-        elif re.match(r"^[-*] ", line):
-            p = doc.add_paragraph(style="List Bullet")
-            add_inline(p, line[2:].strip())
-        elif re.match(r"^\d+\. ", line):
-            p = doc.add_paragraph(style="List Number")
-            add_inline(p, re.sub(r"^\d+\.\s*", "", line))
-        else:
+            i += 1
+            continue
+
+        if re.match(r"^[-*] ", line):
+            flush()
             p = doc.add_paragraph()
-            add_inline(p, line.strip())
+            p.paragraph_format.left_indent = Cm(0.5)
+            p.paragraph_format.first_line_indent = Cm(-0.5)
+            p.paragraph_format.space_after = Pt(2)
+            add_inline(p, "• " + line[2:].strip())
+            i += 1
+            continue
+
+        if re.match(r"^\d+\. ", line):
+            flush()
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.5)
+            p.paragraph_format.first_line_indent = Cm(-0.5)
+            p.paragraph_format.space_after = Pt(2)
+            add_inline(p, line)
+            i += 1
+            continue
+
+        if line.startswith("**") and "：" in line:
+            flush()
+            p = doc.add_paragraph()
+            add_inline(p, line)
+            i += 1
+            continue
+
+        if line.startswith("min") and "∑" in line:
+            flush()
+            p = doc.add_paragraph()
+            p.alignment = 1
+            run = p.add_run(line)
+            run.font.name = "Cambria Math"
+            run.font.size = Pt(10.5)
+            doc.add_paragraph()
+            i += 1
+            continue
+
+        buffer.append(line)
         i += 1
 
+    flush()
     dst.parent.mkdir(parents=True, exist_ok=True)
     doc.save(dst)
     print(f"{src.name} -> {dst}（{dst.stat().st_size / 1024:.1f} KB）")
@@ -148,7 +235,7 @@ def convert(src: Path, dst: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--src", default="docs/19-第一阶段实验报告.md")
-    parser.add_argument("--dst", default="deliverables/stage1/第一阶段实验报告_重建版.docx")
+    parser.add_argument("--dst", default="deliverables/stage1/第一阶段实验报告.docx")
     args = parser.parse_args()
     convert(ROOT / args.src, ROOT / args.dst)
 

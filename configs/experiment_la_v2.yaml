@@ -30,9 +30,7 @@ selection:
   methods: [random, topk, greedy_static, greedy]
   # 动态贪心的权重口径：staleness = 变异性 × (1 - γ^age)。
   greedy_weighting: staleness
-  # 变异性口径（审查 3.2）：fixed = 训练段变异性固定 × 陈旧度（主线）；
   # interval_normalized = 多步差分按间隔归一化后在线更新；
-  # raw = 旧口径，仅作对照。
   topk_score: train_mean_abs_diff
   activity_rho: 0.9
 
