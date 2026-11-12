@@ -1,0 +1,6377 @@
+
+===== PAGE 1 =====
+Published as a conference paper at ICLR 2025
+ONDESIGNINGGENERAL ANDEXPRESSIVEQUANTUMGRAPHNEURALNETWORKS WITHAPPLICATIONS TOMILP I
+NSTANCE
+R
+EPRESENTATION
+Xinyu Ye
+1
+, Hao Xiong
+1
+, Jianhao Huang
+1
+, Ziang Chen
+2
+, Jia Wang
+1
+, Junchi Yan
+1
+∗
+1. Shanghai Jiao Tong University, Shanghai, China.
+2. Massachusetts Institute of Technology, Massachusetts, United States.
+{
+xinyu
+ye,taxuexh,huang
+jh2021
+}
+@sjtu.edu.cn
+ziang@mit.edu,
+{
+jiawang,yanjunchi
+}
+@sjtu.edu.cn
+A
+BSTRACTGraph-structured data is ubiquitous, and graph learning models have recently beenextended to address complex problems like mixed-integer linear programming(MILP). However, studies have shown that the vanilla message-passing basedgraph neural networks (GNNs) suffer inherent limitations in learning MILP in-stance representation, i.e., GNNs may map two different MILP instance graphsto the same representation. In this paper, we introduce an expressive quantumgraph learning approach, leveraging quantum circuits to recognize patterns that aredifficult for classical methods to learn. Specifically, the proposed General QuantumGraph Learning Architecture (GQGLA) is composed of a node feature layer, agraph message interaction layer, and an optional auxiliary layer. Its generalityis reflected in effectively encoding features of nodes and edges while ensuringnode permutation equivariance and flexibly creating different circuit structures forvarious expressive requirements and downstream tasks. GQGLA is well suitedfor learning complex graph tasks like MILP representation. Experimental resultshighlight the effectiveness of GQGLA in capturing and learning representations forMILPs. In comparison to traditional GNNs, GQGLA exhibits superior discrimina-tive capabilities and demonstrates enhanced generalization across various probleminstances, making it a promising solution for complex graph tasks.
+1 I
+NTRODUCTIONMixed-integer linear programming (MILP) serves as a general optimization formulation appli-cable to diverse real-world optimization scenarios, such as transportation (Schouwenaars et al.,2001), scheduling (Floudas & Lin, 2005b), and production planning (Askari-Nasab et al., 2011).
+Figure 1: A pair ofGNN-intractableMILPsG
+1andG
+2.(a)is feasible and(b)is infeasible. Althoughtheir edge connectivity and feasibility are different,GNNs embed them into the same representation.MILP aims to minimize a linear objective func-tion while adhering to linear constraints. Apartfrom the classic non-learning solvers that of-ten resort to heuristics, recent learning-basedmodels have been actively studied, and graphneural networks (GNNs) are considered a suit-able backbone to represent the mappings forMILP instances in various stages of MILP solv-ing processes (Khalil et al., 2022; Gupta et al.,2022; Wang et al., 2023; Li et al., 2025). AMILP instance can be regarded as a weightedbipartite graph with node features, as illus-trated in Fig. 1 and Fig. 2. Due to the beneficialproperty of GNN, permutations on variables orconstraints of a MILP do not essentially change
+∗Correspondence author who is also affiliated with Shanghai Innovation Institute. Work was partly supportedby NSFC (62222607), Shanghai Municipal Science and Technology Major Project (2021SHZDZX0102).
+1
+
+===== PAGE 2 =====
+Published as a conference paper at ICLR 2025
+Table 1: Comparison of QNNs forclassicalgraph data on several aspects: whether the models provideimplementable circuits, enjoy permutation equivariance, consider multi-dimensional node or edgefeatures, utilize quantum (Q) layers or classical (C) layers, and the manner of readout. Compared toother methods, our proposed model addresses multiple aspects, can be applied to both node-level andgraph-level tasks, and achieves advantage validation over GNNs in learning graph representations.
+Method
+Quantum Circuit
+Embodied
+Permutation
+Equivariance
+Attribute Layer Readout Application
+QGNN (Verdon et al., 2019)
+% !
+Q Tomography
+Learning Hamiltonian Dynamics
+& Graph Isomorphism Classification
+QGCN (Zheng et al., 2021)
+! %
+Node & Edge Q Estimation Image Classification
+egoQGNN (Ai et al., 2022)
+! %
+Node Q & C Tomography Graph Classification
+EQGC (Mernyei et al., 2022)
+% !
+Node Q & C Estimation
+Synthetic Cycle Graph Classification
+Ours
+! !
+Node & Edge Q Estimation
+Graph Classification & Regression
+the problem itself. This can prevent the model from overfitting the variable/constraint orders in thetraining data. However, a recent study (Chen et al., 2023) revealed that the classical GNNs based onthe message-passing mechanism suffer fundamental limitations in graph representation, especiallyfor MILP graphs,i.e., GNNs do not have sufficient power to distinguish some different instances.Specifically, as shown in Fig. 1, two different MILP instances can be eventually embedded intothe identical representation by GNNs, thus failing to predict the feasibility of MILP. Moreover, inreal-world scenarios, there are numerous MILPs that GNNs cannot distiguish (Chen et al., 2023),which means that practitioners using GNNs may not benefit from this.As we can see, classical GNNs face fundamental limitations in learning graph representation. Toovercome this challenge, we turn to quantum machine learning (QML), which is an emerging fieldthat combines the power of quantum computing with the capabilities of machine learning. QMLhas shown immense potential in recent years, such as recognizing patterns that are intractable usingclassical methods (Biamonte et al., 2017). In this paper, we aim to associate nodes with qubits andedges with quantum entanglement, investigating graph structures that are indistinguishable fromclassical GNNs and exploring effective approaches for constructing quantum graph neural networks.Designing a quantum learning framework for unstructured data, such as graph data, is still in itsnascent stages. Although some quantum neural networks (Verdon et al., 2019; Zheng et al., 2021; Aiet al., 2022; Mernyei et al., 2022; Yan et al., 2023) designed to handle graph data have been proposed,they struggle to effectively apply to complex graph tasks such as MILP graphs because they failto address the following challenges simultaneously.i)Since complex graph data usually containsnode and edge features, it is important to design a reasonable node/edge feature encoding strategythat enables the quantum circuit to utilize these features to learn effective node representations.ii)As mentioned earlier, classic GNNs possess the beneficial property ofpermutation equivariance.However, designing a quantum circuit that conforms to permutation equivariance is nontrivial andrequires careful design.iii)Unlike building hybrid classical-quantum layers, designing full quantumcircuits for classical graph data and verifying them in practical graph tasks is challenging. Moreover,we provide a detailed discussion of related works in Appendix A and Table 1 here as a summary.To tackle the above challenges, we propose ageneral quantum graph learning architecture namedGQGLA. This method aims to provide a quantum solution for complex graph tasks like learningMILP representation and to demonstrate superior discriminative power over classical GNNs. Thegenerality of GQGLA is reflected in the following five aspects.i)GQGLA can encode node and edgefeatures. We design learnable features associated with each feature and flexible encoding schemes tobetter learn node representations.ii)With the proposed parameter-sharing strategy, all the layers inGQGLA possess the beneficial property of permutation equivariance, and we provide the theoreticalproof in Sec. 4.3.iii)GQGLA can incorporate an optional auxiliary layer to enhance the expressivepower of the model.iv)The types of quantum gates in GQGLA are adjustable under our configurationprinciple, allowing flexible use across different scenarios.v)By designing different measurementlayers, GQGLA can be applied to graph tasks at various levels, such as graph classification, graphregression, and node property prediction.
+We summarize the main contributions:1)To explore the potential of quantum machine learning for learning graph-structured data, we presenta general quantum graph learning architecture (GQGLA). The method is based on fully quantumcircuits compatible with current devices and is capable of effectively encoding the features of nodesand edges while ensuring node permutation equivariance. GQGLA can flexibly create different circuit2
+
+===== PAGE 3 =====
+Published as a conference paper at ICLR 2025
+structures to meet various expressive requirements and downstream tasks. Moreover, we theoreticallyprove the permutation equivariance of GQGLA.2)We implement GQGLA in an application for learning MILP representation, which is evaluated onthree tasks: predicting feasibility, the optimal value, and the optimal solution. Numerical experimentsdemonstrate the advantage of GQGLA over classic GNNs in learning MILP representations. GQGLAhas better discriminative power to handle GNN-intractable MILPs. It also shows that GQGLA hasbetter generalization and uses fewer parameters.3)The superior discriminative power of GQGLA over GNNs not only provides a promising solutionfor more challenging graph tasks but also shows the practicability of current quantum machinelearning methods. This will encourage further exploration of the potential of QNNs over theirclassical counterparts.
+2 P
+RELIMINARIESWe provide the basics of quantum computing and quantum machine learning in a simple andunderstandable way in Appendix B, ensuring that readers with a background in linear algebra but notfamiliar with quantum computing can gain a basic understanding of the quantum technologies usedin our paper. The matrix forms of all quantum gates mentioned in the paper are provided in Table 9.Next, we will introduce the specific form of MILP graphs and the types of MILP datasets.
+2.1 MILP G
+RAPHS AND THE
+L
+IMITATION OF
+C
+LASSIC
+GNN
+S
+Graph Representation for MILPs.
+An instance is defined as follows
+A
+∈
+R
+p
+×
+q
+,
+b
+∈
+R
+p
+,
+c
+∈
+R
+q
+:
+min
+x
+∈
+R
+q
+c
+⊤
+x,
+s.t.
+Ax
+◦
+b, l
+≤
+x
+≤
+u, x
+i
+∈
+Z
+,
+∀
+i
+∈
+I,
+(1)
+Figure 2: A weighted bipartite graph of a MILPinstance.v
+iis the variable node associated withfeaturef
+V
+iands
+jindicates the constraint node asso-ciated with featuref
+S
+j. The edge betweenv
+iands
+jmeans thej-th constraint involves thei-th variable.wherelandurepresent the upper and lowerbounds on variables, wherel
+∈
+(
+R
+∪ {−∞}
+)
+q,u
+∈
+(
+R
+∪ {
++
+∞}
+)
+qand◦ ∈ {≤
+,
+=
+,
+≥}
+p. Con-sistent with Chen et al. (2023), the mathe-matical operators{≤
+,
+=
+,
+≥}are mapped intonumerical value{
+0
+,
+1
+,
+2
+}, respectively.I
+⊆
+{
+1
+,
+· · ·
+, q
+}represents the index set of integervariables. Thefeasible solutionis defined asthe setX
+fea
+=
+{
+x
+∈
+R
+q
+|
+Ax
+◦
+b, l
+≤
+x
+≤
+u, x
+i
+∈
+Z
+,
+∀
+i
+∈
+I
+}, whileX
+fea
+=
+∅means the MILP problem isinfeasible. Fea-sible MILPs have anoptimal objective valuey
+obj
+= inf
+{
+c
+⊤
+x
+|
+x
+∈
+X
+fea
+}. If there existsˆ
+x
+∈
+X
+feasuch thatc
+⊤
+ˆ
+x
+≤
+c
+⊤
+x,∀
+x
+∈
+X
+fea,thenˆ
+xis anoptimal solution. Nevertheless, the optimal solution may not always exist because the op-timal objective value can be arbitrarily good, where the MILP problem isunboundedand categorizedas feasible with an optimal objective value of−∞. Following the protocol in Gasse et al. (2019) andChen et al. (2023), we formulate MILP as aweighted bipartite graphto interpret variable-constraintrelationships, as illustrated in Fig. 2. The vertex set isV
+∪
+S, whereV
+=
+{
+v
+1
+,
+· · ·
+, v
+i
+,
+· · ·
+, v
+q
+}withv
+irepresenting thei-th variable andS
+=
+{
+s
+1
+,
+· · ·
+, s
+j
+,
+· · ·
+, s
+p
+}withs
+jrepresenting thej-thconstraint. The edge connectedv
+iands
+jhas weightA
+i,j. Based on Eq. (1), the vertexv
+i
+∈
+Visassociated with a feature vectorf
+V
+i
+= (
+c
+i
+, l
+i
+, u
+i
+, ϵ
+i
+), whereϵ
+i
+∈ {
+0
+,
+1
+}represents whether variablev
+itakes an integer value. The vertexs
+jis equipped with a two-dimensional vectorf
+S
+j
+= (
+b
+j
+,
+◦
+j
+).There is no edge between vertices in the same vertex set (VorS). The weighted bipartite graph withnode features is named an
+MILP-induced graph
+or
+MILP graph
+.Classic GNNs may Fail on General MILPs.Recall that Chen et al. (2023) has shown that GNNsmay embed two different (one feasible and one not) MILPs into an identical embedding. In fact, thereare infinitely many pairs of MILP instances that can puzzle GNNs. Therefore, Chen et al. (2023) callthis class of MILPs that confuse GNNs asfoldable
+MILPs, while the rest of the MILPs are namedunfoldable
+MILPs. In this paper, we refer to them asGNN-intractableMILPs andGNN-tractableMILPs, respectively. Fig. 1 gives an example of a pair of MILPs in the GNN-intractable MILPdataset. In this case,f
+V
+i
+= (1
+,
+0
+,
+1
+,
+1), for allv
+i
+∈
+Vandf
+S
+j
+= (1
+,
+=), for alls
+j
+∈
+S. All edge3
+
+===== PAGE 4 =====
+Published as a conference paper at ICLR 2025
+Figure 3: The overall architecture of our GQGLA. The node feature layer encodes and learns nodefeatures into the quantum circuit, and the graph message interaction layer contains a variable updatelayer and a constraint update layer. The auxiliary layer is optional and is used to enhance the model’scapacity. All layers are designed to preserve the equivariance of the node permutation.weights are equal to 1, which means that the only difference between the two bipartite graphs lies inthe connectivity of edges. However, these two MILP instances have different feasibility. Fig. 1 (a) isfeasible, e.g.x
+= (0
+,
+1
+,
+0
+,
+1
+,
+0
+,
+1)is a feasible solution, while Fig. 1 (b) is infeasible as there are nointeger decision variables that can satisfy the equality constraint2(
+x
+1
++
+x
+2
++
+x
+3
+) = 3. Appendix E.1illustrates why GNN has no ability to distinguish between them. The limitation of GNNs means thatdirectly applying GNNs to represent general MILPs may fail.
+3 G
+ENERAL
+Q
+UANTUM
+G
+RAPH
+L
+EARNING
+A
+RCHITECTUREFig. 3 shows the overall framework of GQGLA, which consists of the node feature layer, graphmessage interaction layer, auxiliary layer, and measurement layer. The first three layers form ablock. After the block is iteratively repeatedΓtimes, Pauli-Z measurement is performed. Thissection introduces the design details of each layer in GQGLA using MILP graphs as an example.The next section presents how GQGLA can be applied to various levels of graph tasks of MILP anddemonstrates its permutation equivariance and discriminative power.
+3.1 N
+ODE
+F
+EATURE
+L
+AYER
+Figure 4: Node features are encoded into the circuitusing angle encoding, and each feature is associatedwith a trainable parameter to learn the node repre-sentation. For node permutation equivariance, thesame feature dimension (e.g.,c
+1andc
+2) shares theidentical trainable parameter (
+i.e.
+,
+α
+t,
+1
+).Fig. 4 (a) exemplifies a node feature layer withtwo variable nodes and two constraint nodes.The variable nodesv
+ihave four features(
+c
+i
+, l
+i
+, u
+i
+, ϵ
+i
+), and the constraint nodess
+jhavetwo features(
+b
+j
+,
+◦
+j
+). Suppose that each qubitencodes two features, as shown in Fig. 4 (c).Specifically,W
+(
+θ
+)andD
+(
+θ
+)represent twodifferenttypes of single-qubit quantum gates,including{
+R
+X
+(
+θ
+)
+, R
+Y
+(
+θ
+)
+, R
+Z
+(
+θ
+)
+}, whereθindicates the parameter of the gate. We cansetθas either trainable parameters or a con-stant to encoded. The selection principle ofsingle-qubit quantum gates (W
+(
+θ
+)andD
+(
+θ
+))will be described in Sec. 3.4. In this case, thefirst qubit encodes the featuresc
+1andl
+1, andthe second qubit encodes the featuresu
+1andϵ
+1. That is, the first two qubits are used torepresent the nodev
+1. When fewer features are encoded on each qubit, more qubits are used torepresent a node, resulting in a richer node representation. However, this also leads to increasedmodel complexity, so we setωas a hyperparameter to denote the maximum number of features thateach qubit can encode, balancing the speed and accuracy. Fig. 4 shows the case whereω
+= 2, andwe also provide another illustration ofω
+= 4in Fig. 8 in Appendix. Moreover, the same featuredimension (e.g.,c
+1andc
+2) shares the identicaltrainableparameter (i.e.,α
+t,
+1in theW
+(
+c
+1
++
+α
+t,
+1
+)andW
+(
+c
+2
++
+α
+t,
+1
+)). In other words, the trainable parameters are related only to the feature dimension, notto the permutation of the nodes. Thereby, even if the order of nodes changes (e.g., encoding nodev
+2using the first two qubits), each node’s features are assigned the same trainable parameters, ensuringthat the learned node feature representation remains invariant. In this way, the node feature layer canpreserve the node permutation equivariance, see Sec. 4.3 for proof. The node feature layer encodes4
+
+===== PAGE 5 =====
+Published as a conference paper at ICLR 2025
+Figure 5: The quantum graph message interaction layer.(a)Variable update layer. Controlled-Kgates are used to learn the information interaction between variable nodes and constraint nodes, whilecontrolled-G
+(
+θ
+)gates are utilized to learn the internal interaction between qubits representing thesame variable nodes.(b)Constraint update layer. Controlled-Kgates are turned upside down and arefollowed byG
+(
+θ
+)gates to update the representation of constraint nodes.(c)Omitted node featurelayers and graph message interaction layers.
+(d)
+Measurement layer using Pauli-Z measurement.
+all variable features
+H
+V
+∈
+R
+q
+×
+4
+and constraint features
+H
+S
+∈
+R
+p
+×
+2
+can be defined as:
+U
+x
+(
+H, α
+t
+) =
+U
+W
+(
+c, u, b, α
+t
+)
+U
+D
+(
+l, ϵ,
+◦
+, α
+t
+)
+.
+(2)
+3.2 Q
+UANTUM
+G
+RAPH
+M
+ESSAGE
+I
+NTERACTION
+L
+AYERWe employ two-qubit quantum gates to entangle the qubits representing two nodes connected byan edge. By harnessing the mechanism of quantum entanglement, we can learn the informationinteraction in MILP graphs. Fig. 5 exemplifies the graph message interaction layer for the MILPgraph in Fig. 4 (a), which contains three edges. Specifically, this layer includes two parts: the variableupdate layer and the constraint update layer. We set the two-qubit quantum gates as controlled-K
+(
+θ
+)
+∈ {
+R
+X
+(
+θ
+)
+, R
+Y
+(
+θ
+)
+, R
+Z
+(
+θ
+)
+}. In the variable update layer, the control qubit of controlled-K
+(
+θ
+)gate is the constraint node, and its target qubit is the variable node. Different edges share an identicaltrainable parameterβ
+t, as illustrated in the first three gates in Fig. 5 (a). In this case, one variablenode is represented by two qubits. Interestingly, the order of controlled-Kgates can be arbitrarydue to the character of bipartite graphs,i.e., whether the controlled-K
+(
+A
+11
++
+β
+)or the controlled-K
+(
+A
+22
++
+β
+)is applied first does not change the unitary of theU
+·
+Klayer. We refer to this property asedge permutation invariance. In the MILP graph, the edge feature is the edge weight, but GQGLAcan also be applied to cases with multi-dimensional edge features, as illustrated in Fig. 9 in theAppendix. Moreover, the controlled-Ggate is applied to these two qubits to learn the interactionofinternalinformation within one node, where controlled-G
+(
+θ
+)
+∈ {
+CR
+X
+(
+θ
+)
+, CR
+Y
+(
+θ
+)
+, CR
+Z
+(
+θ
+)
+}.In the constraint update layer, the controlled-Kgates are turned upside down and are followed byG
+(
+θ
+)gates to update the feature representation of constraint nodes. The selection principle ofKandGgates will be described in Sec. 3.4. The unitary of thet-th graph message interaction layer canbe represented byU
+g
+(
+A, β
+t
+) =
+U
+gv
+(
+A, β
+t
+)
+·
+U
+gs
+(
+A, β
+t
+), with formulas shown in Eq. 10. We alsoprovide a simple and intuitive explanation in Appendix D.2.4. Furthermore, we theoretically provethe node permutation invariance of this layer in Sec. 4.3.
+3.3 A
+UXILIARY
+L
+AYERTo further enhance the expressiveness of the model, inspired by Wu et al. (2021), we introducean optional auxiliary layer, which can facilitate the interaction of information within the graph.Specifically, each auxiliary qubit is connected to all other nodes through symmetric two-qubit gates
+R
+ZZ
+(
+γ
+). In this way, the model can increase the width and number of parameters. For the two qubitsrepresenting one variable, trainable parametersγ
+t,
+1andγ
+t,
+2are assigned, while the parameterγ
+t,
+3isassigned to the qubit representing constraints. The unitary of the auxiliary layer is defined asU
+a
+(
+γ
+t
+).We can choose a varying number of auxiliary qubits based on the requirements of different tasks. Thenode feature layer, graph message interaction layer, and auxiliary layer are regarded as a block. Afteriterating this block
+Γ
+times, the unitary matrix of the overall circuit is equal to
+U
+qgl
+(
+A, H,
+Θ) =
+Γ
+t
+=1
+U
+x
+(
+H, α
+t
+)
+U
+g
+(
+A, β
+t
+)
+U
+a
+(
+γ
+t
+)
+,
+(3)
+where
+Θ
+contains all trainable parameters
+α, β
+, and
+γ
+.
+5
+
+===== PAGE 6 =====
+Published as a conference paper at ICLR 2025
+3.4 C
+ONFIGURATION
+P
+RINCIPLE OF
+GQGLAIn GQGLA, the quantum gatesW
+(
+θ
+)
+, D
+(
+θ
+)
+, K
+(
+θ
+)
+,andG
+(
+θ
+)are selected from{
+R
+X
+(
+θ
+)
+, R
+Y
+(
+θ
+)
+,
+R
+Z
+(
+θ
+)
+}
+=
+{
+exp(
+−
+i
+θσ
+x
+)
+,
+exp(
+−
+i
+θσ
+y
+)
+,
+exp(
+−
+i
+θσ
+z
+)
+}, where{
+σ
+x
+, σ
+y
+, σ
+z
+}are Pauli matrices form abasis for the real vector space of2
+×
+2Hermitian matrices.{
+i
+σ
+x
+,
+i
+σ
+y
+,
+i
+σ
+z
+}form a basis for the realLie algebrasu
+(2), which exponentiates to the special unitary groupSU
+(2). When two quantum gatesare adjacent in GQGLA, they are expected to be of different types. This enables the encoding ofvarious features or trainable parameters on different bases, thereby enriching the information encodedin the circuit and preventing the quantum circuit from confusing different features. There are sixpossible configurations of GQGLA, which are summarized in Table 10.
+4 GQGLA
+WITH APPLICATION TO
+MILPAs the application of GQGLA, predicting feasibility, optimal objective value, and optimal solution ofMILP graphs can be regarded as the task of graph classification, graph regression, and node propertyprediction, respectively. As we can see, learning the MILP representation is a sufficiently complextask that fully utilizes GQGLA, thereby comprehensively showcasing its capabilities.
+4.1 M
+EASUREMENT
+L
+AYERAs shown in Fig. 5 (d), we add a measurement layer at the end of the quantum circuit. Afterthe measurement operation, the quantum information can be translated into classical information.In the measurement layer, we measure only the first qubit representing each node using Pauli-Zmeasurement. That is, forqvariable nodes andpconstraint nodes, GQGLA outputsq
++
+presults.The output of the GQGLA is defined asΦ(
+A, H,
+Θ) =
+{⟨
+0
+|
+U
+†
+qgl
+(
+A, H,
+Θ)
+O
+i
+U
+qgl
+(
+A, H,
+Θ)
+|
+0
+⟩}
+q
++
+p
+i
+=1
+,whereO
+irepresentsi-th observable. For predicting the feasibility and optimal value of MILPgraphs, we defineϕ
+fea
+(
+A, H
+) =
+q
++
+p
+i
+=1
+Φ(
+A, H,
+Θ
+fea
+)
+i,ϕ
+obj
+(
+A, H
+) =
+q
++
+p
+i
+=1
+Φ(
+A, H,
+Θ
+obj
+)
+i
+.Forpredicting the optimal solution, we defineϕ
+sol
+(
+A, H
+) =
+{
+Φ(
+A, H,
+Θ
+sol
+)
+i
+}
+q
+i
+=1. As can be seen, thethree tasks use the same circuit structure of GQGLA but employ different trainable parameters anddifferent ways to utilize the information obtained by measurements.
+4.2 T
+RAINING AND
+T
+ESTINGFor predicting the feasibility,ˆ
+y
+fea
+=
+ϕ
+fea
+(
+A, H
+), we utilize the negative log-likelihood as the lossto train GQGLA. In the testing, we set an indicator function
+I
+ˆ
+y
+fea
+>
+1
+/
+2
+:
+I
+ˆ
+y
+fea
+>
+1
+/
+2
+=
+0
+,
+ˆ
+y
+fea
+≤
+1
+/
+2
+1
+,
+ˆ
+y
+fea
+>
+1
+/
+2
+(4)to calculate theerror rate:1
+M
+(
+M
+m
+=1
+y
+m
+fea
+·
+I
+m
+ˆ
+y
+fea
+>
+1
+/
+2
+), whereMindicates the number of testedMILP instances, to evaluate the number of correct predictions for feasibility.For predicting the optimal solutions,ˆ
+y
+sol
+=
+λϕ
+sol
+(
+A, H
+), whereλis the maximum range ofvariables of the training sample,i.e.,max
+{{{
+abs
+(
+l
+e
+i
+)
+, abs
+(
+u
+e
+i
+)
+}
+q
+i
+=1
+}
+E
+e
+=1
+}. We use themean squareerror
+as the training and testing metric:
+1
+Mq
+M
+−
+1
+m
+=0
+∥
+y
+sol
+−
+ˆ
+y
+m
+sol
+∥
+2
+2
+, where
+y
+m
+sol
+is the ground truth.For predicting the optimal values,ˆ
+y
+obj
+=
+δλϕ
+obj
+(
+A, H
+), whereδ
+= max
+{{{
+c
+e
+i
+}
+q
+i
+=1
+}
+E
+e
+=1
+}is themaximum range of coefficients of training sample. We also use themean square errorto train orevaluate,
+i.e.
+,
+1
+M
+M
+−
+1
+m
+=0
+(
+y
+m
+obj
+−
+ˆ
+y
+m
+obj
+)
+2
+.
+4.3 P
+ERMUTATION
+E
+QUIVARIANCE AND
+I
+NVARIANCEPermutation equivariance and invariance are fundamental requirements for graph neural networks. Inthis section, we will demonstrate that the proposed quantum graph learning architecture possessesthese desirable properties. LetG
+= (
+A,
+H
+V
+,
+H
+S
+)represent a MILP graph withqvariable nodesandpconstraint nodes.π
+qandπ
+pare the permutations of variable nodes and constraint nodes,respectively.Λ
+q
+∈
+B
+q
+×
+qandΛ
+p
+∈
+B
+p
+×
+pare permutation matrices representing a permutationπ
+qandπ
+p, respectively. Additionally, we define a permutationπ
+q
++
+pon the(
+q
++
+p
+)elements to indicatethe overall permutation on all nodes of the MILP graph.Λ
+q
++
+pis the permutation matrix of the6
+
+===== PAGE 7 =====
+Published as a conference paper at ICLR 2025
+permutationπ
+q
++
+p.
+Λis theunitaryrepresentation ofπ
+q
++
+p, which indicates the permutation of qubitsrepresenting nodes. Based on this, we give the definition of a permutation equivariant circuit.
+Defintion 1.(Permutation Equivariant Circuit).A parameterized quantum circuitUispermutation equivariant for MILP graphs
+(
+A,
+H
+V
+,
+H
+S
+)
+if it satisfies
+U
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ) =
+Λ
+†
+·
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+·
+Λ
+,
+(5)whereΛ
+qandΛ
+pare the permutation matrices for permutationπ
+q
+∈ S
+qandπ
+p
+∈ S
+p,respectively.
+Λ
+∈
+B
+2
+n
+×
+2
+n
+is the unitary of permutation
+π
+q
++
+p
+.Appendix D.1 provides the formulation and detailed explanation of Definition 1. After measuring thequantum circuit, we can consider the model to be a mappingϕ
+∈
+R
+q
++
+p. According to Definition 1,we can obtain the permutation equivariance of the mapping.
+Defintion 2.(Permutation Equivariant Mapping).A mappingϕ
+(
+·
+)
+∈
+R
+q
++
+pis permutationequivariant for MILP graphs
+(
+A,
+H
+V
+,
+H
+S
+)
+if it satisfies
+ϕ
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+) = Λ
+q
++
+p
+·
+ϕ
+(
+A,
+H
+V
+,
+H
+S
+)
+,
+(6)
+where
+Λ
+q
++
+p
+is the permutation matrix representing the permutation
+π
+q
++
+p
+, i.e.,
+Λ
+q
++
+p
+=
+Λ
+q
+0
+0 Λ
+p
+∈
+B
+(
+q
++
+p
+)
+×
+(
+q
++
+p
+)
+.It indicates that the mapping result after node permutationϕ
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+)is equal to the result ofapplying the permutationπ
+q
++
+pto the original resultϕ
+(
+A,
+H
+V
+,
+H
+S
+). In addition, we can aggregate theresult of the permutation equivariant mapping as a value to obtain the other mappingκ
+∈
+R. Themapping is permutation invariant if changing the order of inputs does not alter the mapping output.
+Defintion 3.(Permutation Invariant Mapping).A mappingκ
+(
+·
+)
+∈
+Ris permutation invariantfor MILP graphs if it satisfies
+κ
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+) =
+κ
+(
+A,
+H
+V
+,
+H
+S
+)
+.
+Theorem 1.In the proposed GQGLA, the circuitU
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)is a permutation equiv-ariant circuit. After Pauli-Z measurement, the output of the circuitΦ(
+A, H,
+Θ
+sol
+) =
+ϕ
+sol
+(
+A, H
+)is a permutation equivariant mapping.ϕ
+fea
+(
+A, H
+) =
+q
++
+p
+i
+=1
+Φ(
+A, H,
+Θ
+fea
+)
+iandϕ
+obj
+(
+A, H
+) =
+q
++
+p
+i
+=1
+Φ(
+A, H,
+Θ
+obj
+)
+i
+are permutation invariant mapping.Appendix D.2 provides a detailed proof of Theorem 1, offering theoretical guarantees of permutationequivariance and invariance for our proposed GQGLA.
+4.4 S
+UPERIOR
+D
+ISCRIMINATIVE
+P
+OWER OVER
+GNN
+SAs mentioned earlier, Chen et al. (2023) have shown that GNNs may fail to distinguish two MILPgraphs, which is because of the fundamental limitations of GNNs. Xu et al. (2018) have shownthat GNNs areat mostas powerful as the Weisfeiler-Lehman (WL) test (Weisfeiler & Leman,1968) in distinguishing graph structures. However, as the WL test iteratively updates the label ofvertices in a graph only based on the label of their neighboring vertices, if two graphs exhibit subtlestructural differences not reflected in the degree of vertices or the patterns of local neighbors, theWL test will fail to distinguish between these two graphs, as shown in Fig. 1. See Appendix E.1for a detailed explanation of why GNN fails on the MILPs. By contrast, benefiting from quantumentanglement between nodes, GQGLA can capture the difference in edge connectivity betweentwo MILP graphs. Different edges result in variations in graph-message interaction layerU
+k,i.e.,exp
+(
+−
+i
+(
+(
+i,j
+)
+∈E
+A
+i,j
+(
+I
+−
+σ
+z
+)
+i
+P
+K
+q
++
+j
+))
+. We give the detailed proof in Appendix E.2.
+5 E
+XPERIMENTSIn the experimental section, we compare the performance between classical GNNs and quantummachine learning algorithms on the learning representation of MILP graphs. The construction of theMILP dataset is in line with Chen et al. (2023) (see details in Appendix G). We use Adam (Kingma &7
+
+===== PAGE 8 =====
+Published as a conference paper at ICLR 2025
+Table 2: Performance Comparison on the GNN-tractable MILP dataset.
+Feasibility
+(Rate of Error
+↓
+)
+/
+10
+−
+2
+Optimal Value
+(MSE
+↓
+)
+/
+10
+−
+2
+Optimal Solution
+(MSE
+↓
+)
+/
+10
+−
+1
+MILP-GNN
+(Chen et al., 2023)
+# E.Size 4 6 8
+4 6 8
+16 24 32
+Train
+6.72
+±
+0.17
+5.42
+±
+0.21
+4.29
+±
+0.12
+1.52
+±
+0.04
+1.12
+±
+0.06
+0.66
+±
+0.03
+7.84
+±
+0.21
+6.39
+±
+0.26
+5.47
+±
+0.15
+Test
+7.96
+±
+0.19
+6.74
+±
+0.20
+5.62
+±
+0.11
+2.35
+±
+0.07
+1.64
+±
+0.05
+1.76
+±
+0.04
+8.82
+±
+0.27
+7.57
+±
+0.21
+6.31
+±
+0.25
+GQGLA
+# Block 4 6 8
+6 8 10
+8 10 12
+Train
+7.22
+±
+0.11
+6.53
+±
+0.13
+5.57
+±
+0.08
+1.10
+±
+0.04
+1.00
+±
+0.02
+0.98
+±
+0.01
+6.10
+±
+0.14
+5.79
+±
+0.10
+5.70
+±
+0.09
+Test
+7.34
+±
+0.12
+6.65
+±
+0.12
+5.74
+±
+0.09
+1.26
+±
+0.05
+1.13
+±
+0.03
+1.11
+±
+0.02
+6.37
+±
+0.11
+6.03
+±
+0.08
+5.99
+±
+0.07
+Ba, 2014) with an initial learning rate of0
+.
+1to find the optimal parameters of GQGLA, and batch sizeis set at16. Experiments are performed on a single machine with 4 2.20GHz CPUs and four NVIDIAA100 GPU. The source code is written using TorchQuantum (Wang et al., 2022a), a PyTorch-basedlibrary for quantum computing, which can simulate quantum circuits with up to 26 qubits. In Table 10of Appendix F, the performance of all possible types of GQGLA are compared, and we finally select(
+W
+(
+θ
+)
+, D
+(
+θ
+)
+, K
+(
+θ
+)
+, G
+(
+θ
+)) = (
+R
+X
+(
+θ
+)
+, R
+Z
+(
+θ
+)
+, R
+Y
+(
+θ
+)
+, R
+Z
+(
+θ
+))
+for the following experiments.
+5.1 C
+OMPARISON WITH
+C
+LASSICAL
+GNN
+SWe first compare the GNN used in Chen et al. (2023) named MILP-GNN as it is designed for MILP.Our GQGLA model has a hyperparameter to control the number of circuit parameters,i.e., the numberof blocksT. MILP-GNN also has a hyperparameter embedding sizedcontrolling the number ofparameters. We vary these two hyperparameters separately for evaluation.Experiments on GNN-intractable MILP Dataset.GNN-intractable MILPs contain many pairsof WL indistinguishable graphs that cannot be distinguished by classic GNNs (Chen et al., 2023).Here, we randomly generate2
+,
+000GNN-intractable MILPs with12variables and6constraints, andthere are1
+,
+000feasible MILPs while the others are infeasible. The error rate serves as the evaluationcriterion for predicting the feasibility of GNN-intractable MILPs. We compare our GQGLA withthe classical GNNs,i.e., MILP-GNN (Chen et al., 2023) and MILP-GNN with random features.
+Figure 6:Comparison on GNN-intractableMILPs.GNNrefers to MILP-GNN (Chen et al.,2023), andGNN + Rand. feat.indicates the MILP-GNN with random features.MILP-GNN with random features is proposedby Chen et al. (2023) to alleviate the limitations ofthe original GNN by appending random features tothe MILP graphs. As shown in Fig. 6, the error rateof MILP-GNN is highest regardless of the embed-ding size, as it cannot distinguish GNN-intractableMILPs. Although MILP-GNN with random featurescan improve performance, it achieves the best whenthe embedding size is32, which will cost30,565parameters. Moreover, adding random features maycause additional issues,i.e., changing the feasibilityor solution of the original problem, resulting in thechange of ground truth of the dataset. In contrast,GQGLA can capture the edge connectivity of GNN-intractable MILPs, so it can achieve accurate testresults with just4blocks,i.e.,48parameters. Theresults show that GQGLA has better discriminativepower than GNNs with fewer parameters.Experiments on GNN-tractable MILP Dataset.We further compare our GQGLA and MILP-GNNon the GNN-tractable MILPs that GNNs can distinguish. We randomly generate8
+,
+290GNN-tractableMILPs with four variables and four constraints, with feasible and infeasible MILPs each accountingfor half. The experiments evaluate the rate of error in predicting the feasibility and the mean squarederror (MSE) of predicting optimal values and optimal solutions of MILPs. As reported in Table 2,as the embedding size increases, the training error of MILP-GNN decreases, but its generalizationerror on the test set increases. The reason is that GNN-tractable datasets are challenging, with diversetraining and test sets, making it difficult for MILP-GNN to generalize well on the test set. In contrast,our GQGLA benefits from quantum mechanisms, leading to better generalization performance.Comparison with Advanced GNNs.We utilize the PyG (PyTorch Geometric) library1to extendmore GNN models into frameworks suitable for MILP graphs. We modify each GNN to update
+1
+https://pytorch-geometric.readthedocs.io/en/latest/
+8
+
+===== PAGE 9 =====
+Published as a conference paper at ICLR 2025
+Table 4:Comparison between different quantum models onpredicting the feasibility of MILPs.
+HEA
+(Kandala et al., 2017)
+QGCN
+(Zheng et al., 2021)
+GQGLA (ours)
+Train
+0.4613
+±
+0.024
+0.3419
+±
+0.015
+0.1086
+±
+0.008
+Test
+0.4665
+±
+0.020
+0.3475
+±
+0.018
+0.1127
+±
+0.012
+Table 5:
+Performance changes as the num-
+ber of auxiliary qubits increases on predict-
+ing optimal solution.
+#
+Aux. qubits 0 1 2 3
+Train 0.6580 0.6166
+0.5694
+0.6099
+Test 0.6853 0.6410
+0.5993
+0.6354
+variable nodes and constraint nodes using different weights. Table 3 compares our methods withGAT (Graph Attention Network) (Veliˇckovi´c et al., 2018), GATv2 (Brody et al., 2022), and GraphTransformer (Shi et al., 2021),w.r.tthe accuracy of feasibility prediction on GNN-intractable andGNN-tractable datasets. As we can see, in the GNN-tractable dataset, our method remains competitivewith advanced GNNs, achieving nearly the best results, and advanced GNNs still struggle with GNN-intractable datasets, whereas our model is more effective.
+5.2 C
+OMPARISON WITH
+O
+THER
+Q
+UANTUM
+A
+LGORITHMSTable 3:Comparison of GQGLA and other GNNs onthe GNN-intractable and GNN-tractable dataset.
+Embedding Size
+/
+#
+Blocks
+2 4 6 8
+GNN-tractable
+dataset
+GAT 0.856 0.926 0.930 0.940
+GATv2 0.914 0.927 0.936 0.943
+Graph Transformer 0.875 0.914 0.920 0.930
+MILP-GNN 0.872 0.910 0.911 0.902
+GQGLA 0.933 0.936 0.942 0.946
+GNN-intractable
+dataset
+GAT 0.500 0.500 0.500 0.500
+GATv2 0.500 0.500 0.500 0.500
+Graph Transformer 0.500 0.500 0.500 0.500
+MILP-GNN 0.500 0.500 0.500 0.500
+GQGLA 0.987 0.998 1.000 1.000
+Recall in Table 1 that most quantum GNNs havenot considered edge features, which yet are vitalfor solving MILP. Therefore, we only compareQGNNs that consider edge features, e.g. the quan-tum graph CNN (QGCN) (Zheng et al., 2021).We also compare a problem-agnostic, hardware-efficient ansatz (HEA) (Kandala et al., 2017). Thecircuit structure of HEA is typically fixed, mak-ing it unable to encode the edge information of agraph, yet can encode the node feature informa-tion of the graph. Table 4 reports the error rates onthe GNN-tractable MILP dataset with three vari-ables and three constraints. In this MILP dataset,QGCN requires more qubits to compute than GQGLA. Moreover, we set the number of parametersfor all quantum models to 96. The results show that the problem-agnostic ansatz cannot effectivelylearn from graph data. Although QGCN is a problem-inspired ansatz and designs an equivariantgraph convolution layer, their pooling layers violate permutation invariance, leading to performancedegradation in predicting MILP feasibility. By contrast, GQGLA ensures permutation invariancewith better performance.
+5.3 A
+BLATION
+S
+TUDYTable 5 investigates the contribution of auxiliary layers to GQGLA, which shows the perfor-mance of GQGLA in predicting the optimal solution with an increasing number of auxiliaryqubits. The results indicate that increasing the number of auxiliary qubits can enhance per-formance, yet there may exist an optimal threshold for a specific problem scale. We canselect appropriate auxiliary qubits to enhance performance for tasks of different complexity.Table 6:
+Ablation study
+w.r.t
+our components.
+Repeated
+Encoding
+Syn. Encoding
+Learning
+Double
+Interaction
+Train Test
+% % %
+0.0924 0.0953
+% % !
+0.0876 0.0898
+! % !
+0.0708 0.0726
+! % %
+0.0738 0.0765
+! ! %
+0.0623 0.0659
+! ! !
+0.0557 0.0574
+Furthermore, we delve into the individual compo-nents that shape GQGLA’s design, as shown in Ta-ble 6.Repeated encodingrefers to encoding featuresat every block.Synchronous encoding and learningrefers to adding features and learnable parametersas new learnable parameters.Double interactionrefers to using a constraint and a variable layer in thegraph message interaction layer. All configurationsemploy the same number of parameters. Resultsindicate that these three components are useful.
+5.4COMPARISON WITH HIGHER ORDERGNNSWe conducted experiments on BREC (Wang & Zhang, 2024) to evaluate expressiveness, com-pared to higher order GNNs, including subgraph-based methods NGNN (Zhang & Li, 2021),DS-GNN (Bevilacqua et al., 2022) and KP-GNN (Feng et al., 2022), k-WL hierarchy-basedmodelsδ-k-LGNN (Morris et al., 2020) and PPGN (Maron et al., 2019), random modelDropGNN (Papp et al., 2021), Transformer-based model Graphormer (Ying et al., 2021), andsubstructure-based model GSN (Bouritsas et al., 2022). TheBasicdataset in BREC consists of9
+
+===== PAGE 10 =====
+Published as a conference paper at ICLR 2025
+Table 7:
+Performance comparison of GNNs on BREC.
+Method Basic Regular Extension
+NGNN (Zhang & Li, 2021) 0.983 0.343 0.59
+DS-GNN (Bevilacqua et al., 2022) 0.967 0.343 1.0
+KP-GNN (Feng et al., 2022) 1.0 0.757 0.98
+δ
+-k-LGNN (Morris et al., 2020) 1.0 0.357 1.0
+PPGN (Maron et al., 2019) 1.0 0.357 1.0
+DropGNN (Papp et al., 2021) 0.867 0.293 0.820
+Graphormer (Ying et al., 2021) 0.267 0.086 0.41
+GSN (Bouritsas et al., 2022) 1.0 0.707 0.95
+Ours 1.0 0.964 1.0
+1-WL-indistinguishable graphs generatedthrough exhaustive search and is designedto be non-regular. TheRegulardataset con-tains regular graphs, further divided intosimple regular graphs and strongly regulargraphs, where 1-WL and 3-WL test fail,respectively. Including 4-vertex conditiongraphs and distance-regular graphs furtherincreases the dataset’s complexity. TheEx-tensiongraphs bridge the gap between 1-WLand 3-WL, offering a more granular comparison for evaluating models beyond 1-WL. We employReliable Paired Comparison (RPC) (Wang & Zhang, 2024) to verify if GNNs can produce distinctoutputs for a pair of graphs. Table 7 shows that the proposed GQGLA not only achieves goodperformance on the Basic and Extension datasets but also outperforms other classical methods on thechallenging Regular dataset.
+6 T
+HE COMPLEXITY AND SCALABILITY OF
+GQGLAFor a graph withNnodes andEedges, the node feature encoding layer involvesO
+(
+N
+)qubits andO
+(
+N
+)single-qubit gates, while the graph message interaction layer introducesO
+(
+E
+)two-qubit gates.For a circuit withTblocks, the total number of gates scales asO
+(
+T
+(
+N
++
+E
+)). However, in thecurrent NISQ era, both real quantum devices and classical simulators have a limited number of qubits.Therefore, inspired by how classical GNN algorithms handle large graph computations with limitedresources, we have presented S-GQGLA to process large graphs with limited qubits. Specifically, wefirst employ the graph sampling technique GraphSAINT (Zeng et al., 2020) to extract appropriatelyconnected subgraphs, then apply our GQGLA model to these subgraphs and combine the obtainedinformation of these subgraphs together so that the training process overall learns information of thefull graph. In this way, for a graph withNnodes, we can samplemsubgraphs for training, with eachsubgraph using at most
+k
+qubits.Table 8:Accuracy comparison of S-GQGLA onthree graph classification datasets.
+Methods PROTEINS PTC
+GraphSAGE 75.9 ± 3.2 63.9 ± 7.7
+GIN 76.20 ± 2.8 64.6 ± 7.0
+GAT 74.70 ± 2.2 66.70 ± 5.1
+PPGN 76.66 ± 5.6 62.94 ± 6.6
+QS-CNN 78.2 ± 4.6 66.0 ± 4.4
+Deep-WL-SGN 76.78 ± 2.4 65.88 ± 5.1
+U2GNN 78.53 ± 4.1 69.63 ± 3.6
+SEG-BERT 77.20 ± 3.1 68.86 ± 4.2
+S-GQGLA (Ours)
+91.64 ± 3.1 68.57 ± 2.9
+Table 8 shows the performance of GQGLA on threecommonly used graph classification datasets, PRO-TEINS and PTC. Among them, the number of nodes isup to 620 at most. We extract appropriately connectedsubgraphs with at most 14 nodes, which can be pro-cessed using our 14-qubit GQGLA with 6 blocks. Allsubgraphs are input as a batch into the GQGLA, andwe combine their results to predict the classification ofthe full graph. We compare S-GQGLA with message-passing based GNNs GraphSAGE (Hamilton et al.,2017), GIN (Xu et al., 2018), and GAT (Veliˇckovi´cet al., 2018), subgraph-based methods PPGN (Maronet al., 2019), QS-CNN (Zhang et al., 2019) and Deep-WL-SGN (Xuan et al., 2019), and Transformer-basedmethods SEG-BERT (Zhang, 2020) and U2GNN (Nguyen et al., 2022a). S-GQGLA can achieve thebest performance on PROTEINS, and slightly worse than U2GNN and SEG-BERT on PTC.
+7 C
+ONCLUSIONThis paper introduces an expressive quantum graph learning framework aimed at addressing complexgraph structural data, such as learning the MILP graph representation. Our proposed framework,GQGLA, uses the synchronous encoding and learning module to handle node and edge features, andpresents a parameter-sharing mechanism and a carefully designed graph information interaction layer.We theoretically prove that GQGLA possesses permutation equivariance and invariance for nodes andedges. Moreover, the proposed graph information interaction layer leverages quantum entanglementto model the edges, enabling the capture of graph patterns that are challenging for classical methods.Numerical experiments demonstrate that our approach can overcome the fundamental limitationsof traditional GNNs, achieving superior performance on MILP tasks that include GNN-intractablegraphs. GQGLA also offers flexibility in configuration for general graphs, and the results of theBREC dataset highlight the generality and separating power of GQGLA.
+10
+
+===== PAGE 11 =====
+Published as a conference paper at ICLR 2025
+R
+EFERENCESXing Ai, Zhihong Zhang, Luzhe Sun, Junchi Yan, and Edwin Hancock. Towards quantum graphneural networks:an ego-graph learning approach.
+arXiv preprint arXiv:2201.05158
+, 2022.Hooman Askari-Nasab, Y Pourrahimian, E Ben-Awuah, and S Kalantari. Mixed integer linearprogramming formulations for open pit production scheduling.Journal of Mining Science, 47:338–359, 2011.Tianyi Bao, Qitian Wu, Zetian Jiang, Yiting Chen, Jiawei Sun, and Junchi Yan. Graph out-of-distribution detection goes neighborhood shaping. InForty-first International Conference onMachine Learning
+, 2024.Tianyi Bao, Xinyu Ye, Hang Ruan, Chang Liu, Wenjie Wu, and Junchi Yan. Beyond circuitconnections: A non-message passing graph transformer approach for quantum error mitigation. InThe Thirteenth International Conference on Learning Representations
+, 2025.Beatrice Bevilacqua, Fabrizio Frasca, Derek Lim, Balasubramaniam Srinivasan, Chen Cai, GopinathBalamurugan, Michael M Bronstein, and Haggai Maron. Equivariant subgraph aggregationnetworks. In
+International Conference on Learning Representations
+, 2022.Jacob Biamonte, Peter Wittek, Nicola Pancotti, Patrick Rebentrost, Nathan Wiebe, and Seth Lloyd.Quantum machine learning.
+Nature
+, 549(7671):195–202, 2017.Giorgos Bouritsas, Fabrizio Frasca, Stefanos Zafeiriou, and Michael M Bronstein. Improving graphneural network expressivity via subgraph isomorphism counting.IEEE Transactions on PatternAnalysis and Machine Intelligence
+, 45(1):657–668, 2022.Shaked Brody, Uri Alon, and Eran Yahav. How attentive are graph attention networks? InProceedingsof the International Conference on Learning Representations
+, 2022.Ziang Chen, Jialin Liu, Xinshang Wang, and Wotao Yin. On representing mixed-integer linearprograms by graph neural networks. InProceedings of the International Conference on LearningRepresentations
+, 2023.Jiarui Feng, Yixin Chen, Fuhai Li, Anindya Sarkar, and Muhan Zhang. How powerful are k-hopmessage passing graph neural networks.Advances in Neural Information Processing Systems, 35:4776–4790, 2022.Christodoulos A. Floudas and Xiaoxia Lin. Mixed integer linear programming in process scheduling:Modeling, algorithms, and applications.Annals of Operations Research, 139(1):131–162, Oct2005a. ISSN 1572-9338.Christodoulos A Floudas and Xiaoxia Lin. Mixed integer linear programming in process scheduling:Modeling, algorithms, and applications.
+Annals of Operations Research
+, 139:131–162, 2005b.Bernard Fortz and Michael Poss. An improved benders decomposition applied to a multi-layernetwork design problem.
+Operations research letters
+, 37(5):359–364, 2009.Maxime Gasse, Didier Ch´etelat, Nicola Ferroni, Laurent Charlin, and Andrea Lodi. Exact combi-natorial optimization with graph convolutional neural networks.Proceedings of the Advances inNeural Information Processing Systems
+, 32, 2019.Xueshi Guo, Casper R Breum, Johannes Borregaard, Shuro Izumi, Mikkel V Larsen, Tobias Gehring,Matthias Christandl, Jonas S Neergaard-Nielsen, and Ulrik L Andersen. Distributed quantumsensing in a continuous-variable entangled network.
+Nature Physics
+, 16(3):281–284, 2020.Prateek Gupta, Elias B Khalil, Didier Chet´elat, Maxime Gasse, Yoshua Bengio, Andrea Lodi, andM Pawan Kumar. Lookback for learning to branch.
+arXiv preprint arXiv:2206.14987
+, 2022.Will Hamilton, Zhitao Ying, and Jure Leskovec. Inductive representation learning on large graphs.Advances in neural information processing systems
+, 30, 2017.
+11
+
+===== PAGE 12 =====
+Published as a conference paper at ICLR 2025
+Ali Javadi-Abhari, Matthew Treinish, Kevin Krsulich, Christopher J Wood, Jake Lishman, JulienGacon, Simon Martiel, Paul D Nation, Lev S Bishop, Andrew W Cross, et al. Quantum computingwith qiskit.
+arXiv preprint arXiv:2405.08810
+, 2024.Abhinav Kandala, Antonio Mezzacapo, Kristan Temme, Maika Takita, Markus Brink, Jerry M. Chow,and Jay M. Gambetta. Hardware-efficient variational quantum eigensolver for small moleculesand quantum magnets.
+Nature
+, 549(7671):242–246, sep 2017.Elias B Khalil, Christopher Morris, and Andrea Lodi. Mip-gnn: A data-driven framework for guidingcombinatorial solvers. InProceedings of the AAAI Conference on Artificial Intelligence, pp.10219–10227, 2022.Diederik P Kingma and Jimmy Ba. Adam: A method for stochastic optimization.arXiv preprintarXiv:1412.6980
+, 2014.Martin Larocca, Fr´ed´eric Sauvage, Faris M Sbahi, Guillaume Verdon, Patrick J Coles, and MarcoCerezo. Group-invariant quantum machine learning.
+PRX Quantum
+, 3(3):030341, 2022.Junde Li and Swaroop Ghosh. Scalable variational quantum circuits for autoencoder-based drugdiscovery. In2022 design, automation & test in europe conference & exhibition, pp. 340–345.IEEE, 2022.Yang Li, Xinyan Chen, Wenxuan Guo, Xijun Li, Wanqian Luo, Junhua Huang, Hui-Ling Zhen,Mingxuan Yuan, and Junchi Yan. Hardsatgen: Understanding the difficulty of hard sat formulageneration and a strong structure-hardness-aware baseline. InProceedings of the 29th ACMSIGKDD Conference on Knowledge Discovery and Data Mining
+, 2023a.Yang Li, Jinpei Guo, Runzhong Wang, and Junchi Yan. T2t: From distribution learning in trainingto gradient search in testing for combinatorial optimization. InAdvances in Neural InformationProcessing Systems
+, 2023b.Yang Li, Jinpei Guo, Runzhong Wang, Hongyuan Zha, and Junchi Yan. Fast t2t: Optimizationconsistency speeds up diffusion-based training-to-testing solving for combinatorial optimization.Advances in Neural Information Processing Systems
+, 2024.Yang Li, Jiale Ma, Wenzheng Pan, Runzhong Wang, Haoyu Geng, Nianzu Yang, and Junchi Yan.Ml4tspbench: Drawing methodological principles for tsp and beyond from streamlined designspace of learning and search.
+International Conference on Learning Representations
+, 2025.Haggai Maron, Heli Ben-Hamu, Hadar Serviansky, and Yaron Lipman. Provably powerful graphnetworks.
+Advances in neural information processing systems
+, 32, 2019.Jarrod R McClean, Sergio Boixo, Vadim N Smelyanskiy, Ryan Babbush, and Hartmut Neven. Barrenplateaus in quantum neural network training landscapes.Nature communications, 9(1):4812, 2018.P´eter Mernyei, Konstantinos Meichanetzidis, and Ismail Ilkan Ceylan. Equivariant quantum graphcircuits. InProceedings of the International Conference on Machine Learning, pp. 15401–15420.PMLR, 2022.Christopher Morris, Gaurav Rattan, and Petra Mutzel. Weisfeiler and leman go sparse: Towardsscalable higher-order graph embeddings.Advances in Neural Information Processing Systems, 33:21824–21840, 2020.Dai Quoc Nguyen, Tu Dinh Nguyen, and Dinh Phung. Universal graph transformer self-attentionnetworks. In
+Companion Proceedings of the Web Conference 2022
+, pp. 193–196, 2022a.Quynh T Nguyen, Louis Schatzki, Paolo Braccia, Michael Ragone, Patrick J Coles, Frederic Sauvage,Martin Larocca, and M Cerezo. Theory for equivariant quantum neural networks.arXiv preprintarXiv:2210.08566
+, 2022b.Joaqu´ın Ossorio, Castillo and F Pena, Brage. Optimization of a refinery scheduling process withcolumn generation and a quantum annealer.Optimization and Engineering, 23(3):1471–1488,2022.
+12
+
+===== PAGE 13 =====
+Published as a conference paper at ICLR 2025
+P´al Andr´as Papp, Karolis Martinkus, Lukas Faber, and Roger Wattenhofer. Dropgnn: Randomdropouts increase the expressiveness of graph neural networks.Advances in Neural InformationProcessing Systems
+, 34:21997–22009, 2021.Alberto Peruzzo, Jarrod McClean, Peter Shadbolt, Man-Hong Yung, Xiao-Qi Zhou, Peter J Love,Al´an Aspuru-Guzik, and Jeremy L O’brien. A variational eigenvalue solver on a photonic quantumprocessor.
+Nature communications
+, 5(1):4213, 2014.Michael Ragone, Paolo Braccia, Quynh T Nguyen, Louis Schatzki, Patrick J Coles, Frederic Sauvage,Martin Larocca, and M Cerezo. Representation theory for geometric quantum machine learning.arXiv preprint arXiv:2210.07980
+, 2022.A. Richards and J.P. How. Aircraft trajectory planning with collision avoidance using mixed integerlinear programming. InProceedings of the American Control Conference, volume 3, pp. 1936–1941vol.3, 2002.Louis Schatzki, Martin Larocca, Frederic Sauvage, and Marco Cerezo. Theoretical guarantees forpermutation-equivariant quantum neural networks.
+arXiv preprint arXiv:2210.09974
+, 2022.Tom Schouwenaars, Bart De Moor, Eric Feron, and Jonathan How. Mixed integer programming formulti-vehicle path planning. In2001 European control conference (ECC), pp. 2603–2608. IEEE,2001.Yunsheng Shi, Zhengjie Huang, Shikun Feng, Hui Zhong, Wenjin Wang, and Yu Sun. Masked labelprediction: Unified message passing model for semi-supervised classification. InProceedings ofthe International Joint Conference on Artificial Intelligence
+, 2021.Kristan Temme, Sergey Bravyi, and Jay M Gambetta. Error mitigation for short-depth quantumcircuits.
+Physical review letters
+, 119(18):180509, 2017.Ewout Van Den Berg, Zlatko K Minev, and Kristan Temme. Model-free readout-error mitigation forquantum expectation values.
+Physical Review A
+, 105(3):032620, 2022.Petar Veliˇckovi´c, Guillem Cucurull, Arantxa Casanova, Adriana Romero, Pietro Li`o, and YoshuaBengio. Graph attention networks. InProceedings of the International Conference on LearningRepresentations
+, 2018.Guillaume Verdon, Trevor McCourt, Enxhell Luzhnica, Vikash Singh, Stefan Leichenauer, and JackHidary. Quantum graph neural networks.
+arXiv preprint arXiv:1909.12264
+, 2019.Hanrui Wang, Yongshan Ding, Jiaqi Gu, Yujun Lin, David Z Pan, Frederic T Chong, and Song Han.Quantumnas: Noise-adaptive search for robust quantum circuits. InHigh-Performance ComputerArchitecture
+, pp. 692–708, 2022a.Hao Wang, Yu Pan, and Wei Cui. Quantum-inspired solvers on mixed-integer linear programmingproblem. In
+Proceedings of the Chinese Control Conference
+, pp. 5693–5698. IEEE, 2022b.Rui Wang, Zhiming Zhou, Tao Zhang, Ling Wang, Xin Xu, Xiangke Liao, and Kaiwen Li. Learningto branch in combinatorial optimization with graph pointer networks, 2023.Yanbo Wang and Muhan Zhang. An empirical study of realized gnn expressiveness. InForty-firstInternational Conference on Machine Learning
+, 2024.Boris Weisfeiler and Andrei Leman. The reduction of a graph to canonical form and the algebrawhich appears therein.
+Nauchno-Technicheskaya Informatsia
+, 2(9):12–16, 1968.Huaijin Wu, Xinyu Ye, and Junchi Yan. Qvae-mole: The quantum vae with spherical latent vari-able learning for 3-d molecule generation. InThe Thirty-eighth Annual Conference on NeuralInformation Processing Systems
+, 2024a.Yadong Wu, Juan Yao, Pengfei Zhang, and Hui Zhai. Expressivity of quantum neural networks.Physical Review Research
+, 3(3):L032049, 2021.
+13
+
+===== PAGE 14 =====
+Published as a conference paper at ICLR 2025
+Yongliang Wu, Xinting Hu, Yuyang Sun, Yizhou Zhou, Wenbo Zhu, Fengyun Rao, Bernt Schiele,and Xu Yang. Number it: Temporal grounding videos like flipping manga.arXiv preprintarXiv:2411.10332
+, 2024b.Yongliang Wu, Shiji Zhou, Mingzhuo Yang, Lianzhe Wang, Wenbo Zhu, Heng Chang, Xiao Zhou,and Xu Yang. Unlearning concepts in diffusion model via concept domain correction and conceptpreserving gradient. In
+AAAI Conference on Artificial Intelligence
+, 2025a.Yongliang Wu, Wenbo Zhu, Jiawang Cao, Yi Lu, Bozheng Li, Weiheng Chi, Zihan Qiu, Lirian Su,Haolin Zheng, Jay Wu, et al. Video repurposing from user generated content: A large-scale datasetand benchmark. In
+AAAI Conference on Artificial Intelligence
+, 2025b.Keyulu Xu, Weihua Hu, Jure Leskovec, and Stefanie Jegelka. How powerful are graph neuralnetworks?
+Proceedings of the International Conference on Learning Representations
+, 2018.Qi Xuan, Jinhuan Wang, Minghao Zhao, Junkun Yuan, Chenbo Fu, Zhongyuan Ruan, and GuanrongChen. Subgraph networks with application to structural feature space expansion.IEEE Transactionson Knowledge and Data Engineering
+, 33(6):2776–2789, 2019.Ge Yan, Huaijin Wu, and Junchi Yan. Quantum 3d graph learning with applications to moleculeembedding. In
+International Conference on Machine Learning
+, pp. 39126–39137. PMLR, 2023.Xu Yang, Yongliang Wu, Mingzhuo Yang, Haokun Chen, and Xin Geng. Exploring diverse in-contextconfigurations for image captioning. InAdvances in Neural Information Processing Systems, 2025.Xinyu Ye, Ge Yan, and Junchi Yan. Towards quantum machine learning for constrained combinatorialoptimization: a quantum qap solver. InProceedings of the International Conference on MachineLearning)
+, 2023a.Xinyu Ye, Ge Yan, and Junchi Yan. Vqne: Variational quantum network embedding with applicationto network alignment. InProceedings of the ACM SIGKDD Conference on Knowledge Discoveryand Data Mining
+, pp. 3105–3115, 2023b.Chengxuan Ying, Tianle Cai, Shengjie Luo, Shuxin Zheng, Guolin Ke, Di He, Yanming Shen, andTie-Yan Liu. Do transformers really perform badly for graph representation?Advances in neuralinformation processing systems
+, 34:28877–28888, 2021.Hanqing Zeng, Hongkuan Zhou, Ajitesh Srivastava, Rajgopal Kannan, and Viktor Prasanna. Graph-saint: Graph sampling based inductive learning method. InInternational Conference on LearningRepresentations
+, 2020.Jiawei Zhang. Segmented graph-bert for graph instance modeling.arXiv preprint arXiv:2002.03283,2020.Muhan Zhang and Pan Li. Nested graph neural networks.Advances in Neural Information ProcessingSystems
+, 34:15734–15747, 2021.Zhihong Zhang, Dongdong Chen, Jianjia Wang, Lu Bai, and Edwin R Hancock. Quantum-basedsubgraph convolutional neural networks.
+Pattern Recognition
+, 88:38–49, 2019.Zhongqi Zhao, Lei Fan, and Zhu Han. Hybrid quantum benders’ decomposition for mixed-integerlinear programming. InIEEE Wireless Communications and Networking Conference (WCNC), pp.2536–2540. IEEE, 2022.Jin Zheng, Qing Gao, and Yanxuan L¨u. Quantum graph convolutional neural networks. InProceedingsof the Chinese Control Conference
+, pp. 6335–6340. IEEE, 2021.
+14
+
+===== PAGE 15 =====
+Published as a conference paper at ICLR 2025
+A R
+ELATED
+W
+ORKQuantum Graph Neural NetworksVarious quantum graph neural networks have been proposed,with applications in fields such as social networks (Ye et al., 2023b) and molecular generation (Li& Ghosh, 2022; Wu et al., 2024a; Yang et al., 2025). Verdon et al. (2019) proposed a class ofgraph neural networks by defining operations in terms of Hamiltonians based on the graph structure.However, their models are restricted to Hamiltonians of specific forms, thereby cannot flexibly andefficiently encode classical high-dimensional node or edge features of the graphs to solve someclassical tasks. Zheng et al. (2021) designed a specific quantum graph convolutional neural network(QGCN), which uses an amplitude encoding method to encode node and edge features and employsqubits representing edges as control qubits to apply unitaries to the two qubits representing nodesconnected by that edge. Nevertheless, the usage of edge qubits will lead to the number of qubits of themodel scales quadratically with the number of nodes. Moreover, the pooling layer and measurementoperator of QGCN will indeed result in the loss of permutation invariance of the entire model. Aiet al. (2022) presented an ego-graph based Quantum Graph Neural Network (egoQGNN), whichdecomposes the input graph into smaller-scale subgraphs and feeds them into the circuit. However,due to the use of entanglement layers within the model, it still does not possess permutation invariance.Equivariant Quantum Neural NetworksRecently, a nascent field named geometric quantummachine learning (GQML) (Larocca et al., 2022; Nguyen et al., 2022b) has been developed, whichleverages the machinery of group and representation theory (Ragone et al., 2022) to build quantumarchitectures that encode symmetry information about the problem. Schatzki et al. (2022) providean analytical study ofS
+n-equivariant QNNs and prove that they do not suffer from barren plateaus,quickly reach overparametrization, and can generalize well from small amounts of data. Theequivariant QNNs can used to learn various problems with permutation symmetries abound, suchas molecular systems, condensed matter systems, and distributed quantum sensors (Peruzzo et al.,2014; Guo et al., 2020; Wu et al., 2024b), namely, they are also not specifically designed to solveclassical graph tasks. Mernyei et al. (2022) first proposed a theoretical recipe for building permutationequivariant quantum graph circuits (EQGC) and aggregated the output of the quantum circuit byclassical functions to ensure permutation invariance of the model. Nevertheless, the EQGC does notprovide the specific circuit implementation and does not consider the case of weighted graphs in theirmodel. In addition, another QNN with permutation equivariance Ye et al. (2023a) is proposed, whichis specially designed for solving quadratic assignment problems, but their model only encodes thegraph information and then employs the shared problem-agnostic ansatz to learn the representation ofeach node. Thus, their model does not contain the learnable graph message interaction layer.Quantum Algorithms for MILPMixed-Integer Linear Programming (MILP) is a mathematicaloptimization approach that aims to find the best solution to a linear objective function while imposingconstraints on some or all of the variables to be integers. MILP is widely used in various practicalapplications such as process scheduling (Floudas & Lin, 2005a; Li et al., 2023b; 2024; Wu et al.,2025b), transportation (Richards & How, 2002; Wu et al., 2025a; Bao et al., 2024; 2025), and networkdesign (Fortz & Poss, 2009; Li et al., 2023a). Recently, researchers have endeavored to employquantum computing to assist in solving the MILP. Zhao et al. (2022) proposed a hybrid quantum-classical Benders’ decomposition algorithm, which decomposes an MILP problem into a Quadraticunconstrained binary optimization (QUBO) problem solved by quantum computer and a subproblemeasily tackled by classical computers. Ossorio & Pena (2022) described an algorithm based onDantzig–Wolfe decomposition. Different from Zhao et al. (2022), the algorithm then solves severaleither continuous or binary subproblems instead of a mixed one. Wang et al. (2022b) pointed out thatquantum-inspired Ising machines can be used to solve MILPs by reducing them into Ising models.However, the above algorithms are based on unconstrained Ising models, while MILPs are subjectto complex constraints. Their common solution is to introduce a penalty to the algorithm. A properpenalty is of great importance because an extremely large penalty may cause the quantum annealerto malfunction since it will explode the coefficients, while a soft penalty may make the quantumannealer ignore the corresponding constraints (Zhao et al., 2022). However, there is no instructionon how to tune the penalty, and it may even be different for various MILP problems. In contrast,our approach leverages QML to represent MILP problems, thereby pioneering a novel directionfor harnessing quantum computing in aiding MILP solutions, there is promising for witnessing theemergence of new paradigms that combine quantum and classical methods for MILP solving.
+15
+
+===== PAGE 16 =====
+Published as a conference paper at ICLR 2025
+B T
+HE
+B
+ASICS OF
+Q
+UANTUM
+C
+OMPUTINGSingle-qubit Quantum State.In quantum computing, the fundamental building blocks of compu-tation are qubits (short for quantum bits), which are the quantum analog of classical bits. Unlikeclassical bits, which can only take on one of two possible values (0 or 1), a qubit can exist in asuperposition of the two states, represented by the vector:
+|
+ψ
+⟩
+=
+α
+1
+|
+0
+⟩
++
+α
+2
+|
+1
+⟩
+,
+(7)where|
+0
+⟩and|
+1
+⟩represent the two basis states of one qubit, andα
+1andα
+2are complex numbersthat satisfy the normalization condition|
+α
+1
+|
+2
++
+|
+α
+2
+|
+2
+= 1. When|
+ψ
+⟩is measured, it will collapse toeither the
+|
+0
+⟩
+or
+|
+1
+⟩
+state with a probability
+|
+α
+1
+|
+2
+or
+|
+α
+2
+|
+2
+.Mathematically, the quantum state of one qubit can be denoted as a complex 2-dimensional vector,e.g.,|
+0
+⟩
+= [1
+,
+0]
+T,|
+1
+⟩
+= [0
+,
+1]
+T, and|
+ψ
+⟩
+= [
+α
+1
+, α
+2
+]
+T. The Bloch sphere is a sphere of radius 1,which is a useful tool for visualizing the state of a single qubit. Any other state of one qubit can berepresented by a point on the surface of the sphere, and you can see them through this online tool
+2
+.Multi-qubit Quantum State.Multi-qubit quantum states are an extension of single-qubit quantumstates, and aN-qubit quantum state can be represented as a complex2
+N-dimensional vector in Hilbertspace. This is why quantum systems are often described as living in a2
+N-dimensional Hilbert space.More specifically, a two-qubit system can be represented as|
+ϕ
+⟩
+=
+α
+1
+|
+00
+⟩
++
+α
+2
+|
+01
+⟩
++
+α
+3
+|
+10
+⟩
++
+α
+4
+|
+11
+⟩,where
+2
+2
+i
+=1
+|
+α
+2
+i
+|
+= 1
+and
+|
+00
+⟩
+represent the tensor product
+|
+0
+⟩ ⊗ |
+0
+⟩
+.Quantum Circuits.Quantum circuits are constructed using quantum gates, which are analogous toclassical logic gates. Some commonly used single-qubit gates include the Pauli-X gate, the Pauli-Ygate, and the Pauli-Z gate. They can be represented by the unitary matrix:
+σ
+x
+=
+0 1
+1 0
+, σ
+y
+=
+0
+−
+i
+i
+0
+, σ
+z
+=
+1 0
+0
+−
+1
+.
+(8)The Controlled-NOT (CNOT) gate is a two-qubit gate that flips the second qubit (target) if the firstqubit (control) is in the|
+1
+⟩state. We provide the matrix forms of common quantum gates in Table 9.When a quantum gate acts on a quantum state|
+ψ
+⟩, it transforms this state to another quantum state|
+ψ
+′
+⟩, according to the mathematical operation|
+ψ
+′
+⟩
+=
+U
+|
+ψ
+⟩, whereUrepresents the unitary matrixassociated with the quantum gate.Parameterized Quantum Circuits.Parameterized quantum circuits (PQCs) consist of parameterizedgates and offer a concrete way to implement quantum machine learning algorithms. Specifically, thecommon parameterized quantum gates are listed in Table 9. The parameters (e.g.,θ) in the quantumgate can be either learnable parameters for optimizers or classical information that we want to encode.Quantum Machine Learning.A quantum machine learning model can be constructed using asequence of parameterized quantum gates. The initial quantum states can be transformed into theoutput quantum states. By measuring the output of the quantum circuit, we can convert quantuminformation into classical information, which can be used to calculate the cost function of theoptimization task. We can use classical optimizers to minimize the cost function by adjusting theparameters of quantum gates.
+C F
+ORMULAS OF EACH LAYER IN
+GQGLAIn GQGLA, the single-qubit gate can be written as the unitary matrix from. For example,K
+(
+θ
+) = exp(
+−
+i
+θ
+2
+P
+K
+), whereP
+K
+∈ {
+σ
+x
+, σ
+y
+, σ
+z
+}. Similarly,W
+(
+θ
+) = exp(
+−
+i
+θ
+2
+P
+W
+),D
+(
+θ
+) =
+exp(
+−
+i
+θ
+2
+P
+D
+)
+,
+G
+(
+θ
+) = exp(
+−
+i
+θ
+2
+P
+G
+)
+.
+Based on this, the unitary matrix of the node feature layer of Fig. 4 contains:
+U
+W
+(
+c, u, b, α
+t
+) =
+exp
+(
+−
+i
+(
+q
+i
+=1
+((
+c
+i
++
+α
+t,
+1
+)
+P
+W
+2
+i
++(
+u
+i
++
+α
+t,
+2
+)
+P
+W
+2
+i
++1
+)+
+p
+j
+=1
+(
+b
+j
++
+α
+t,
+5
+)
+P
+W
+2
+q
++
+j
+))
+,
+U
+D
+(
+l, ϵ,
+◦
+, α
+t
+) =
+exp
+(
+−
+i
+(
+q
+i
+=1
+((
+l
+i
++
+α
+t,
+3
+)
+P
+D
+2
+i
++ (
+ϵ
+i
++
+α
+t,
+4
+)
+P
+D
+2
+i
++1
+) +
+p
+j
+=1
+(
+◦
+j
++
+α
+t,
+6
+)
+P
+D
+2
+q
++
+j
+))
+,
+(9)
+where
+P
+W
+2
+i
+=
+I
+⊗ · · · ⊗
+2
+i
+−
+1
+P
+W
+⊗ · · · ⊗
+I
+q
++
+p
+−
+2
+i
+.
+2
+https://javafxpert.github.io/grok-bloch/
+16
+
+===== PAGE 17 =====
+Published as a conference paper at ICLR 2025
+Table 9: Common quantum gates.
+Operator Gate(s) Matrix
+Pauli-X (X,
+σ
+x
+)
+X
+0 1
+1 0
+Pauli-Y (Y,
+σ
+y
+)
+Y
+0
+−
+i
+i
+0
+Pauli-Z (Z,
+σ
+z
+)
+Z
+1 0
+0
+−
+1
+Rotation-Z (
+R
+Z
+(
+θ
+)
+)
+RZ
+e
+−
+i
+θ
+2
+0
+0
+e
+i
+θ
+2
+Rotation-Y (
+R
+Y
+(
+θ
+)
+)
+RY
+cos(
+θ
+2
+)
+−
+sin(
+θ
+2
+)
+sin(
+θ
+2
+) cos(
+θ
+2
+)
+Rotation-X (
+R
+X
+(
+θ
+)
+)
+RX
+cos(
+θ
+2
+)
+−
+i
+sin(
+θ
+2
+)
+−
+i
+sin(
+θ
+2
+) cos(
+θ
+2
+)
+Controlled Not (CNOT, CX)
+
+
+
+
+
+1 0 0 0
+0 1 0 0
+0 0 0 1
+0 0 1 0
+
+
+
+
+
+Controlled RZ (
+C
+RZ
+(
+θ
+)
+)
+RZ
+
+
+
+
+
+1 0 0 0
+0 1 0 0
+0 0
+e
+−
+i
+θ
+2
+0
+0 0 0
+e
+i
+θ
+2
+
+
+
+
+
+Controlled RY (
+C
+RY
+(
+θ
+)
+)
+RY
+
+
+
+
+
+1 0 0 0
+0 1 0 0
+0 0 cos(
+θ
+2
+)
+−
+sin(
+θ
+2
+)
+0 0 sin(
+θ
+2
+) cos(
+θ
+2
+)
+
+
+
+
+
+Controlled RX (
+C
+RX
+(
+θ
+)
+)
+RX
+
+
+
+
+
+1 0 0 0
+0 1 0 0
+0 0 cos(
+θ
+2
+)
+−
+i
+sin(
+θ
+2
+)
+0 0
+−
+i
+sin(
+θ
+2
+) cos(
+θ
+2
+)
+
+
+
+
+
+The graph message interaction layer of Fig. 5 contains:
+U
+V
+K
+(
+A, β
+t,
+1
+) =
+exp
+(
+−
+i
+(
+(
+i,j
+)
+∈E
+(
+A
+i,j
++
+β
+t,
+1
+)(
+I
+−
+σ
+z
+)
+2
+i
+P
+K
+2
+q
++
+j
+))
+,
+U
+V
+′
+K
+(
+A, β
+t,
+2
+) =
+exp
+(
+−
+i
+(
+(
+i,j
+)
+∈E
+(
+A
+i,j
++
+β
+t,
+2
+)(
+I
+−
+σ
+z
+)
+2
+i
++1
+P
+K
+2
+q
++
+j
+))
+,
+U
+V
+G
+(
+β
+t,
+3
+) =
+exp
+(
+−
+i
+(
+i
+β
+t,
+3
+(
+I
+−
+σ
+z
+)
+2
+i
++1
+P
+G
+2
+i
+))
+,
+U
+S
+K
+(
+A, β
+t,
+4
+) =
+exp
+(
+−
+i
+(
+(
+i,j
+)
+∈E
+(
+A
+i,j
++
+β
+t,
+4
+)(
+I
+−
+σ
+z
+)
+2
+q
++
+j
+P
+K
+2
+i
+))
+,
+U
+S
+′
+K
+(
+A, β
+t,
+5
+) =
+exp
+(
+−
+i
+(
+(
+i,j
+)
+∈E
+(
+A
+i,j
++
+β
+t,
+5
+)(
+I
+−
+σ
+z
+)
+2
+q
++
+j
+P
+K
+2
+i
++1
+))
+,
+U
+S
+G
+(
+β
+t,
+6
+) =
+exp
+(
+−
+i
+(
+j
+β
+t,
+6
+P
+G
+2
+q
++
+j
+))
+.
+(10)
+17
+
+===== PAGE 18 =====
+Published as a conference paper at ICLR 2025
+Figure 7: Diagram of the properties of equivariant (a) and invariant (b) models. For equivariantmodels, when the input node has a permutationσ, the output is equivalent to the original one with thesame permutation
+σ
+. For invariant models, the permutation of input nodes will not affect output
+Y
+.
+D T
+HEOREMS AND
+P
+ROOFS OF THE
+E
+QUIVARIANCE
+D.1 T
+HE
+D
+ETAILS OF
+D
+EFINITION
+1
+Λ
+q
+∈
+B
+q
+×
+qandΛ
+p
+∈
+B
+p
+×
+pare permutation matrices representing a permutationπ
+q
+∈ S
+qandπ
+p
+∈ S
+p, respectively.S
+qandS
+pare the groups containing all permutations on theqvariable nodesandpconstraint nodes, respectively. After the MILP graph undergoes permutationπ
+qandπ
+p, thefeature set of the variable nodes and the feature set of the constraint nodes becomeΛ
+q
+H
+VandΛ
+p
+H
+S,respectively. Then, the adjacency matrix between variable nodes and constraint nodes of the MILPgraphA
+∈
+R
+p
+×
+qis transformed toΛ
+p
+A
+Λ
+q. We define a permutationπ
+q
++
+pon the(
+q
++
+p
+)elements toindicate the overall permutation on all nodes of the MILP graph.π
+q
++
+pconsists of two distinct parts:the firstqelements follow the permutationπ
+q, and the subsequentpelements followπ
+p.
+Λis theunitary representation ofπ
+q
++
+p, which indicates the permutation of qubits representing nodes.
+Λcanbe implemented by applying a series ofSW APgates to the quantum circuit. The detailed proof andformulation are as follows.It is known that any permutation can be expressed as a product of transpositions. The transpositionrefers to a simple permutation that just swaps two elements. Suppose that the permutationπ
+q
++
+pcon-tainsztranspositions, i.e.,π
+q
++
+p
+= (
+δ
+11
+, δ
+12
+)
+...
+(
+δ
+i
+1
+, δ
+i
+2
+)
+...
+(
+δ
+z
+1
+, δ
+z
+2
+). Given that an-qubit quantumcircuit and suppose that one qubit represents one node,i.e.,n
+=
+p
++
+q, a transposition(
+δ
+z
+1
+, δ
+z
+2
+)can be represented by aSW AP
+(
+δ
+z
+1
+,δ
+z
+2
+)gate to exchange theδ
+z
+1-th qubit andδ
+z
+2-th qubit of thequantum circuit. Hence, the corresponding unitary
+Λ =
+Λ
+δ
+1
+Λ
+δ
+2
+...
+Λ
+δ
+i
+...
+Λ
+δ
+z
+is equal to
+SW AP
+(
+δ
+11
+,δ
+12
+)
+...SW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+...SW AP
+(
+δ
+z
+1
+,δ
+z
+2
+)
+.
+(11)
+That is, we decompose a complex permutation into a series of transposition, so that we can get:
+Defintion D.1.
+If the quantum circuit
+U
+is equivariant for any transpositions
+(
+δ
+i
+1
+, δ
+i
+2
+)
+, i.e.,
+U
+(Λ
+pδ
+i
+A
+Λ
+qδ
+i
+,
+Λ
+qδ
+i
+H
+V
+,
+Λ
+pδ
+i
+H
+S
+,
+Θ) =
+Λ
+†
+δ
+i
+·
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+·
+Λ
+δ
+i
+,the circuit is equivariant for the permutationπ
+q
++
+p, whereΛ
+pδ
+iandΛ
+qδ
+iare the permutationmatrices corresponding to the permutation
+(
+δ
+i
+1
+, δ
+i
+2
+)
+.
+18
+
+===== PAGE 19 =====
+Published as a conference paper at ICLR 2025
+Based on Definition D.1, we can derive Definition 1 by using Eq. 11.
+Λ
+†
+·
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+·
+Λ
+=
+SW AP
+(
+δ
+z
+1
+,δ
+z
+2
+)
+...SW AP
+(
+δ
+11
+,δ
+12
+)
+·
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+·
+SW AP
+(
+δ
+11
+,δ
+12
+)
+...SW AP
+(
+δ
+z
+1
+,δ
+z
+2
+)
+,
+=
+SW AP
+(
+δ
+z
+1
+,δ
+z
+2
+)
+...SW AP
+(
+δ
+21
+,δ
+22
+)
+U
+(Λ
+pδ
+1
+A
+Λ
+qδ
+1
+,
+Λ
+qδ
+1
+H
+V
+,
+Λ
+pδ
+1
+H
+S
+,
+Θ)
+SW AP
+(
+δ
+21
+,δ
+22
+)
+...SW AP
+(
+δ
+z
+1
+,δ
+z
+2
+)
+=
+U
+(Λ
+pδ
+1
+...δ
+z
+A
+Λ
+qδ
+1
+...δ
+z
+,
+Λ
+qδ
+1
+...δ
+z
+H
+V
+,
+Λ
+pδ
+1
+...δ
+z
+H
+S
+,
+Θ)
+=
+U
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+(12)By the associative law of matrix multiplication, we can combine the middle three terms of the formulauntil the last transpositions. In the final,Λ
+pδ
+1
+...δ
+z
+= Λ
+pandΛ
+qδ
+1
+...δ
+z
+= Λ
+qreprsent the permutationmatrices corresponding to the permutationπ
+q
++
+p
+= (
+δ
+11
+, δ
+12
+)
+...
+(
+δ
+i
+1
+, δ
+i
+2
+)
+...
+(
+δ
+z
+1
+, δ
+z
+2
+). Thereby, wecan obtain Definition 1.
+D.2 T
+HE
+D
+ETAILS OF
+T
+HEOREM
+1
+We can decompose Theorem 1 into the following theorems and corollary for clearer proof.
+Theorem D.1.(U
+qglis Equivariant).The circuitU
+qgl
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)of the proposed GQGLAis a permutation equivariant circuit.
+Theorem D.2.(Φ(
+A, H,
+Θ)is an Equivariant Mapping).After Pauli-Z measurement, theoutput of the GQGLA is permutation equivariant.
+Corollary D.1.(ϕ
+(
+A, H
+)
+feais an Invariant Mapping).The mapping of GQGLA to predictthe feasibility of instance
+ϕ
+(
+A, H
+)
+fea
+is permutation invariant.
+D.2.1 T
+HE
+P
+ROOF OF
+T
+HEOREM
+D.1These two circuits in the quantum circuit are permutation-dependent and permutation-independentcircuits. Permutation-dependent circuit refers to the quantum circuit composed of gates related toinput node features or edge features. Permutation independent circuit is defined as:
+Defintion D.2.(Permutation Independent Circuit).A parameterized quantum circuitU
+ind
+)is permutation independent for MILP graphs(
+A,
+H
+V
+,
+H
+S
+)ifU
+ind
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ) =
+U
+ind
+(Θ)
+,
+and
+Λ
+†
+U
+ind
+(Θ) =
+U
+ind
+(Θ)
+Λ =
+U
+ind
+(Θ)
+.
+(13)We can derive the permutation equivariance of the circuit that only contain permutation equivariantcircuit and permutation indepentent circuit.
+Corollary D.2.( Equivariant×Independent = Equivariant).If a quantum circuitU
+=
+U
+eq
+U
+ind, whereU
+eqrepresents the permutation equivariant circuit andU
+indrepresents thepermutation independent circuit, then
+U
+is the permutation equivariant circuit.
+Proof.
+It is known that
+U
+eq
+(
+A,
+H
+V
+,
+H
+S
+) =
+Λ
+·
+U
+eq
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+)
+·
+Λ
+†
+,
+Λ
+†
+U
+ind
+(Θ) =
+U
+ind
+(Θ)
+Λ
+†
+=
+U
+ind
+(Θ)
+.
+Therefore, we can obtain
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ) =
+U
+eq
+(
+A,
+H
+V
+,
+H
+S
+)
+U
+indd
+(Θ) =
+Λ
+·
+U
+eq
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+)
+·
+Λ
+†
+·
+U
+ind
+(Θ)
+=
+Λ
+·
+U
+eq
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+)
+·
+Λ
+†
+·
+Λ
+·
+U
+ind
+(Θ)
+·
+Λ
+†
+=
+Λ
+·
+U
+eq
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+)
+·
+U
+ind
+(Θ)
+·
+Λ
+†
+=
+Λ
+·
+U
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+·
+Λ
+†
+,
+which indicates the circuit satisfies the definition of permutation equivariance.On the other hand, GQGLA contains many layers, and we can demonstrate the permutation equivari-ance of GQGLA by proving the permutation equivariance of each layer in GQGLA.
+19
+
+===== PAGE 20 =====
+Published as a conference paper at ICLR 2025
+Figure 8: The framework of GQGLA with one qubit represents one node (
+i.e.
+,
+ω
+= 1
+).
+Theorem D.3.(Equivariance ofΓ-layered circuit).AΓ-layered quantum circuitU
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ) =
+Γ
+t
+=1
+U
+t
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ
+t
+)is permutation equivariant iff every layerU
+t
+is permutation equivariant.
+Proof.
+U
+t
+is permutation equivariant means that
+U
+t
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ
+t
+) =
+Λ
+·
+U
+t
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ
+t
+)
+·
+Λ
+†
+.
+Therefore,
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ) =
+Γ
+t
+=1
+U
+t
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ
+t
+) =
+Γ
+t
+=1
+Λ
+·
+U
+⊤
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ
+t
+)
+·
+Λ
+†
+,
+where
+Λ
+and
+Λ
+†
+Λ =
+I
+. Hence,
+U
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ) =
+Λ(
+Γ
+t
+=1
+U
+(
+Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ
+t
+))
+Λ
+†
+=
+Λ
+U
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+Λ
+†
+.Each layer of GQGLA has the same circuit structure and can be decomposed intoU
+x
+(
+H
+V
+,
+H
+S
+, α
+t
+)
+U
+g
+(
+A, β
+t
+)
+U
+a
+(
+γ
+t
+). Moreover,U
+a
+(
+γ
+t
+)is a permutation independent circuit. Therefore,by Corollary D.2 and Corollary D.1, we only need to prove thatU
+x
+(
+H
+V
+,
+H
+S
+, α
+t
+)andU
+g
+(
+A, β
+t
+)arepermutation equivariant for any transpositions
+(
+δ
+i
+1
+, δ
+i
+2
+)
+.
+Equivariance of the Node Feature LayerTake Fig. 8 as an example,i.e., one qubit represents one node,U
+x
+(
+H
+V
+,
+H
+S
+, α
+t
+)can be written asU
+v
+1
+⊗
+U
+v
+2
+⊗
+U
+s
+1
+⊗
+U
+s
+2, whereU
+v
+i
+=
+W
+(
+c
+i
++
+α
+t,
+1
+)
+D
+(
+l
+i
++
+α
+t,
+3
+)
+W
+(
+u
+i
++
+α
+t,
+2
+)
+D
+(
+ϵ
+i
++
+α
+t,
+4
+)
+, i
+=
+{
+1
+, ..., q
+}andU
+s
+j
+=
+W
+(
+b
+j
++
+α
+t,
+5
+)
+D
+(
+◦
+j
++
+α
+t,
+6
+)
+, j
+=
+{
+1
+, ..., p
+}. When the node permutation changes,U
+x
+(Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+, α
+t
+) =
+U
+v
+π
+q
+(1)
+⊗
+U
+v
+π
+q
+(2)
+⊗
+U
+s
+π
+p
+(1)
+⊗
+U
+s
+π
+p
+(2)
+.As we can see, the node permutationis transformed into the permutation of the order of tensor products of unitary matrices on individualqubits. Suppose there is a
+n
+-qubit arbitrary quantum state
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+j
+...d
+n
+|
+d
+1
+...d
+j
+...d
+n
+⟩
+, d
+j
+∈ {
+0
+,
+1
+}
+,whereC
+d
+1
+...d
+j
+...d
+nis the amplitude of the basic state|
+d
+1
+...d
+j
+...d
+n
+⟩. Take|
+ψ
+⟩as input toU
+=
+U
+1
+⊗
+...U
+j
+...
+⊗
+U
+n
+. For a transposition
+(
+δ
+i
+1
+, δ
+i
+2
+)
+,
+SW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+δ
+i
+1
+...d
+δ
+i
+2
+...d
+n
+|
+d
+1
+...d
+δ
+i
+2
+...d
+δ
+i
+1
+...d
+n
+⟩
+,
+USW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+δ
+i
+1
+...d
+δ
+i
+2
+...d
+n
+U
+1
+|
+d
+1
+⟩ ⊗
+...
+⊗
+U
+δ
+i
+1
+|
+d
+δ
+i
+2
+⟩ ⊗
+...U
+δ
+i
+2
+|
+d
+δ
+i
+1
+⟩ ⊗
+...U
+n
+|
+d
+n
+⟩
+,
+SW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+USW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+δ
+i
+1
+...d
+δ
+i
+2
+...d
+n
+U
+1
+|
+d
+1
+⟩ ⊗
+...
+⊗
+U
+δ
+i
+2
+|
+d
+δ
+i
+1
+⟩ ⊗
+...U
+δ
+i
+1
+|
+d
+δ
+i
+2
+⟩ ⊗
+...U
+n
+|
+d
+n
+⟩
+=
+U
+1
+⊗
+...
+⊗
+U
+δ
+i
+2
+⊗
+...
+⊗
+U
+δ
+i
+1
+⊗
+...
+⊗
+U
+n
+|
+ψ
+⟩
+.
+(14)Therefore, we can obtainSW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+U
+1
+⊗
+...
+⊗
+U
+δ
+i
+1
+⊗
+...
+⊗
+U
+δ
+i
+2
+⊗
+...
+⊗
+U
+n
+SW AP
+(
+δ
+i
+1
+,δ
+i
+2
+)
+=
+U
+1
+⊗
+...
+⊗
+U
+δ
+i
+2
+⊗
+...
+⊗
+U
+δ
+i
+1
+⊗
+...
+⊗
+U
+n, which indicates the unitaryUsatisfies the definition of theequivariance.
+Equivariance of the Graph Interaction LayerAs shown in Fig. 8, the variable update layer has a similar structure to the constraint update layer.Moreover, the layer that consists ofG
+(
+β
+t
+)is the permutation independent circuit. Therefore, ac-cording to Corollary D.2, we only need to prove that the layer that consists of controlled-
+K
+gates is
+20
+
+===== PAGE 21 =====
+Published as a conference paper at ICLR 2025
+permutation equivariant. It is known thatCK
+(
+θ
+)
+2
+,
+1
+=
+I
+⊗ |
+0
+⟩⟨
+0
+|
++
+K
+(
+θ
+)
+⊗ |
+1
+⟩⟨
+1
+|, where the firstqubit is the target qubit and the second qubit is the control qubit. Moreover,
+SW AP
+(2
+,
+1)
+CK
+(
+θ
+)
+2
+,
+1
+SW AP
+(2
+,
+1)
+=
+|
+0
+⟩⟨
+0
+| ⊗
+I
++
+|
+1
+⟩⟨
+1
+| ⊗
+K
+(
+θ
+) =
+CK
+(
+θ
+)
+1
+,
+2
+.
+(15)
+For
+n
+(=
+q
++
+p
+)
+-qubit circuit,
+CK
+(
+A
+jk
++
+β
+t
+)
+q
++
+j,k
+=
+I
+1
+⊗
+...
+⊗|
+0
+⟩⟨
+0
+|
+q
++
+j
+⊗
+...
+⊗
+I
+n
++
+I
+1
+⊗
+K
+(
+A
+jk
++
+β
+t
+)
+k
+⊗
+...
+⊗|
+1
+⟩⟨
+1
+|
+q
++
+j
+⊗
+...
+⊗
+I
+n
+,where the index of the matrix represents the index of qubit that the matrix acted on. For brevity, wesetθ
+jk
+=
+A
+jk
++
+β
+t,0
+=
+|
+0
+⟩⟨
+0
+|,1
+=
+|
+1
+⟩⟨
+1
+|, and the edge set of the graph isE. As we can see, thedouble-qubit quantum gate is only related to the permutation of the qubit(
+q
++
+j
+)or qubitk. Assumethat there are two transpositions(
+q
++
+j, q
++
+δ
+s
+(
+j
+))and(
+k,
+)to exchange the place of the qubits, andSW AP
+′
+denot Considering a
+n
+-qubit arbitrary quantum state
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+i
+...d
+n
+|
+d
+1
+...d
+k
+...d
+δ
+v
+(
+k
+)
+...d
+q
++
+j
+...d
+q
++
+δ
+s
+(
+j
+)
+...d
+n
+⟩
+, d
+i
+∈ {
+0
+,
+1
+}
+.
+SW AP
+′
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+i
+...d
+n
+|
+d
+1
+...d
+δ
+v
+(
+k
+)
+...d
+k
+...d
+q
++
+δ
+s
+(
+j
+)
+...d
+q
++
+j
+...d
+n
+⟩
+CK
+(
+θ
+jk
+)
+q
++
+j,k
+SW AP
+′
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+i
+...d
+n
+((
+|
+d
+1
+⟩ ⊗
+...
+⊗
+0
+d
+q
++
+δ
+s
+(
+j
+)
+⊗
+...
+⊗ |
+d
+q
++
+j
+⟩ ⊗
+...
+⊗ |
+d
+π
+(
+n
+)
+⟩
+)
++ (
+|
+d
+1
+⟩ ⊗
+...
+⊗
+K
+(
+θ
+jk
+)
+|
+d
+δ
+v
+(
+k
+)
+⟩ ⊗
+...
+⊗ |
+d
+k
+⟩ ⊗
+...
+⊗
+1
+|
+d
+q
++
+δ
+s
+(
+j
+)
+⟩ ⊗
+...
+⊗ |
+d
+q
++
+j
+⟩ ⊗
+...
+⊗ |
+d
+π
+(
+n
+)
+⟩
+,
+SW AP
+′
+T
+CK
+(
+θ
+jk
+)
+q
++
+j,k
+SW AP
+′
+|
+ψ
+⟩
+=
+C
+d
+1
+...d
+i
+...d
+n
+((
+|
+d
+1
+⟩ ⊗
+...
+⊗
+d
+q
++
+j
+⊗
+...
+⊗
+0
+|
+d
+q
++
+δ
+s
+(
+j
+)
+⟩⊗
+...
+⊗ |
+d
+π
+(
+n
+)
+⟩
+) + (
+|
+d
+1
+⟩ ⊗
+...
+⊗ |
+d
+k
+⟩ ⊗
+...
+⊗
+K
+(
+θ
+jk
+)
+|
+d
+δ
+v
+(
+k
+)
+⟩ ⊗
+...
+⊗ |
+d
+q
++
+j
+⟩ ⊗
+...
+⊗
+1
+|
+d
+q
++
+δ
+s
+(
+j
+)
+⟩ ⊗
+...
+⊗ |
+d
+π
+(
+n
+)
+⟩
+,
+=
+CK
+(
+A
+jk
++
+β
+t
+)
+q
++
+δ
+s
+(
+j
+)
+,δ
+v
+(
+k
+)
+.
+|
+ψ
+⟩
+(16)
+Therefore, we can obtain
+SW AP
+′
+T
+CK
+(
+A
+jk
++
+β
+t
+)
+q
++
+j,k
+SW AP
+′
+|
+ψ
+⟩
+=
+CK
+(
+A
+jk
++
+β
+t
+)
+q
++
+δ
+s
+(
+j
+)
+,δ
+v
+(
+k
+)
+=
+CK
+(
+A
+δ
+s
+(
+j
+′
+)
+δ
+v
+(
+k
+′
+)
++
+β
+t
+)
+q
++
+j
+′
+,k
+′
+,
+(17)
+where
+j
+=
+δ
+s
+(
+j
+′
+)
+and
+k
+=
+δ
+v
+(
+k
+′
+)
+. It is known that
+U
+V
+K
+(
+A, β
+) =
+(
+j,k
+)
+∈E
+CK
+(
+A
+jk
++
+β
+t
+)
+q
++
+j,k
+SW AP
+′
+T
+U
+V
+K
+(
+A, β
+t
+)
+SW AP
+′
+=
+(
+j,k
+)
+∈E
+SW AP
+′
+T
+CK
+(
+A
+jk
++
+β
+t
+)
+q
++
+j,k
+SW AP
+′
+=
+(
+j,k
+)
+∈E
+CK
+(
+A
+δ
+s
+(
+j
+′
+)
+δ
+v
+(
+k
+′
+)
++
+β
+t
+)
+q
++
+j
+′
+,k
+′
+=
+(
+j
+′
+,k
+′
+)
+∈E
+′
+CK
+(
+A
+′
+δ
+s
+(
+j
+)
+δ
+v
+(
+k
+)
++
+β
+t
+)
+q
++
+j,k
+=
+U
+V
+K
+(
+A
+′
+, β
+t
+) =
+U
+V
+K
+(Λ
+δ
+s
+A
+Λ
+δ
+v
+, β
+t
+)
+,
+(18)whereΛ
+δ
+sandΛ
+δ
+vare the permutation matrices of the permutationδ
+sandδ
+v. The equation indicatesthe equivariance of the graph message interaction layer.
+D.2.2 P
+ROOF OF
+T
+HEOREM
+D.2
+As mentioned earlier,
+Φ(
+A, H,
+Θ) = Φ(
+A,
+H
+V
+,
+H
+S
+,
+Θ) =
+{⟨
+0
+|
+U
+†
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+O
+i
+U
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+|
+0
+⟩}
+q
++
+p
+i
+=1
+,
+(19)
+and we have proven that
+U
+peqg
+is permutation equivariant.
+i.e.
+,
+Λ
+†
+·
+U
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+·
+Λ =
+U
+peqg
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+.
+(20)
+Therefore,
+Φ(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+=
+{⟨
+0
+|
+U
+†
+peqg
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+O
+i
+U
+peqg
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+,
+Θ)
+|
+0
+⟩}
+q
++
+p
+i
+=1
+=
+{⟨
+0
+|
+Λ
+†
+U
+†
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ))
+Λ
+O
+i
+Λ
+†
+U
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ))
+Λ
+|
+0
+⟩}
+q
++
+p
+i
+=1
+=
+{⟨
+0
+|
+Λ
+†
+U
+†
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ))
+O
+π
+q
++
+p
+(
+i
+)
+U
+peqg
+(
+A,
+H
+V
+,
+H
+S
+,
+Θ))
+Λ
+|
+0
+⟩}
+q
++
+p
+i
+=1
+= Λ
+q
++
+p
+Φ(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+,
+(21)
+which indicates
+Φ(
+A,
+H
+V
+,
+H
+S
+,
+Θ)
+is a permutation equivariant mapping.
+D.2.3 P
+ROOF OF
+C
+OROLLARY
+D.1
+21
+
+===== PAGE 22 =====
+Published as a conference paper at ICLR 2025
+Corollary D.3.(From Equivariance to Invariance).If a mappingϕ
+(
+A,
+H
+V
+,
+H
+S
+)
+∈
+R
+q
++
+pispermutation equivariant,
+(
+ϕ
+(
+A,
+H
+V
+,
+H
+S
+))
+is permutation invariant.Proof. Assume thatϕ
+(
+A,
+H
+V
+,
+H
+S
+) = [
+y
+1
+, ..., y
+q
++
+p
+]
+⊤, According to Definition 2,ϕ
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+) = [
+y
+π
+q
++
+p
+(1)
+, ..., y
+π
+q
++
+p
+(
+q
++
+p
+)
+]
+⊤
+.Therefore, we can obtain
+(
+ϕ
+(
+A,
+H
+V
+,
+H
+S
+)) =
+q
++
+p
+i
+=1
+y
+i
+=
+q
++
+p
+i
+=1
+y
+π
+q
++
+p
+(
+i
+)
+=
+(
+ϕ
+(Λ
+p
+A
+Λ
+q
+,
+Λ
+q
+H
+V
+,
+Λ
+p
+H
+S
+))
+.By Theorem D.2 and Corollary D.3, we can obtainϕ
+fea
+(
+A, H
+) =
+q
++
+p
+i
+=1
+Φ(
+A, H,
+Θ
+fea
+)
+iispermutation invariant. Similarly, the mapping of predicting objective valueϕ
+obj
+(
+A, H
+) =
+q
++
+p
+i
+=1
+Φ(
+A, H,
+Θ
+obj
+)
+i
+also holds.
+D.2.4 A
+N INTUITIVE EXAMPLE OF GRAPH MESSAGE INTERACTION LAYERSIn graph message interaction layers, each edge is mapped into a two-qubit quantum gate acted onqubits representing two nodes. For example, here is a graphGwith three nodesa, b, c. After the firstfeature encoding layer, the quantum state|
+ψ
+⟩
+=
+|
+ψ
+a
+⟩ ⊗ |
+ψ
+b
+⟩ ⊗ |
+ψ
+c
+⟩. If there is an edge connectingnodesaandb, the model will apply a two-qubit quantum gate between qubitq
+aand qubitq
+b. Supposethe used two-qubit gate isR
+ZZ
+(
+θ
+) = exp(
+−
+iθZ
+⊗
+Z
+)gate, then it is equivalent to multiplying thequantum state by a matrixU
+=
+R
+ZZ
+(
+θ
+)
+⊗
+I. Thus, the quantum state is changed as|
+ψ
+′
+⟩
+=
+U
+|
+ψ
+⟩
+=
+(exp(
+−
+iθZ
+⊗
+Z
+)
+⊗
+I
+)(
+|
+ψ
+a
+⟩ ⊗ |
+ψ
+b
+⟩ ⊗ |
+ψ
+c
+⟩
+) = (
+R
+ZZ
+(
+θ
+)
+⊗
+I
+)(
+|
+ψ
+ab
+⟩ ⊗ |
+ψ
+c
+⟩
+) =
+|
+ψ
+′
+ab
+⟩ ⊗ |
+ψ
+c
+⟩. In otherwords, the two-qubit gate alters the quantum states corresponding to nodesaandb, thereby achievingthe goal of information exchange.
+E GQGLA C
+AN
+D
+ISTINGUISH
+MILP G
+RAPHS THAT
+GNN C
+ANNOT
+D
+ISTINGUISH
+E.1 W
+HY
+GNN F
+AILS ON THE
+GNN-
+INTRACTABLE
+MILP
+SThe discriminative power of GNN is defined as whether it can distinguish two non-isomorphic graphs.The representation power of GNN refers to its ability to approximate mappings with permutationequivariant/invariant properties. Moreover, Xu et al. (2018) have shown that GNNs areat mostaspowerful as the Weisfeiler-Lehman (WL) test Weisfeiler & Leman (1968) in distinguishing graphstructures. The WL test is a well-known algorithm to identify whether two graphs are isomorphicor not,i.e., whether two graphs are topologically identical. However, there are numerous WL testindistinguishable graphs, and the most well-known class is regular graphs, where every vertex hasthe same number of neighbors,i.e., the same degree. According to the above, if a pair of graphs isindistinguishable by the WL test, GNN will also fail to distinguish them. In fact, the MILP graphdataset just contains numerous WL-indistinguishable graphs, so directly using GNN to representgeneral MILP graphs will lead to poor performance. Chen et al. (2023) extracted this subset ofWL-indistinguishable graphs from the entire MILP dataset and named it the ”GNN-intractable MILP”.A variant of the WL test specially modified for MILP is provided in Algorithm 1. Based on thealgorithm, it can intuitively show why the WL test cannot distinguish some non-isomorphic graphs,thereby showing why GNN cannot discriminate GNN-intractable MILPs.
+Algorithm 1
+WL test for MILP-Graphs
+Input:
+A graph instance
+(
+A, H
+)
+∈ G
+q,p
+× H
+V
+q
+× H
+S
+p
+, and iteration limit
+L >
+0
+.
+Initialize with
+c
+0
+v
+=
+hash
+(
+f
+V
+)
+for all
+v
+∈
+V
+,
+c
+0
+s
+=
+hash
+(
+f
+S
+)
+for all
+s
+∈
+S
+.
+for
+l
+= 1
+to
+L
+do
+c
+l
+v
+i
+=
+hash
+(
+c
+l
+−
+1
+v
+i
+,
+p
+−
+1
+j
+=0
+A
+i,j
+hash
+(
+c
+l
+−
+1
+s
+j
+))
+, for all
+v
+∈
+V
+.
+c
+l
+s
+j
+=
+hash
+(
+c
+l
+−
+1
+s
+j
+,
+q
+−
+1
+i
+=0
+A
+i,j
+hash
+(
+c
+l
+−
+1
+v
+i
+))
+, for all
+s
+∈
+S
+.
+end for
+Output:
+The multisets contain all colors
+{{
+c
+l
+v
+:
+v
+∈
+V, c
+l
+s
+:
+s
+∈
+S
+}}
+.
+In the algorithm,hash
+(
+·
+)is a function that maps its input feature to a color inC. The algorithmflow can be seen as follows. First, all nodes inV
+∪
+Sare assigned to an initial colorc
+0
+vandc
+0
+saccording to their node features. Then, for eachv
+i
+∈
+V, thehashfunction maps the previous colorc
+l
+−
+1
+v
+iand aggregates the color of the neighbors of{
+c
+l
+−
+1
+s
+j
+}
+s
+j
+∈N
+(
+v
+i
+). Similarly, thehashfunction maps22
+
+===== PAGE 23 =====
+Published as a conference paper at ICLR 2025
+the previous colorc
+l
+−
+1
+s
+jand aggregates the color of the neighbors of{
+c
+l
+−
+1
+v
+i
+}
+v
+i
+∈N
+(
+s
+j
+). This process isrepeated untilLreaches the maximum iteration number. Finally, a histogramh
+Gof the node colorscan be obtained according to{{
+c
+l
+v
+:
+v
+∈
+V, c
+l
+s
+:
+s
+∈
+S
+}}, which can be used as a canonical graphrepresentation. The notation{{·}}denotes a multiset, which is a generalisation of the concept ofa set in which elements may appear multiple times. That is, the -WL test transforms a graph intoa canonical representation. If the canonical representation of two graphs is equal, the WL test willconsider them isomorphic.Assume that there are twon-regular MILP graphsG
+1
+= (
+A
+1
+, H
+1
+)andG
+2
+= (
+A
+2
+, H
+2
+), where eachnode hasnneighbors in both graphs. And we setA
+1
+̸
+=
+A
+2andH
+1
+=
+H
+2,i.e., they have the samefeatures but different topology structures (the connectivity of edges). For clarity, we set{
+f
+V
+i
+}
+q
+i
+=1is the same, and{
+f
+S
+i
+}
+p
+j
+=1is the same. Fig. 1 is an example of this type of graph. Initially, in theWL-test,(
+c
+0
+v
+)
+g
+1
+= (
+c
+0
+v
+)
+g
+2and(
+c
+0
+s
+)
+g
+1
+= (
+c
+0
+s
+)
+g
+2. Then, the representation of each vertex is updatediteratively based on itself and information from its neighbors. In both graphs, each variable node hasthe same number of constraint nodes, and all constraint features are the same, so allc
+l
+v
+iare identicalat this step. Similarly, each constraint node has the same number of variable nodes, so allc
+l
+s
+jareidentical. Until the maximum number of iterations is reached, the algorithm will output the samerepresentation for these two graphs. Therefore, the WL-test or GNNs cannot distinguish them.
+E.2 P
+ROOF OF THE
+D
+ISCRIMINATIVE
+P
+OWER OF
+GQGLA B
+ETTER THAN
+GNN
+S
+Theorem E.1.
+GQGLA can capture the difference in edge connectivity between two MILP graphs.Proof.Suppose thatG
+1
+= (
+A
+1
+, H
+1
+)andG
+2
+= (
+A
+2
+, H
+2
+), and the two graphs have only differentedge connectivity or edge weights,i.e.,A
+1
+̸
+=
+A
+2. In GQGLA, the layer related toAis the graphmessage interaction layer. As shown in Eq. 10, the sublayers related toAareU
+Klayers. AllU
+Klayers have similar structures. For clarity, we consider the following a simplifiedU
+Klayer (whereone qubit represents one node) to showcase how GQGLA captures the topological structure.
+i.e.
+,
+U
+V
+K
+(
+A
+) =
+exp
+(
+−
+i
+(
+(
+i,j
+)
+∈E
+A
+i,j
+(
+I
+−
+σ
+z
+)
+i
+P
+K
+q
++
+j
+))
+.Note thati
+∈ {
+1
+, ..., q
+}andj
+∈ {
+1
+, ..., p
+}, and(
+I
+−
+σ
+z
+)
+iis equal toI
+⊗
+...
+⊗
+...
+i
+−
+1
+⊗
+(
+I
+−
+σ
+z
+)
+⊗
+...
+⊗
+I
+q
+−
+i
+⊗
+...
+⊗
+I
+p. Similarly,P
+K
+q
++
+j
+=
+I
+⊗
+...
+⊗
+I
+q
+⊗
+...
+⊗
+j
+−
+1
+P
+K
+⊗
+...
+⊗
+I
+p
+−
+j. Therefore,(
+I
+−
+σ
+z
+)
+i
+P
+K
+q
++
+j
+=
+I
+⊗
+...
+⊗
+i
+−
+1
+(
+I
+−
+σ
+z
+)
+⊗
+...
+⊗
+I
+q
+−
+i
+⊗
+...
+⊗
+j
+−
+1
+P
+K
+⊗
+...
+⊗
+I
+p
+−
+j
+.As we can see, for(
+I
+−
+σ
+z
+)
+i
+P
+K
+q
++
+j,I
+−
+σ
+zappears in one of the firstqpositions, andP
+Kis acted in oneof the lastppositions. For different edges,(
+I
+−
+σ
+z
+)
+i
+P
+K
+q
++
+jis different. More importantly, for differentedge sets,
+(
+i,j
+)
+∈E
+A
+i,j
+(
+I
+−
+σ
+z
+)
+i
+P
+K
+q
++
+jis also different due to the properties of tensor products.Therefore, ifA
+1
+̸
+=
+A
+2, resulting inU
+V
+K
+(
+A
+1
+)
+̸
+=
+U
+V
+K
+(
+A
+2
+), which indicates the GQGLA can capturethe difference in edge connectivity between two MILP graphs. Although two non-isomorphic regulargraphs have the same degree, the edge connectivity is different. That is, GQGLA can distinguishGNN-intractable MILP graphs that GNN fails to distinguish.
+F T
+HE
+P
+ERFORMANCE OF
+A
+LL
+P
+OSSIBLE
+T
+YPES OF
+GQGLA
+STable 10 lists all possible selections of the quantum gate in GQGLA. The type represents(
+P
+w
+, P
+D
+, P
+K
+, P
+G
+). For example, when the type is equal to(
+σ
+x
+, σ
+z
+, σ
+y
+, σ
+z
+), it indicatesW
+(
+θ
+) =
+R
+X
+(
+θ
+),D
+(
+θ
+) =
+R
+Z
+(
+θ
+),CK
+(
+θ
+) =
+CR
+Y
+(
+θ
+), andG
+(
+θ
+) =
+R
+Z
+(
+θ
+). To compare the performance ofdifferent settings, we test them on the task of predicting the feasibility of the GNN-tractable MILPdataset. In the experiment, we set the block of GQGLA is 8, the number of epochs to 15, the learningrate to 0.1, and the batch size to 16. Table 10 shows GQGLA with(
+σ
+x
+, σ
+z
+, σ
+y
+, σ
+z
+)can achieve thebest result, so we adopt this scheme in our all experiments.
+23
+
+===== PAGE 24 =====
+Published as a conference paper at ICLR 2025
+Table 10: All possible selections of GQGLA and their performance results on predicting the feasibilityof GNN-tractable MILP datasets. Results demonstrated that(
+σ
+x
+, σ
+z
+, σ
+y
+, σ
+z
+)can achieve the bestperformance.
+Types
+(
+σ
+x
+, σ
+y
+, σ
+z
+, σ
+y
+) (
+σ
+x
+, σ
+z
+, σ
+y
+, σ
+z
+) (
+σ
+y
+, σ
+x
+, σ
+z
+, σ
+x
+) (
+σ
+y
+, σ
+z
+, σ
+x
+, σ
+z
+) (
+σ
+z
+, σ
+x
+, σ
+y
+, σ
+x
+) (
+σ
+z
+, σ
+y
+, σ
+x
+, σ
+y
+)
+Train
+0.0598 0.0557 0.0724 0.0623 0.0635 0.0615
+Test
+0.0606 0.0574 0.0741 0.0625 0.0647 0.0635
+G MILP D
+ATASET
+G
+ENERATION
+For GNN-tractable MILPs, we first set the number of variables and constraints to
+m
+and
+n
+.
+•For each variable,c
+j
+∼ N
+(0
+,
+0
+.
+01),l
+j
+, u
+j
+∼ U
+(0
+,
+2
+π
+). Ifl
+j
+> u
+j, then switchl
+jandu
+j.The probability that
+x
+j
+is an integer variable is 0.5.
+• For each constraint,
+◦
+i
+∼ U
+(
+≤
+,
+=
+,
+≥
+)
+and
+b
+i
+∼ U
+(
+−
+1
+,
+1)
+.
+•After randomly generating all the MILP samples, we use the WL test algorithm to calculatetheir graph representation for each instance, ensuring that there are no duplicate graphrepresentations in the dataset, so that we can determine that this dataset does not containWL-test indistinguishable pairs of MILP instances.The GNN-intractable dataset is constructed by many pairs of WL indistinguishable graphs, and Fig. 1in our paper is a GNN-intractable example, which is a pair of non-isomorphic graphs that cannot bedistinguished by the WL-test or by GNNs. The GNN-intractable dataset randomly generates 2000GNN-intractable MILPs with12variables and6constraints, and there are 1000 feasible MILPs withfeasible optimal solutions while the others are infeasible. We construct the(2
+k
+−
+1)-th and2
+k-thproblems via the following approach, where
+(1
+≤
+k
+≤
+500)
+.
+•SampleJ
+=
+{
+j
+1
+, j
+2
+, ..., j
+6
+}as a random subset of{
+1
+,
+2
+, ...,
+12
+}with 6 elements.1)Forj
+∈
+J,x
+j
+∈ {
+0
+,
+1
+}, i.e.,x
+jis a binary integer variable.2)Forj /
+∈
+J,x
+jis a continuousvariable with bounds
+l
+j
+∼ U
+(0
+, π
+)
+, u
+j
+∼ U
+(0
+, π
+)
+. If
+l
+j
+> u
+j
+, then switch
+l
+j
+and
+u
+j
+.
+•
+c
+1
+=
+...
+=
+c
+12
+= 0
+.
+01
+.
+•The constraints for the(2
+k
+−
+1)-th problem (feasible) isx
+j
+1
++
+x
+j
+2
+= 1,x
+j
+2
++
+x
+j
+3
+= 1,x
+j
+3
++
+x
+j
+4
+= 1,x
+j
+4
++
+x
+j
+5
+= 1,x
+j
+5
++
+x
+j
+6
+= 1,x
+j
+6
++
+x
+j
+1
+= 1. For example,x
+= (0
+,
+1
+,
+0
+,
+1
+,
+0
+,
+1)
+is a feasible solution.
+•The constraints for the2
+k-th problem (infeasible) isx
+j
+1
++
+x
+j
+2
+= 1,x
+j
+2
++
+x
+j
+3
+= 1,x
+j
+3
++
+x
+j
+1
+= 1
+,
+x
+j
+4
++
+x
+j
+5
+= 1
+,
+x
+j
+5
++
+x
+j
+6
+= 1
+,
+x
+j
+6
++
+x
+j
+4
+= 1
+.
+Figure 9: (a) The controlledKlayer for multi-dimensional edge features. (b) The controlledGlayerfor
+m >
+1
+, where
+m
+is the number of qubits representing one node
+v
+j
+or
+s
+i
+.
+H T
+HE
+C
+APACITY OF
+GQGLAThe proposed framework can also be used for situations where the edge dimension is more thanone. As shown in Fig. 9 (a), the controlledKgates can be repeatedly applied with differentedge dimensions. In addition, Fig. 9 (b) illustrates the detailed circuit when the number of qubitsrepresenting one node is more than one. Moreover, although GQGLA is designed for MILP graphs,i.e., bipartite graphs, it can be easily extended to arbitrary graphs. Specifically, in the quantum graphmessage interaction layer, we can apply symmetric two-qubit gates, such asR
+ZZgate, between twonodes, representing edges in an arbitrary graph and preserving the edge permutation invariance. Theremaining structure can remain completely unchanged when applied to an arbitrary graph.
+24
+
+===== PAGE 25 =====
+Published as a conference paper at ICLR 2025
+Figure 10:
+Variance v.s qubits (log-linear scale).
+It has been shown that general QNNs may suf-fer from barren plateau (McClean et al., 2018),i.e., the loss gradients vanish exponentially withthe system size, causing the trainability of QNNsbecomes an important issue. However, Fig. 10shows the variance of our cost function par-tial derivatives for a parameter in the middle ofGQGLA. The variance only decreases polyno-mially with the system size, which shows thatGQGLA has good trainability.
+I T
+HE
+D
+ETAILS OF
+U
+K
+L
+AYERIn the training process, the types (e.g.,RX
+(
+θ
+),RY
+(
+θ
+), orRZ
+(
+θ
+)) and positions of gates are fixed,but their internal parameters are not fixed in the quantum machine learning. Therefore, it shouldbe noted that when implementing the proposed graph message interaction layer, there is actuallya controlledKgate between each variable node and each constraint node (like a fully connectedbipartite graph). However, if there is no edge between the two nodes, we will set the parametersof the corresponding controlled K gate to 0.CK
+(0)is an identity matrix that will not affect theoverall circuit. Specifically, in code engineering, we first obtain the binary adjacency matrixTof thebipartite graph.T
+ij
+= 1indicates that there is an edge connecting constraint nodes
+iand variablenodev
+j, whileT
+ij
+= 0indicates that there is no edge connecting them. Then,CK
+(
+T
+ij
+(
+A
+ij
++
+β
+))isacted on the two qubits representing constraint nodes
+iand variable nodev
+j. As we can see, whenthere is an edge between the two qubits,CK
+(
+A
+ij
++
+β
+)is acted on the two qubits, while when thereis no edge between the two qubits,CK
+(0)is acted on the two qubits. In this way, we can achieve themodeling of the graph message interaction layer under the premise of fixed gate types and positions.J T
+HE IMPLEMENTATION ON REAL QUANTUM DEVICESOur proposed GQGLA quantum circuit consists of only simple single-qubit and two-qubit gates,making it easy to deploy on existing NISQ devices. To verify this, we use the Qiskit package andthe IBM Quantum platform to directly execute our circuits on real IBM quantum hardware. Thecircuits are first compiled and optimized, then mapped to the real quantum hardware’s topology usingthegenerate
+preset
+pass
+managerfunction. Subsequently, the expectation values of the quantumcircuits are estimated using theEstimator V2primitive. The Estimator primitive supports threeresilience levels: Resilience Level 0 represents no error mitigation techniques are applied. ResilienceLevel 1 applies readout error mitigation and measurement twirling using a model-free techniqueknown as Twirled Readout Error eXtinction (TREX) (Van Den Berg et al., 2022). Resilience Level 2includes the error mitigation techniques from Level 1 and further applies gate twirling and the ZeroNoise Extrapolation (ZNE) (Temme et al., 2017).
+We conducted experiments using 10 minutes of free usage on the 127-qubit
+IBM Brisbane
+quantumcomputer, and evaluate the mean square error (MSE) compared to ground truth on MILP datasetwith three different scales, as shown in the table below. The results demonstrate that employingerror mitigation strategies can improve performance. Higher resilience levels produce more accurateresults, but at the cost of increased processing time, which is a trade-off between cost and accuracy.
+18 qubit 26 qubit 36 qubit
+Noise (ibm
+brisbane) 0.2627 0.2850 0.3461
+resilience
+level = 1 0.2107 0.2428 0.3336
+resilience
+level = 2 0.2077 0.2174 0.3176
+Table 11: Performance comparison across different qubit numbers and resilience levels.In addition, we studied the parameter transferability and the impact of noise on performance. We trainon the 20-qubit GNN-intractable MILPs and transfer their parameters into problems with 30, 40, and50 qubits to test.nqubit represents a MILP graph dataset containing 200 different graphs withnnodes.25
+
+===== PAGE 26 =====
+Published as a conference paper at ICLR 2025
+Table 12:Parameter transferability across qubitsunder noiseless and noisy conditions.
+Qubit 20 (base) 30 40 50
+Noiseless
+1.0 0.967 0.908 0.862
+Nosiy
+0.995 0.928 0.864 0.825
+Specifically, we use Qiskit’s (Javadi-Abhari et al.,2024) matrix product state simulator, as well asIBM’s noise model FakeWashingtonV2, with thebackends built to mimic the behaviors of IBM Quan-tum systems. As shown in Table 12, the model param-eters trained on the 20-qubit remain effective for the50-qubit data, benefiting from GQGLA’s parameter-sharing mechanism. This means that the parameterstrained on small qubit datasets can provide a good initialization for larger qubit datasets, speeding upthe training. Moreover, while noise does have an impact on performance, the effect is not big.
+26

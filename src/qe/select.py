@@ -89,60 +89,6 @@ def select_topk(scores: np.ndarray, k: int, n_steps: int) -> SelectionResult:
 
 
 # --------------------------------------------------------------------- Greedy
-def activity_init(values: np.ndarray, valid: np.ndarray, steps: np.ndarray) -> np.ndarray:
-    """训练段每节点平均绝对一阶差分：在线活动度的初值。"""
-    return train_variability(values, valid, steps)
-
-
-def activity_online(
-    values: np.ndarray,
-    valid: np.ndarray,
-    observed: np.ndarray,
-    init: np.ndarray,
-    rho: float = 0.9,
-) -> np.ndarray:
-    """因果活动度：第 t 步的值只由 t 之前的观测更新。
-
-    返回 (T, N)，``activity[t]`` 是"在看到 t 时刻任何观测之前"的状态。
-    """
-    values = np.asarray(values, dtype=np.float64)
-    valid = np.asarray(valid, dtype=bool)
-    observed = np.asarray(observed, dtype=bool)
-    steps, n_nodes = values.shape
-
-    activity = np.empty((steps, n_nodes), dtype=np.float64)
-    state = np.asarray(init, dtype=np.float64).copy()
-    last = np.zeros(n_nodes, dtype=np.float64)
-    has_last = np.zeros(n_nodes, dtype=bool)
-
-    for t in range(steps):
-        activity[t] = state
-        m = observed[t] & valid[t]
-        if m.any():
-            diff = np.zeros(n_nodes)
-            updatable = m & has_last
-            diff[updatable] = np.abs(values[t, updatable] - last[updatable])
-            state = np.where(updatable, rho * state + (1.0 - rho) * diff, state)
-            last[m] = values[t, m]
-            has_last |= m
-    return activity
-
-
-def change_magnitude(value: float, last_value: float, gap: int, mode: str) -> float:
-    """观测变化量。
-
-    ``mode``：
-    - ``raw``                 ：原始绝对差（旧口径；多步间隔会把累积变化算进来）
-    - ``interval_normalized`` ：绝对差 / 间隔步数（换算成"每步变化"）
-    """
-    diff = abs(float(value) - float(last_value))
-    if mode == "interval_normalized":
-        return diff / max(int(gap), 1)
-    if mode == "raw":
-        return diff
-    raise ValueError(f"未知变化口径 {mode!r}，可选 raw / interval_normalized")
-
-
 def _greedy_pick(
     sigma: np.ndarray,
     diag: np.ndarray,
@@ -213,14 +159,11 @@ def select_greedy_online(
     gamma: float = 0.9,
     rho: float = 0.9,
     mode: str = "staleness",
-    variability_mode: str = "fixed",
 ) -> SelectionResult:
     """动态贪心：每步按"节点误差有多值得压低"重新加权 A-最优边际增益。
 
     权重 = 变异性 × (1 - γ^age)。``age`` 是该节点距上次被本方法观测的步数，
     ``γ`` 与重建器 blend 先验保持一致。
-
-    ``variability_mode``（对应审查 3.2）：
 
     - ``fixed``（主线）：始终使用训练段的每步平均变异性，**不**在线更新。
       好处是与陈旧度因子解耦，不会把"很久没观测累积的变化"重复计入。
@@ -230,8 +173,6 @@ def select_greedy_online(
     """
     if mode not in ("staleness", "activity"):
         raise ValueError(f"未知贪心权重 {mode!r}")
-    if variability_mode not in ("fixed", "interval_normalized", "raw"):
-        raise ValueError(f"未知变异性口径 {variability_mode!r}")
 
     n_nodes = laplacian.shape[0]
     steps = values.shape[0]
@@ -259,19 +200,6 @@ def select_greedy_online(
         # 状态更新只使用当前已发生的观测。
         m = masks[t] & valid[t]
         if m.any():
-            if variability_mode != "fixed":
-                updatable = m & has_last
-                if updatable.any():
-                    idx = np.flatnonzero(updatable)
-                    changes = np.array(
-                        [
-                            change_magnitude(
-                                values[t, i], last_value[i], int(t - last_step[i]), variability_mode
-                            )
-                            for i in idx
-                        ]
-                    )
-                    state[updatable] = rho * state[updatable] + (1.0 - rho) * changes
             last_value[m] = values[t, m]
             last_step[m] = t
             has_last |= m
@@ -280,5 +208,5 @@ def select_greedy_online(
     return SelectionResult(
         name=f"greedy_{mode}",
         masks=masks,
-        meta={"k": int(k), "mode": mode, "gamma": gamma, "rho": rho, "variability_mode": variability_mode},
+        meta={"k": int(k), "mode": mode, "gamma": gamma, "rho": rho},
     )

@@ -31,22 +31,6 @@ def load_script(name: str, filename: str):
     return module
 
 
-# --------------------------------------------------------- 04 分支保护
-@pytest.mark.skipif(not (ROOT / "data_processed" / "metr_la_v2").exists(), reason="缺少数据产物")
-def test_runner_requires_branch_when_overriding_variability() -> None:
-    result = subprocess.run(
-        [sys.executable, "scripts/04_run_baselines.py", "--greedy-variability", "raw"],
-        cwd=ROOT,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-        timeout=120,
-    )
-    assert result.returncode == 1
-    assert "branch" in (result.stdout + result.stderr)
-
-
 # ------------------------------------------------------------ 06 Holm
 def test_holm_adjusts_and_monotonises() -> None:
     module = load_script("boot06", "06_bootstrap_stats.py")

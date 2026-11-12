@@ -44,11 +44,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--budgets", nargs="+", type=float, default=None)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--run-id", default=None, help="自定义运行目录名（默认由配置/参数哈希生成）")
-    parser.add_argument(
-        "--greedy-variability", choices=["fixed", "raw", "interval_normalized"], default=None,
-        help="覆盖配置里的贪心变异性口径（raw 用于独立消融分支）",
-    )
-    parser.add_argument("--branch", default="", help="分支标签，例如 rawablation；会进入 run_id 与汇总名")
     return parser.parse_args(argv)
 
 
@@ -61,18 +56,6 @@ def main(argv: list[str] | None = None) -> int:
     cfg = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
     sel_cfg = cfg["selection"]
 
-    configured_variability = str(sel_cfg.get("greedy_variability", "fixed"))
-    branch_name = args.branch.strip()
-    if args.greedy_variability and args.greedy_variability != configured_variability and not branch_name:
-        print(
-            "覆盖贪心变异性口径时必须提供 --branch（例如 rawablation），"
-            "否则会写入主线目录并覆盖 fixed 产物。",
-            file=sys.stderr,
-        )
-        return 1
-    if branch_name and not re.fullmatch(r"[A-Za-z0-9_-]+", branch_name):
-        print("--branch 只允许字母、数字、下划线和连字符。", file=sys.stderr)
-        return 1
     runs_root = ROOT / cfg["output_root"]
     fit_dir = runs_root / "recon_fit"
     if not (fit_dir / "params.json").is_file():
@@ -108,13 +91,8 @@ def main(argv: list[str] | None = None) -> int:
     configured = sorted({round(float(b), 4) for b in sel_cfg["budgets"]})
     chosen_budgets = sorted({round(float(b), 4) for b in budgets})
     partial = chosen_budgets != configured
-    branch = branch_name
-    base_tag = registry.summary_tag(budgets, sel_cfg["budgets"]).lstrip("_") or "full"
-    tag = f"{base_tag}_{branch}" if branch else base_tag
-    if branch:
-        suffix = f"_{branch}"
-    else:
-        suffix = "" if base_tag == "full" else f"_{base_tag}"
+    tag = registry.summary_tag(budgets, sel_cfg["budgets"]).lstrip("_") or "full"
+    suffix = "" if tag == "full" else f"_{tag}"
 
     summary_json_path = ROOT / "reports" / f"04_baselines{suffix}_summary.json"
     summary_csv_path = ROOT / "reports" / f"04_baselines{suffix}_summary.csv"
@@ -157,8 +135,6 @@ def main(argv: list[str] | None = None) -> int:
     print(f"参考（不观测）MAE={prior_metrics['mae']:.3f}，用时 {time.time() - t0:.1f}s")
 
     greedy_opts = registry.greedy_options(sel_cfg)
-    if args.greedy_variability:
-        greedy_opts["variability_mode"] = args.greedy_variability
 
     rows: list[dict] = []
     for fraction in budgets:
@@ -226,7 +202,6 @@ def main(argv: list[str] | None = None) -> int:
             row = {
                 "run_id": run_id,
                 "run_file": f"{tag}.npz",
-                "greedy_variability": greedy_opts["variability_mode"] if method == "greedy" else None,
                 "budget": round(float(fraction), 4),
                 "k": int(k),
                 "method": method,
@@ -270,8 +245,6 @@ def main(argv: list[str] | None = None) -> int:
         "budgets_run": [round(float(b), 4) for b in budgets],
         "partial": bool(partial),
         "run_id": run_id,
-        "branch": branch or "main",
-        "greedy_variability": greedy_opts["variability_mode"] if "greedy" in methods else None,
         "run_dir": str(out_dir),
         "per_run_files": [
             {

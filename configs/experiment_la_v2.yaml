@@ -33,7 +33,6 @@ selection:
   # 变异性口径（审查 3.2）：fixed = 训练段变异性固定 × 陈旧度（主线）；
   # interval_normalized = 多步差分按间隔归一化后在线更新；
   # raw = 旧口径，仅作对照。
-  greedy_variability: fixed
   topk_score: train_mean_abs_diff
   activity_rho: 0.9
 

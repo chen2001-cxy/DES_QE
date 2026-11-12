@@ -125,10 +125,10 @@ def test_runner_refuses_when_config_changed(workdir: Path) -> None:
 # --------------------------------------------------------------- 配置接线
 def test_greedy_options_maps_config() -> None:
     default = greedy_options({})
-    assert default == {"mode": "staleness", "variability_mode": "fixed", "rho": 0.9}
+    assert default == {"mode": "staleness", "rho": 0.9}
 
-    custom = greedy_options({"greedy_weighting": "activity", "greedy_variability": "raw", "activity_rho": 0.5})
-    assert custom == {"mode": "activity", "variability_mode": "raw", "rho": 0.5}
+    custom = greedy_options({"greedy_weighting": "activity", "activity_rho": 0.5})
+    assert custom == {"mode": "activity", "rho": 0.5}
 
 
 # --------------------------------------------------------- 数据产物校验

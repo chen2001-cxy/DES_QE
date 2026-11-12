@@ -1,0 +1,2881 @@
+
+===== PAGE 1 =====
+Benchmarking Quantum Reinforcement Learning
+parameter choices, various randomness sources, and evenrandom seed and codebase (Henderson et al., 2018; Jordanet al., 2024). QRL faces similar, if not more severe, repro-ducibility issues than traditional RL (Bowles et al., 2024;Franz et al., 2023) due to additional randomness. Therefore,any claim of QRL's superiority over classical RL should betaken with great care.How do we meaningfully assess if a QRL agent outper-forms its classical counterpart and what does outperformmean in the context of quantum advantage?We adoptsample complexity, i.e., the number of interactions betweenthe agent and the environment to achieve a certain perfor-mance (Kearns & Singh, 1999; Kakade, 2003), as the centralbenchmarking metric due to its inherent costly implicationsin real-world applications. As classical RL is notorious forits sample inefciency (Franc¸ois-Lavet et al., 2018), a po-tential quantum advantage in sample complexity presentsan intriguing prospect of QRL.In addition to common sources of randomness known inRL (Henderson et al., 2018), such as random weight ini-tialization, randomness in the environment, etc., QRL issubject to additional sources of randomness such as shotnoise or hardware imperfections due to current limitations.Therefore, performance comparisons need to be based on asound statistical evaluation. However, most studies performonly a small, potentially insufcient number of training runsfor robust inferences under stochasticity. As a result, state-ments are potentially misleading or insignicant. Figure 2exemplies the comparison of two RL algorithms w.r.t somethreshold on the evaluated return. It illustrates commonaws prevalent in the QRL literature, e.g., averaging learn-ing curves over only 5 seeds, inconsistency in statisticalranges, etc. Figure 2 indicates that algorithm 1 is moresample-efcient. However, the interquartile ranges (shadedareas) estimated with a much larger sample size of100runsrather support the opposite statement.This paper strongly advocates robust stochastic modelingbacked by signicance testing to meet reproducibility crite-ria (Henderson et al., 2018). The main contributions of thispaper are as follows. (1) We propose a formal evaluationprocedure by a statistical estimator for sample complexity,complemented by a robust notion of outperformance basedon statistical signicance. Importantly, both are designedfor the benchmarking of heuristic algorithms. (2) We designand implement a fast and exible benchmarking suite basedon a problem inspired by real-world wireless communica-tion tasks. While community benchmarks (Brockman et al.,2016; Tassa et al., 2018b) are widely used, benchmarkingquantum algorithms requires the option to exibly scaledifculty and instance size of the task to allow extrapolationbeyond classical simulatability of quantum algorithms. Thetask we introduce belongs to a potentially signicant prob-
+Figure 2.Inadequate reporting of two (Q)RL agents' performancecan lead to false conclusions about sampling complexity. Althoughthe curves may seem exaggerated, it is common practice in QRLstudies to benchmark with such a limited number of runs.lem class for quantum computing, characterized by smallinput and output dimensions of classical data (Hoeer et al.,2023). Therefore, we opt for a new benchmark environmentto better suit the specic needs of quantum algorithm eval-uation. (3) We perform the most extensive computationalanalysis of classical RL vs. QRL done so far to the authors'knowledge. In our study, we compare different problem andalgorithm congurations of different scales and complexity.Statistically robust results are obtained by performing 100training runs per conguration, by far the largest populationsize found in the quantum computing literature.The remainder of this paper is structured as follows. Sec-tion 2 reviews related work. Section 3 provides backgroundon (Quantum) RL. Next, Section 4 introduces our statisticalestimator. Section 5 describes the experimental setup andintroduces a novel environment with exible complexity.Section 6 evaluates QRL using our statistical estimator. Wediscuss the implications on quantum advantage in Section 7.2. Related WorkFor classical deep RL, in general, no rigorous analysis of al-gorithms is possible, necessitating a computational approachto algorithmic comparison and representative benchmark-ing environments (Brockman et al., 2016; Todorov et al.,2012; Tassa et al., 2018a) for mature implementations ofwidely-used deep RL algorithms (Hill et al., 2018; Duanet al., 2016; Fujimoto et al., 2019; Wang et al., 2019b).However, benchmarking results are heavily inuenced by(sometimes seemingly trivial) implementation details (En-gstrom et al., 2019; Andrychowicz et al., 2021; Huang et al.,2022), as well as randomness in environment transitionsand network initialization (Henderson et al., 2018). Re-search has focused on determining the necessary number ofseeds for robust comparison (Agarwal et al., 2021; Colaset al., 2018) and on adopting statistical analysis over simplepoint estimates (Agarwal et al., 2021; Colas et al., 2018;2
+
+===== PAGE 2 =====
+Benchmarking Quantum Reinforcement Learning
+Patterson et al., 2024; Huang et al., 2024) (e.g., reportingthe interquartile mean instead of the average performance).However, benchmarking algorithms with increased numberof seeds (Laskin et al., 2019; Gorsane et al., 2022; Bettiniet al., 2024) can quickly become a bottleneck (Jordan et al.,2024), especially for computationally-intense algorithms,like model-based (Wang et al., 2019b) or safe RL (Zhaoet al., 2024). In addition, (Jordan et al., 2020) emphasizesthat standard evaluations often overlook the difculty ofhyperparameter tuning, which can obscure the trueusabilityof an algorithm in real-world applications.QRL can solve articial tasks (without practical relevance)with exponentially smaller sample complexity compared toany known classical algorithm. Recently, (Jerbi et al., 2021;Liu et al., 2021) constructed articial problems which arewidely believed to be classically intractable. When the typeof the algorithm is xed to e.g. policy iteration, quantumversions exist with polynomially reduced sample complexity(Wang et al., 2021; Ganguly et al., 2023; Zhong et al., 2024;Wiedemann et al., 2023). However, these algorithms requireresources that far exceed the capabilities of current quantumhardware. An alternative line of research (Chen et al., 2020;Skolik et al., 2022; Lockwood & Si, 2020), more alignedwith the limitations of current hardware, substitutes theclassical neural network used as a function approximatorfor policy and value function in classical RL algorithmsby a variational quantum circuit VQC (Bharti et al., 2022).Here, Jerbi et al. (2021) construct articial problems basedon the same VQC architecture later used by the learner. Thesuperiority found empirically for the QRL algorithm canthen be attributed to the inductive bias introduced in theproblem. Several studies have compared classical RL andQRL on toy problems inspired by real-world tasks. Someof these studies (Chen et al., 2020; Dragan et al., 2024;Reers, 2023; Hohenfeld et al., 2024; Eisenmann et al., 2024)have documented empirical superiority of QRL on metricsclosely related to sample complexity. This work proposes arobust methodology to compare these types of algorithms.
+3. (Quantum) Reinforcement LearningRL is a framework for solving complex time-dependentdecision-making problems. It relies on a Markov DecisionProcess (MDP), represented as a5-tuple (S
+;
+A
+; R; p; 
+),whereSis the set of states andAis the set of actions. Thereward functionR
+:
+S  A  S 7!
+Rassigns a scalar valueto performing actionain statesand transitioning to states
+0.The dynamics are governed byp
+:
+SSA 7!
+[0
+;
+1], whichgives the probability of transitioning from statesto states
+0after taking actiona. The discount factor, ranging between0and1, determines the importance of immediate versus fu-ture rewards. The objective is to nd a policy
+(
+s
+) =
+athat maximizes the discounted long-term rewardG
+t
+U
+
+;
+
+;
+s
+observation
+o
+Q-values
+Figure 3.Hybrid classical-quantum neural network for an exem-plary4-qubit quantum layer. The dimensionality of the observationis mapped to the number of qubits in the quantum circuit using afully-connected layer. The variational quantum circuit  for detailson the ansatz see Figure 18 in Appendix D  acts as a hiddenlayer, and all qubits are measured individually in the Pauli-Z basis.These measurement results are post-processed using another fully-connected layer, mapping to the number of actions.
+P
+1
+t
+0
+=
+t
+t
+0
+ 
+t
+r
+t
+0from time steptonwards. With the state-action value functionQ
+
+(
+s; a
+) :=
+E
+
+[
+G
+t
+j
+s
+t
+=
+s; a
+t
+=
+a
+],the optimal policy is given by
+
+(
+s
+) = argmax
+a
+Q
+
+(
+s; a
+).The optimal Q-value function is the unique solu-tion to the Bellman optimality equationQ
+
+(
+s; a
+) =
+P
+s
+0
+p
+(
+s
+0
+j
+s; a
+) [
+R
+(
+s; a; s
+0
+) +
+
+max
+a
+0
+Q
+
+(
+s
+0
+; a
+0
+)], for alls
+2 S
+; a
+2 A
+(Sutton & Barto, 2018).The state-action value function is typically represented usingsome type of function approximator, as tabular approachesare only suitable for small problem instances. Reinforce-ment learning based on classical deep neural networks(DNNs) has been rst successfully realized in the deepQ-networks (DQN) algorithm (Mnih et al., 2015). In ourwork, we employ an extension of this concept, i.e. doubledeep Q-networks (DDQN) (Van Hasselt et al., 2016). Thisalgorithm employs function approximatorsQ
+
+; Q
+
+0, andperforms updates of the parameters towards following loss:L
+(
+
+) = [
+r
++
+
+Q
+
+(
+s
+0
+;
+argmax
+b
+Q
+
+0
+(
+s
+0
+; b
+))
+ 
+Q
+
+(
+s; a
+)]
+2
+;where target parameters
+0are synchronized after ahyperparameter-dependent number of update steps.It is also possible to additionally parameterize the policy(i.e. the actor), in addition to the value function (i.e. thecritic), and train the respective function approximators withproximal policy optimization (PPO) (Schulman et al., 2017).Details on both the algorithm and the hyperparameter tuningperformed can be found in Appendix C.We compare two function approximation approaches inthese algorithms: (i) the standard version with a classicalDNN and (ii) the quantum version, which has a variationalquantum circuit between two small classical fully-connectedlayers. This structure is calledhybrid classical-quantum, asdepicted in Figure 3. As discussed in Appendix D.2, the clas-sical layers have few trainable parameters, and small fullyclassical DNNs are not competitive, so the hybrid models'3
+
+===== PAGE 3 =====
+Benchmarking Quantum Reinforcement Learning
+Figure 4.The gure exemplarily shows two learning curves gener-ated by two different algorithms or algorithmic settings (algorithm1 and algorithm 2). While algorithm 2 exhibits lower samplecomplexity with respect to thresholdV
+
+2than algorithm 1 (forthis particular training run), the converse is true for thresholdV
+
+1,which algorithm 2 may even never reach. Consequently, if con-vergence to optimality cannot be proved for the algorithm, samplecomplexity is well dened only with respect to a given threshold.performance originates from the quantum sub-module. TheVQC acts like a quantum counterpart to a classical DNN,with trainable weights parameterizing unitary operations,usually single-qubit rotations (Bharti et al., 2022). Thequantum state is measured to approximate complex func-tions. Past research suggests VQCs may have advantagesover DNNs, including better accuracy for certain tasks (Liuet al., 2021) and smaller model size (Chen et al., 2020).More details on VQCs and the ansatz used here are shownin Appendix D.1. Such models have been used in value-based (Chen et al., 2020; Skolik et al., 2022) and policy-based (Jerbi et al., 2021; Meyer et al., 2023a) RL routines.
+4. Sample Complexity EstimatorThe sample complexitySof an RL algorithm is the numberof sampless
+0
+
+p
+(
+j
+s; a
+)required to meet a specied per-formance criterion (Kearns & Singh, 1999; Kakade, 2003)with high probability. WhenSis expressed by relevantproblem parameters such as state- and action-space size,discount factor etc., it serves as an effective instrument tocompare different learning algorithms with performanceguarantees (Lazaric et al., 2012; Lattimore et al., 2013; Liuet al., 2024). However, assessing sample complexity ofheuristic RL algorithms requires empirical evaluation pro-cedures. In particular, as illustrated in Figure 4, samplecomplexity for algorithms without performance guaranteeshas to be dened with respect to a given thresholdV
+. Inthe following, we introduce a statistical estimator for sam-ple complexity. To this end, for a given algorithm, we vieweach training run as the realization of a stochastic processf
+V
+t
+; t
+= 1
+; :::; T
+g. In our setting, we chooseV
+tto be theevaluated expected return. In case of our environment, themaximal value ofV
+tcan be calculated, thus without lossof generality, we constrainV
+t
+2
+[0
+;
+1]. We generalize thedenition of the estimator in Appendix B to environmentsfor which the optimal value of the expected return is un-known. We x
+2
+(0
+;
+1]and"
+2
+[0
+;
+1], and dene samplecomplexity as
+S
+=
+T
+X
+t
+=1
+I
+[
+P
+t
+< 
+]
+;
+(1)whereI
+[
+
+]is the indicator function which is1exactly ifthe probabilityP
+t
+=
+P
+(
+V
+t
+
+1
+ 
+"
+)is smaller thanand otherwise0. In words,P
+tis the probability that thealgorithm performs better than the threshold1
+ 
+"at timestept. SinceP
+tis unknown, we modelNtraining runs by acollection of stochastic processesf
+V
+(
+i
+)
+t
+; t
+= 1
+; :::; T
+gwithi
+= 1
+; :::; N, whereV
+(
+i
+)
+ti.i.d. for givent. Next, we replaceP
+t
+by its unbiased estimator
+^
+P
+t
+=
+1
+N
+N
+X
+i
+=1
+I
+
+V
+(
+i
+)
+t
+
+1
+ 
+"
+
+:
+(2)
+Now the empirical sample complexity can be dened as:Denition 4.1(Estimator empirical sample complexity).GivenNtraining runsf
+V
+(
+i
+)
+t
+; t
+= 1
+; :::; T
+gwithi
+=
+1
+; :::; NandV
+(
+i
+)
+ti.i.d. for givent, a probability thresh-old
+2
+(0
+;
+1]and a performance threshold value"
+2
+[0
+;
+1],we call
+^
+S
+=
+T
+X
+t
+=1
+I
+
+^
+P
+t
+< 
+
+;
+(3)where^
+P
+tis dened in Equation (2), theempirical samplecomplexity
+.Appendix B provides more details on the intuition of thisdenition. Additionally, we prove consistency, that islim
+N
+!1
+P
+ 
+j
+^
+S
+ 
+S
+j
+> 
+
+= 0for >
+0. Moreover,using the central-limit theorem, it is shown that^
+Sis asymp-totically unbiased. Based on the analysis in the appendixwe chooseN
+= 100throughout this work. To the author'sknowledge, this number far exceeds the population sizeused in any other study on QRL benchmarking. Based onDenition 4.1 we dene:Denition 4.2(Signicant Outperformance).We say thatalgorithm 1 outperforms algorithm 2 [on a task], if (i) ithas signicantly lower sample complexity (with respect toa denition of signicance) for some error threshold"andprobability threshold. (ii) Algorithm 1 must not have asignicantly higher sample complexity than Algorithm 2for any
+"
+-
+
+-conguration.In this work, we consider a difference in sample complexityto be signicant, if the respective5th and95th percentile4
+
+===== PAGE 4 =====
+Benchmarking Quantum Reinforcement Learning
+ranges do not overlap (i.e., extended interdecile ranges (De-Groot, 2005)). To guarantee robustness, we perform100runs for each setup and use cluster re-sampling (Cameronet al., 2008) for estimating the quantiles.
+5. Experimental SetupAs QRL algorithms exhibit some robustness against hard-ware noise (Skolik et al., 2023) (which is expected to furtherdecrease in the future (Kim et al., 2023; Acharya et al.,2025)) we decided to perform all experiments in a noise-free simulation. We reduced the impact of parameter initial-ization by considering100random seeds per environmentand model conguration. We initialized the classical neuralnetworks using He initialization and the VQC parametersuniformly at random within[0
+;
+2
+
+]. We tuned the hyperpa-rameters, see Appendix C, before running the actual exper-iments. The congurations of the models are reported interms of three metrics: (i) modelwidth, i.e., the number ofneurons in hidden layers for classical DNNs, and in caseof quantum architectures the number of qubits; (ii) modeldepth, i.e., the number of hidden layers for classical net-works, and the number of layers of the quantum models;and (iii) model complexity, parameterized by the number oftrainable parameters, which will be justied further below.The reported congurations were chosen by an extensiveablation study, see Appendix D.
+BeamManagement6GEnvironment.Solutions to `in-dustrial use cases' with quantum machine learning (QML)(Dunjko & Briegel, 2018) and QRL (Meyer et al., 2022)are currently limited to toy problems, far from generatingcommercial value. This limitation is due to constraints ofcurrent hardware (i.e., the number and quality of qubits) andthe input-output bottleneck (Hoeer et al., 2023).We propose a novel benchmarking environment that fo-cuses on beam management in wireless communication.Next-generation communication networks feature anten-nas capable of forming directional beams to serve mobilephones (Enescu, 2020). Beam management is the task of se-lecting the antenna and beam direction that maximize beamquality (its intensity) at the position of a moving phone. The(discretized) antennas and beam directions areprecodedinto a codebook.Promising solutions to beam management are based on RL(Wang et al., 2019a; Yammine et al., 2023). Without explicitknowledge of the specic trajectory of the mobile phone,the RL agent is trained to select optimal antenna index andcodebook element, only given the selections of previoustime steps. This describes the RL state space as
+S
+=
+Antenna
+
+Codebook
+
+Intensity
+;where Antenna is the set of antenna indices, and Codebookis the set of codebook elements. As input to the model,
+previous
+trajectory
+position
+antenna
+with beams
+intensity
+I
+t
+ 
+1
+previous
+position
+intensity
+I
+t
+?
+beam
+B
+t
+ 
+1
+antenna
+A
+t
+ 
+1
+Figure 5.TheBeamManagement6Genvironment consists of aset of antennasA
+2Antenna, for which at any point in time onlyone is active. Furthermore, each antenna is equipped with multi-ple beams, also referred to ascodebook elementB
+2Codebook,which are selected automatically. A user moves through the en-vironment, is targeted by one of the antennas, and receives someintensityI
+2Intensity. Based on this observation, i.e., the activeantennaA
+t
+ 
+1, beamB
+t
+ 
+1, and intensityI
+t
+ 
+1at the previous timestept
+ 
+1, the task is to select the optimal antenna for the nexttimestept, i.e., theA
+tproviding the greatest intensity valueI
+ttothe user. The objective is to maximize the sum of received intensi-ties over the entire trajectory. Note, that the spatial position of theuser is unknown, as localization induces unreasonable real-worldoverhead, and furthermore collides with user privacy concerns.both antenna and codebook indices are re-scaled, and theintensity value is in[0
+;
+1]by construction in our model.Following this paradigm, we developed a fast simulator thatallows exible placement of multiple antennas and to samplerandom movement trajectories of varying complexity. Forsimplicity we task the agent to select the base station (i.e.the antenna) but assume the optimal codebook element tobe found automatically by the antenna, i.e.,
+A
+=
+Antenna
+:Selecting a (close to) optimal beam can be solved via ef-cient beam search algorithms, cf. (Yammine et al., 2023).The reward is the intensity received after selecting the re-spective antenna and codebook element. A sketch of thisenvironment is given in Figure 5, details are deferred toAppendix A and Appendix E.We specically employed this environment because it has asmall state and action space, yet exhibits complex dynam-ics, enabling meaningful analysis without overwhelmingencoding complexity. Moreover, its state space is mostlycontinuous, reecting realistic energy variations and beamselections as continuous angles. Finally, there is ongoingdebate on suitable methods for beam management, withRL identied as a strong contender (Maggi et al., 2024;Voigt et al., 2025), making this environment an excellentchoice for benchmarking classical RL and QRL in a set-5
+
+===== PAGE 5 =====
+Benchmarking Quantum Reinforcement Learning
+Figure 6.Empirical sample complexities^
+Sof double deep Q-learning for various relative errors"and threshold probabilitieson theBeamManagement6Genvironment. The model width denotes the number of neurons in classical hidden layers, and the number ofqubits in quantum models, respectively. Moreover, model depth refers to the number of hidden layers in DNNs, and number of ansatzrepetitions in VQCs. The estimate is based on100training runs, with a validation granularity of2000steps. The error bars denote the5th and95th percentiles, estimated with cluster resampling. The results follow the performance pattern already highlighted in Figure 1.Both quantum models are on par with the3- to4-fold larger medium-sized classical model, with the14-qubit model having a slight edge.Congurations where multiple runs do not achieve the targeted relative error rate before the cut-off
+200
+k steps are shown transparent.ting inspired by practical 6G challenges. Nonetheless, wehighlight that this environment is merely one example toempirically demonstrate our methodology, which can alsobe applied to other, entirely different tasks.
+6. ExperimentsWe evaluate different (Q)RL algorithms on our novelBeamManagement6Genvironment using our proposedstatistical sample complexity estimator in Section 6.1. Sec-tion 6.2 studies the relationship between sample complexityand (RL) model complexity. In Section 6.3 we compare theperformance of the trained policies.
+6.1. Sample ComplexityWe extract the sample complexity of a model via post-processing of the validation logs for100randomly seededruns. A training epoch collects trajectories from10environ-ments, each with a horizon of200steps. Training is con-ducted for100epochs in total, i.e., overall200
+;
+000agent-environment interactions are conducted in each run. Aftereach epoch, validation is performed on100environment in-stances, reporting the ratio of received beam intensity vs. theoptimal intensity. This validation with relative intensities isdone to enhance the stability of the estimate, and allow forevaluating the sample complexity depending on the relativeerror threshold". In contrast, the agent itself has access onlyto the intensity values, in accordance with the real-worldconditions. For practical reasons, we evaluate the samplecomplexities on only the subset of"--congurations, whichare meaningful for real-world performance.In Figure 1, we plot the empirical sample complexity forthree instances of the DDQN algorithm on the standard con-guration of three antennas of theBeamManagement6Genvironment. Overall, the large classical model with4611trainable parameters (width64, depth2) exhibits the lowest,i.e., best, sample complexity. The small quantum modelwith only336classical and quantum parameters (14qubits,4layers) nearly matches this performance. In contrast tothat, the approximately equally-sized small classical modelwith387parameters (width16, depth2) clearly requiresmuch more samples for convergence. This hierarchy ispreserved across a wide range of threshold probabilitiesand error thresholds". Note, that a sample complexity of200
+;
+000indicates, that some runs failed to converge to thedesired error threshold.We extend this analysis by conducting cluster resam-pling (Cameron et al., 2008), a variant of bootstrap resam-pling which captures the correlations in time of the learningprocess. We employ this method to estimate the5th and6
+
+===== PAGE 6 =====
+Benchmarking Quantum Reinforcement Learning
+95th percentiles of the estimator^
+Sfor sample complexity.The percentile ranges are indicated by error bars throughoutthis work, and used to determine outperformance accordingto Denition 4.2.In Figure 6 we summarize our main results, and addition-ally consider two more models: An even smaller quantummodel with313parameters (10qubits,4layers). It ex-hibits a performance close to, but not quite competitive withthe14-qubit hybrid model. The restriction to10qubits inmost experiments optimally utilizes limited computationalresources, see Appendix D.2. Overall, we conclude, thathybrid classical-quantum models signicantly outperformsimilar-sized fully classical approaches w.r.t. sample com-plexity. Furthermore, we include a medium-sized classicalmodel with1
+;
+283parameters (width32, depth2), whichperforms slightly worse than the large quantum model formost, but not all"--congurations. Moreover, the largequantum model is not signicantly outperformed by thelargest DNN, demonstrating signs of competitiveness.A similar analysis of the PPO algorithm, where both policyand value function are approximated with DNNs and VQCs,respectively, supports our ndings. Details can be found inAppendix C.2. While the results qualitatively match pre-vious observations, typical sample complexities are muchhigher across all models. However, this is not surprising,as on-policy approaches like PPO are known to be lesssample-efcient than off-policy routines like DDQN. Thissuperiority stems from structures like, e.g., the experiencereplay buffer, which allows the latter algorithm to re-useprevious experience (Sutton & Barto, 2018).
+6.2. Scaling with Model ComplexityWe now explore the relationship between sample efciencyand the complexity of the RL and QRL model, respectively.There exist different measures for model complexity bothin the classical (Hu et al., 2021) and quantum (Abbas et al.,2021) domain. In this work we dene model complexitybased on the number of trainable parameters. The parametercount denes a sequence of models in model space (assum-ing additional hyperparamter search for given parametercount). This sequence can then be used to identify potentialtrends, for example in the behavior of sample complexity aswe scale to more powerful quantum models.In the previous section, we experimentally demonstrated thata hybrid classical-quantum model signicantly outperformspurely classical models of similar complexity and competeswith much larger ones. In Figure 7, we analyze this behaviormore systematically by plotting sample complexity againstboth classical and quantum model complexities. Speci-cally, we vary the width of hidden layers for the classicalDNNs, and the number of qubits for VQCs. A deeper analy-sis including investigations into different model depth can
+Figure 7.Correlation of model and sample complexity in theBeamManagement6Genvironment with the DDQN algorithm.The upper plot depicts quantum models with increasing numberof qubits in the variational quantum circuit, the lower plot showsclassical DNNs with increasing width of the hidden layers. Thenumber next to the markers denotes the number of trainable pa-rameters in the respective model. All results are averaged over100seeds, and error bars denote the5th and95th percentiles, estimatedwith cluster resampling. A more extensive version of this plot canbe found in the appendix in Figure 19.
+be found in Appendix D.2.Most crucially, the sample complexity of the classical mod-els saturates once the hidden layer width reaches64. Incontrast, increasing the qubit number of the quantum modelup to
+14
+does not exhibit a similar saturation behavior.At this point, two questions arise which are addressed in thefollowing: (i) Are models with lower complexity but similarperformance generally preferrable, i.e., how should sampleand model complexity be balanced? (ii) Is outperfomanceof the quantum model achievable by further increasing qubitnumbers? The rst question (i) cannot be answered in gen-eral as it depends on concrete practical considerations andobjectives. If the primary goal is to minimize the number ofagent-environment interactions, regardless of training andinference costs, the classical models are superior. However,when memory requirements are considered, the reducedparameter count of the quantum-enhanced model mightbe advantageous. Assuming scalability of this approach,also runtime improvements are conceivable. The secondquestion (ii) cannot be answered conclusively at the currentstage. The saturation behavior in Figure 7 suggests thatfurther scaling the quantum model could lead to compara-ble or superior performance relative to the largest classicalmodel, which, however, can only be substantiated by moreexperimental evaluations. We stress that a naive extrapola-7
+
+===== PAGE 7 =====
+Benchmarking Quantum Reinforcement Learning
+Figure 8.Cumulative intensities over trajectories achieved in theBeamManagement6Genvironment. For both, the trained hybridquantum and classical model, we select the10best-performinginstances out of the trained models and evaluate each on1000random trajectories. The quantum model (green) and the classicalmodel (blue) closely match the ground-truth performance (yellow),with a large performance gap to random behavior (brown). Nextto the subplot identiers we report the mean value of observedintensities over the
+10
+model instances.tion to higher qubit numbers might be limited in practiceby trainability issues (Larocca et al., 2024). Moreover, it iscomputationally prohibitive to generate simulation resultsbeyond14qubits due to the substantial overhead requiredfor statistically robust results as summarized in Table 3 inAppendix D.2.
+6.3. Performance of Trained PoliciesIn the following, we validate that the RL models trained inSection 6.1 behave in a meaningful way. Therefore, we iden-tied the10best-performing instances with width64and14qubits, respectively. In Figure 8, we report the histogram ofintensities for the standard environment conguration (seeFigure 11) received by employing the respective policies on1000
+random trajectories each.As a consequence of different trajectories, the maximumachievable intensity varies. Both RL strategies producesimilar-looking histograms of the received intensities. Thereported mean values of the intensity of the quantum model(green) and the classical model (blue) do not indicate signif-icantly different behavior by visual inspection. Furthermore,we observed comparable results for various different en-vironment congurations in Appendix E. Therefore, weconclude that the performance of the QRL and classical RLmodels is on par for theBeamManagement6Genviron-ment.These closely match the ground-truth intensity distribution(yellow) obtained by brute force. Moreover, all approachesclearly improve upon a random strategy. Note that the poli-cies of the trained models correspond to non-trivial behaviorpatterns. We stress that simply selecting the closest antennais sub-optimal, as highlighted by the complex spatial inten-sity patterns shown in Figure 13 in the appendix. Moreover,as highlighted in Figure 5, the position of antenna and themobile phone are unknown to the agent and only learnedimplicitly.
+6.4. Standard CartPole BenchmarkTo further test our benchmarking scheme, we extend ouranalysis to the widely used CartPole-v1 environment. Thisbenchmark regularly appears in QRL studies (Lockwood &Si, 2020; Skolik et al., 2022), often accompanied by claimsthat quantum models outperform classical approaches withfewer number of trainable parameters. However, these state-ments rely on a small number of training runs and are basedon simple visual comparisons. In contrast, here we apply ourstatistical sample complexity estimator toCartPole-v1
+with the results shown in Figure 9.We employed a vanilla policy gradient algorithm and per-formed hyperparameter search over a similar range as re-ported in Appendix C.1. While generally we do not expectto nd globally optimal settings (Jordan et al., 2020), moreadvanced training methods such as natural gradients (Meyeret al., 2023b) could potentially further improve performance.Nevertheless, the chosen congurations allows us to com-pare classical and quantum function approximators withthe number of trainable parameters ranging from about30to17
+;
+000. The best quantum setup found, a single-layermodel on only four qubits (Meyer et al., 2023a), performscompetitively to the best classical model across nearly all-congurations. The cross-cut, Figure 9(b), of Figure 9(a)at an evaluated threshold of"
+= 0
+:
+05shows that the perfor-mance gap may not always be statistically signicant due tooverlapping condence bounds. This again underscores theimportance of sufcient number of runs.We stress that these results should not be interpreted as ev-idence for quantum advantage. The circuit sizes are verysmall, allowing straightforward classical simulation, andscalingCartPole-v1in a way that requires larger quan-8
+
+===== PAGE 8 =====
+Benchmarking Quantum Reinforcement Learning
+(a) Surface plot of sample complexity over various-congura-tions. The classical model contains one hidden layer of width16,the quantum model operates on
+4
+qubits.
+(b) A cross-cut of sample complexity at a relative error of"
+= 0
+:
+05.The error bars denote the 5th and 95th percentiles.
+Figure 9.Comparing empirical sample complexities^
+Sof vanillapolicy gradients and a quantum version of the algorithm on theCartPole-v1environment. Both classical and quantum modelswere optimized over a wide range of hyperparameters and modelsizes. The estimates are based on
+100
+training runs.tum models is notoriously difcult. These limitations moti-vate our focus onBeamManagement6G, whose complex-ity can be exibly scaled.
+7. Discussion of Quantum AdvantageIn this section, we discuss the relation of our benchmarkingresults of the previous section to potential quantum advan-tage. Let us deneheuristic quantum advantageas theconsistent and statistically signicant (Denition 4.1) out-performance (Denition 4.2) of a quantum algorithm overthe best (known) classical algorithm for a given task.Doour ndings show signatures of heuristic quantum advan-tage?
+Not quite, because despite extensive hyperparameteroptimization, we cannot guarantee that we compared thequantum model to the optimal classical one.If we set aside this caveat for the moment as double Q-learning is known to be comparatively sample-efcient (Sut-ton & Barto, 2018), the results are more nuanced. If westeadily increase the number of parameters of the classicalmodel, our numerical results demonstrate that its perfor-mance approaches that of the quantum model, but plateausbefore signicantly outperforming it. Thus,did we verifyquantum advantage under the condition of comparable pa-rameter numbers between models?Here, we caution againbecause a necessary condition for any kind of quantum ad-vantage is classical intractability.Evidence for quantum advantage obtained in small-scaleexperiments must therefore necessarily be accompanied byarguments for its persistence as problem sizes increase. Forexample, from our studies on model complexity we mightextrapolate that the performance of the quantum modelcould be further improved by increasing the number ofqubits. In this sense, small-scale experiments may indicatetrends that might or might not persist for large probleminstances. We therefore encourage more experiments andsimulations with the striving to scale, which might offervaluable insights into the behavior of quantum algorithms.Ultimately, the question of empirical quantum advantage is,at its core, an empirical one and an answer will come fromexperimental progress of the future.
+8. Conclusion
+In summary, we introduced a robust and statistically soundmethodology for benchmarking heuristic RL, in particularquantum RL algorithms. Our procedure relies on an empir-ical notion of sample complexity captured by a statisticalestimator and a rigorous denition of outperformance. Wedeveloped a benchmarking suite inspired by real-world wire-less 6G communication tasks, which is exibly adjustablein difculty and instance size.As an application of our methodology, we compared theperformance of double deep Q learning, as well as proximalpolicy optimization, and their quantum counterparts. Inan extensive and statistically robust computational analy-sis, covering many structurally different problem instancesand models, we found that the quantum algorithm consis-tently outperforms the classical version when the number oftrainable parameters is similar.We evaluated the results with respect to potential empiricalquantum advantage. We argued that currently no denitivestatement can be made but identied trends, that may becorroborated by further experiments on larger scale.
+9
+
+===== PAGE 9 =====
+Benchmarking Quantum Reinforcement Learning
+AcknowledgementsWe thank D. Fehrle for helpful discussions. The authorsgratefully acknowledge the scientic support and HPCresources provided by the Erlangen National HighPerformance Computing Center (NHR@FAU) of theFriedrich-Alexander-Universit¨at Erlangen-N¨urnberg(FAU). The hardware is funded by the German ResearchFoundation (DFG). Composing and producing the resultspresented in this paper required about40000core hours ofcompute.Funding:This research was conducted within theBench-QC project, a lighthouse project of the MunichQuantum Valley initiative, which is supported by theBavarian state with funds from the Hightech AgendaBayern Plus.
+Impact StatementThis paper aims to advance the eld of Quantum Reinforce-ment Learning by introducing a statistical benchmarkingroutine for rigorous evaluation. Our work addresses the needfor substantiated claims of quantum advantage, promotinga standard of thorough assessment. We anticipate that thiscontribution will enhance the quality and reliability of futureresearch in Quantum Reinforcement Learning, supportingthe development of robust and veriable advancements inthe eld.
+Data AvailabilityImplementations of environments, algorithms, and evalua-tion routines described in this paper are available in therepositoryhttps://github.com/nicomeyer96/
+qrl-benchmark. The framework allows for full repro-ducibility of the experimental results in this paper by execut-ing a single script. Usage instructions and additional detailscan be found in theREADMEle. Further information anddata is available upon reasonable request.
+Statement of Independent WorkWe acknowledge the existence of a research paper with thesame title as ours (Kruse et al., 2025). We wish to clarifythat both works were conducted independently and withoutknowledge of each other.
+ReferencesAbbas, A., Sutter, D., Zoufal, C., Lucchi, A., Figalli, A.,and Woerner, S. The power of quantum neural net-works.Nat. Comput. Sci., 1:403, 2021. doi: 10.1038/s43588-021-00084-1.Acharya, R., Abanin, D. A., Aghababaie-Beni, L., Aleiner,I., Andersen, T. I., Ansmann, M., Arute, F., Arya, K.,Asfaw, A., Astrakhantsev, N., et al. Quantum error cor-rection below the surface code threshold.Nature, 638:920926, 2025. doi: 10.1038/s41586-024-08449-y.Agarwal, R., Schwarzer, M., Castro, P. S., Courville,A. C., and Bellemare, M. Deep reinforce-ment learning at the edge of the statisticalprecipice.Adv. Neural Inf. Process. Syst., 34:29304, 2021. URLhttps://proceedings.
+neurips.cc/paper/2021/file/
+f514cec81cb148559cf475e7426eed5e-Paper.
+pdf
+.Andrychowicz, M., Raichuk, A., Sta´nczyk, P., Orsini, M.,Girgin, S., Marinier, R., Hussenot, L., Geist, M., Pietquin,O., Michalski, M., et al. What matters for on-policy deepactor-critic methods? a large-scale study. InInterna-tional Conference on Learning Representations (ICLR),2021. URLhttps://openreview.net/forum?
+id=nIAxjsniDzg
+.Arulkumaran, K., Deisenroth, M. P., Brundage, M., andBharath, A. A. Deep reinforcement learning: A briefsurvey.IEEE Signal Processing Magazine, 34:26, 2017.doi: 10.1109/MSP.2017.2743240.Bergholm, V., Izaac, J., Schuld, M., Gogolin, C., Ahmed,S., Ajith, V., Alam, M. S., Alonso-Linaje, G., Akash-Narayanan, B., Asadi, A., et al. Pennylane: Automaticdifferentiation of hybrid quantum-classical computations.arXiv:1811.04968, 2022. doi: 10.48550/arXiv.1811.04968.Bettini, M., Prorok, A., and Moens, V. Benchmarl:Benchmarking multi-agent reinforcement learn-ing.J. Mach. Learn. Res., 25:1, 2024. URLhttps://www.jmlr.org/papers/volume25/
+23-1612/23-1612.pdf
+.Bharti, K., Cervera-Lierta, A., Kyaw, T. H., Haug, T.,Alperin-Lea, S., Anand, A., Degroote, M., Heimonen,H., Kottmann, J. S., Menke, T., Mok, W.-K., Sim, S.,Kwek, L.-C., and Aspuru-Guzik, A. Noisy intermediate-scale quantum algorithms.Rev. Mod. Phys., 94:015004,2022. doi: 10.1103/RevModPhys.94.015004.Bowles, J., Ahmed, S., and Schuld, M. Better than clas-sical? The subtle art of benchmarking quantum ma-chine learning models.arXiv:2403.07059, 2024. doi:10.48550/arXiv.2403.07059.Brockman, G., Cheung, V., Pettersson, L., Schneider, J.,Schulman, J., Tang, J., and Zaremba, W. OpenAI Gym.arXiv:1606.01540, 2016. doi: 10.48550/arXiv.1606.01540.
+10
+
+===== PAGE 10 =====
+Benchmarking Quantum Reinforcement Learning
+Burkhardt, F., Jaeckel, S., Eberlein, E., and Prieto-Cerdeira,R. QuaDRiGa: A MIMO channel model for land mobilesatellite. InThe 8th European Conference on Antennasand Propagation (EuCAP 2014), pp. 1274, 2014. doi:10.1109/EuCAP.2014.6902008.Cameron, A. C., Gelbach, J. B., and Miller, D. L. Bootstrap-based improvements for inference with clustered errors.Rev. Econ. Stat., 90:414, 2008. doi: 10.1162/rest.90.3.414.Chen, S. Y.-C., Yang, C.-H. H., Qi, J., Chen, P.-Y., Ma, X.,and Goan, H.-S. Variational quantum circuits for deepreinforcement learning.IEEE access, 8:141007, 2020.doi: 0.1109/ACCESS.2020.3010470.Cherrat, E. A., Kerenidis, I., and Prakash, A. Quantum rein-forcement learning via policy iteration.Quantum Mach.Intell.
+, 5:30, 2023. doi: 10.1007/s42484-023-00116-1.Colas, C., Sigaud, O., and Oudeyer, P.-Y. How many randomseeds? Statistical power analysis in deep reinforcementlearning experiments.arXiv:1806.08295, 2018. doi:10.48550/arXiv.1806.08295.Corici, M.-I., Franke, N., Heyn, T., Kontes, G., Leyh,M., Magedanz, T., Maaß, U., Mikulla, M., Niemann,B., Peter, M., Roth-Mandutz, E., Schubert, C., andYammine, G. A fraunhofer 6g white paper: Onthe road to 6G: Drivers, challenges and enablingtechnologies. Technical report, Fraunhofer IIS,2021. URLhttps://www.iis.fraunhofer.
+de/en/ff/kom/mobile-kom/6g-sentinel/
+6g-sentinel-white-paper.html
+.DeGroot, M. H.Optimal statistical decisions. John Wiley& Sons, NJ, 2005.Dragan, T.-A., Tandon, A., Strobel, C., Krauser, J. S., andLorenz, J. M. Quantum multi-agent reinforcement learn-ing for aerial ad-hoc networks.arXiv:2404.17499, 2024.doi: 10.48550/arXiv.2404.17499.Du, Y., Huang, T., You, S., Hsieh, M.-H., and Tao, D.Quantum circuit architecture search for variational quan-tum algorithms.npj Quantum Inf., 8:62, 2022. doi:10.1038/s41534-022-00570-y.Duan, Y., Chen, X., Houthooft, R., Schulman, J., andAbbeel, P. Benchmarking deep reinforcement learningfor continuous control. InInternational Conference onMachine Learning (ICML), volume 48, pp. 1329. PMLR,2016. URLhttps://proceedings.mlr.press/
+v48/duan16.pdf
+.Dunjko, V. and Briegel, H. J. Machine learning &; articialintelligence in the quantum domain: a review of recentprogress.Rep. Prog. Phys., 81:074001, 2018. doi: 10.1088/1361-6633/aab406.Dunjko, V., Taylor, J. M., and Briegel, H. J. Quantum-enhanced machine learning.Phys. Rev. Lett., 117:130501,2016. doi: 10.1103/PhysRevLett.117.130501.Eisenmann, S., Hein, D., Udluft, S., and Runkler, T. A.Model-based ofine quantum reinforcement learning. InIEEE International Conference on Quantum Computingand Engineering (QCE), volume 1, pp. 14901496, 2024.doi: 10.1109/QCE60285.2024.00175.Enescu, M. (ed.).5G New Radio: A Beam-based Air In-terface. John Wiley & Sons, Inc., 2020. doi: 10.1002/9781119582335.Engstrom, L., Ilyas, A., Santurkar, S., Tsipras, D., Janoos,F., Rudolph, L., and Madry, A. Implementation mattersin deep RL: A case study on PPO and TRPO. InInterna-tional Conference on Learning Representations (ICLR),2019. URLhttps://openreview.net/forum?
+id=r1etN1rtPB
+.Franc¸ois-Lavet, V., Henderson, P., Islam, R., Bellemare,M. G., and Pineau, J. An introduction to deep reinforce-ment learning.Found. Trends Mach. Learn., 11:219, 2018.doi: 10.1561/2200000071.Franz, M., Wolf, L., Periyasamy, M., Ufrecht, C., Scherer,D. D., Plinge, A., Mutschler, C., and Mauerer, W. Un-covering instabilities in variational-quantum deep Q-networks.J. Frankl. Inst., 360:13822, 2023. doi:10.1016/j.jfranklin.2022.08.021.Fujimoto, S., Conti, E., Ghavamzadeh, M., and Pineau, J.Benchmarking batch deep reinforcement learning algo-rithms.arXiv:1910.01708, 2019. doi: 10.48550/arXiv.1910.01708.Ganguly, B., Wu, Y., Wang, D., and Aggarwal, V. Quantumcomputing provides exponential regret improvement inepisodic reinforcement learning.arXiv:2302.08617, 2023.doi: 10.48550/arXiv.2302.08617.Gershman, A. B., Sidiropoulos, N. D., Shahbazpanahi, S.,Bengtsson, M., and Ottersten, B. Convex optimization-based beamforming.IEEE Signal Processing Magazine,27:62, 2010. doi: 10.1109/MSP.2010.936015.Gorsane, R., Mahjoub, O., de Kock, R. J., Dubb, R., Singh,S., and Pretorius, A. Towards a standardised performanceevaluation protocol for cooperative MARL.Adv. Neu-ral Inf. Process. Syst., 35:5510, 2022. URLhttps:
+//openreview.net/forum?id=am86qcwErJm
+.Grifths, D. J.Introduction to Electrodynamics. Pearson,fourth edition, 2013.Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup,D., and Meger, D. Deep reinforcement learning that11
+
+===== PAGE 11 =====
+Benchmarking Quantum Reinforcement Learning
+matters. InProceedings of the Thirty-Second AAAI Con-ference on Articial Intelligence and Thirtieth InnovativeApplications of Articial Intelligence Conference andEighth AAAI Symposium on Educational Advances inArticial Intelligence
+. AAAI Press, 2018.Hill, A., Rafn, A., Ernestus, M., Gleave, A., Kanervisto, A.,Traore, R., Dhariwal, P., Hesse, C., Klimov, O., Nichol,A., Plappert, M., Radford, A., Schulman, J., Sidor, S., andWu, Y. Stable Baselines.https://github.com/
+hill-a/stable-baselines
+, 2018.Hoeer, T., H¨aner, T., and Troyer, M. Disentangling hypefrom practicality: On realistically achieving quantumadvantage.Commun. ACM, 66:82, 2023. doi: 10.1145/3571725.Hohenfeld, H., Heimann, D., Wiebe, F., and Kirchner,F. Quantum deep reinforcement learning for robot nav-igation tasks.IEEE Access, 12:87217, 2024. doi:10.1109/ACCESS.2024.3417808.Hu, X., Chu, L., Pei, J., Liu, W., and Bian, J. Modelcomplexity of deep learning: A survey.Knowl. Inf. Syst.,63:2585, 2021. doi: 10.1007/s10115-021-01605-0.Huang, S., Dossa, R. F. J., Rafn, A., Kanervisto,A., and Wang, W. The 37 implementationdetails of proximal policy optimization. TheICLR Blog Track 2023, 2022. URLhttps:
+//iclr-blog-track.github.io/2022/
+03/25/ppo-implementation-details/
+.Huang, S., Gallou´edec, Q., Felten, F., Rafn, A., Dossa, R.F. J., Zhao, Y., Sullivan, R., Makoviychuk, V., Makovi-ichuk, D., Danesh, M. H., et al. Open RL benchmark:Comprehensive tracked experiments for reinforcementlearning.arXiv:2402.03046, 2024. doi: 10.48550/arXiv.2402.03046.Jerbi, S., Gyurik, C., Marshall, S., Briegel, H., and Dun-jko, V. Parametrized quantum policies for reinforcementlearning.Adv. Neural Inf. Process. Syst., 34:28362, 2021.Jordan, S., Chandak, Y., Cohen, D., Zhang, M., and Thomas,P. Evaluating the performance of reinforcement learningalgorithms. InInternational Conference on MachineLearning (ICML), volume 119, pp. 49624973. PMLR,2020. URLhttps://proceedings.mlr.press/
+v119/jordan20a.html
+.Jordan, S. M., White, A., Da Silva, B. C., White, M.,and Thomas, P. S. Position: Benchmarking is limitedin reinforcement learning research. InInternationalConference on Machine Learning (ICML), volume 235,2024. URLhttps://proceedings.mlr.press/
+v235/jordan24a.html
+.Kakade, S. M.On the Sample Complexity of ReinforcementLearning
+. Phd thesis, University College London, 2003.Kandala, A., Mezzacapo, A., Temme, K., Takita, M., Brink,M., Chow, J. M., and Gambetta, J. M. Hardware-efcientvariational quantum eigensolver for small molecules andquantum magnets.Nature, 549:242, 2017. doi: 10.1038/nature23879.Kearns, M. and Singh, S. Finite-sample convergence ratesfor Q-learning and indirect algorithms. InProceedings ofthe 1998 Conference on Advances in Neural InformationProcessing Systems II, pp. 996, Cambridge, MA, USA,1999. MIT Press.Kim, Y., Eddins, A., Anand, S., Wei, K. X., Van Den Berg,E., Rosenblatt, S., Nayfeh, H., Wu, Y., Zaletel, M.,Temme, K., et al. Evidence for the utility of quantumcomputing before fault tolerance.Nature, 618:500, 2023.doi: 10.1038/s41586-023-06096-3.Kruse, G., Coelho, R., Rosskopf, A., Wille, R., and Lorenz,J. M. Benchmarking quantum reinforcement learning.InProceedings of the 17th International Conference onAgents and Articial Intelligence - Volume 1: QAIO, pp.773782, 2025. doi: 10.5220/0013393200003890.Larocca, M., Thanasilp, S., Wang, S., Sharma, K., Biamonte,J., Coles, P. J., Cincio, L., McClean, J. R., Holmes, Z.,and Cerezo, M. A review of barren plateaus in variationalquantum computing.arXiv:2405.00781, 2024. doi: 10.48550/arXiv.2405.00781.Laskin, M., Yarats, D., Liu, H., Lee, K., Zhan, A., Lu, K.,Cang, C., Pinto, L., and Abbeel, P. URLB: Unsupervisedreinforcement learning benchmark. InDeep RL WorkshopNeurIPS 2021, 2019. URLhttps://openreview.
+net/forum?id=lwrPkQP_is
+.Lattimore, T., Hutter, M., and Sunehag, P. Thesample-complexity of general reinforcement learn-ing. InInternational Conference on Machine Learn-ing (ICML), volume 28, pp. 28. PMLR, 2013.URLhttps://proceedings.mlr.press/v28/
+lattimore13.html
+.Lazaric, A., Ghavamzadeh, M., and Munos, R. Finite-sample analysis of least-squares policy iteration.J. Mach.Learn. Res.
+, 13:3041, 2012.Liu, Q., Weisz, G., Gy¨orgy, A., Jin, C., and Szepesv´ari, C.Optimistic natural policy gradient: A simple efcient pol-icy optimization framework for online RL.Adv. NeuralInf. Process. Syst.
+, 36, 2024.Liu, Y., Arunachalam, S., and Temme, K. A rigorousand robust quantum speed-up in supervised machinelearning.Nat. Phys., 17:1013, 2021. doi: 10.1038/s41567-021-01287-z.
+12
+
+===== PAGE 12 =====
+Benchmarking Quantum Reinforcement Learning
+Lockwood, O. and Si, M. Reinforcement learning withquantum variational circuit.Proceedings of the AAAIConference on Articial Intelligence and Interactive Dig-ital Entertainment
+, 16:245, 2020.Maggi, L., Andrews, M., and Koblitz, R. To RL or notto RL? an algorithmic cheat-sheet for AI-based radioresource management.arXiv:2405.19045, 2024. doi:10.48550/arXiv.2405.19045.Meyer, N., Ufrecht, C., Periyasamy, M., Scherer, D. D.,Plinge, A., and Mutschler, C. A survey on quantumreinforcement learning.arXiv:2211.03464, 2022. doi:10.48550/arXiv.2211.03464.Meyer, N., Scherer, D., Plinge, A., Mutschler, C., and Hart-mann, M. Quantum policy gradient algorithm with op-timized action decoding. InInternational Conferenceon Machine Learning (ICML), volume 202, pp. 24592.PMLR, 2023a. URLhttps://proceedings.mlr.
+press/v202/meyer23a.html
+.Meyer, N., Scherer, D. D., Plinge, A., Mutschler, C., andHartmann, M. J. Quantum natural policy gradients: To-wards sample-efcient reinforcement learning. In2023IEEE International Conference on Quantum Computingand Engineering (QCE), volume 2, pp. 36. IEEE, 2023b.doi: 10.1109/QCE57702.2023.10181.Meyer, N., Ufrecht, C., Periyasamy, M., Plinge, A.,Mutschler, C., Scherer, D. D., and Maier, A. Qiskit-torch-module: Fast prototyping of quantum neural networks. InIEEE International Conference on Quantum Computingand Engineering (QCE), volume 1, pp. 817823, Mon-treal, QC, Canada, 2024. doi: 10.1109/QCE60285.2024.
+00101.Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness,J., Bellemare, M. G., Graves, A., Riedmiller, M., Fidje-land, A. K., Ostrovski, G., et al. Human-level controlthrough deep reinforcement learning.Nature, 518:529,2015. doi: 10.1038/nature14236.Nielsen, M. A. and Chuang, I. L.Quantum Computa-tion and Quantum Information: 10th Anniversary Edi-tion. Cambridge University Press, 2010. doi: 10.1017/CBO9780511976667.Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J.,Chanan, G., Killeen, T., Lin, Z., Gimelshein, N., Antiga,L., et al. Pytorch: An imperative style, high-performancedeep learning library.Adv. Neural Inf. Process. Syst., 32,2019.Patterson, A., Neumann, S., White, M., and White,A. Empirical design in reinforcement learning.J. Mach. Learn. Res., 25(318):163, 2024. URLhttps://www.jmlr.org/papers/volume25/
+23-0183/23-0183.pdf
+.P´erez-Salinas, A., Cervera-Lierta, A., Gil-Fuster, E., andLatorre, J. I. Data re-uploading for a universal quan-tum classier.Quantum, 4:226, 2020. doi: 10.22331/q-2020-02-06-226.Reers, V. Towards performance benchmarking for quantumreinforcement learning. InINFORMATIK 2023 - Design-ing Futures: Zuk¨unfte gestalten, pp. 1135. Gesellschaftf
+¨
+ur Informatik eV, 2023.Schulman, J., Wolski, F., Dhariwal, P., Radford, A., andKlimov, O. Proximal Policy Optimization algorithms.arXiv:1707.06347, 2017. doi: 10.48550/arXiv.1707.06347.Shepherd, D. and Bremner, M. J. Temporally unstructuredquantum computation.Proceedings of the Royal SocietyA: Mathematical, Physical and Engineering Sciences,465:1413, 2009. doi: 10.1098/rspa.2008.0443.Sim, S., Johnson, P. D., and Aspuru-Guzik, A. Expressibil-ity and entangling capability of parameterized quantumcircuits for hybrid quantum-classical algorithms.Adv.Quantum Technol., 2:1900070, 2019. doi: 10.1002/qute.201900070.Skolik, A., Jerbi, S., and Dunjko, V. Quantum agentsin the gym: A variational quantum algorithm for deepQ-learning.Quantum, 6:720, 2022. doi: 10.22331/q-2022-05-24-720.Skolik, A., Mangini, S., B¨ack, T., Macchiavello, C., andDunjko, V. Robustness of quantum reinforcement learn-ing under hardware errors.EPJ Quantum Technol., 10:1,2023. doi: 10.1140/epjqt/s40507-023-00166-1.Sutton, R. and Barto, A.Reinforcement Learning: AnIntroduction
+. Cambridge, MA, MIT Press, 2018.Tassa, Y., Doron, Y., Muldal, A., Erez, T., Li, Y., Casas, D.d. L., Budden, D., Abdolmaleki, A., Merel, J., Lefrancq,A., et al. Deepmind control suite.arXiv:1801.00690,2018a. doi: 10.48550/arXiv.1801.00690.Tassa, Y., Doron, Y., Muldal, A., Erez, T., Li, Y.,de Las Casas, D., Budden, D., Abdolmaleki, A., Merel, J.,Lefrancq, A., Lillicrap, T., and Riedmiller, M. Deep-mind control suite.arXiv:1801.00690, 2018b. doi:10.48550/arXiv.1801.00690.Todorov, E., Erez, T., and Tassa, Y. Mujoco: A physicsengine for model-based control. In2012 IEEE/RSJ inter-national conference on intelligent robots and systems, pp.5026. IEEE, 2012. doi: 10.1109/IROS.2012.6386109.
+13
+
+===== PAGE 13 =====
+Benchmarking Quantum Reinforcement Learning
+Trees, H. L. V.Optimum Array Processing. John Wiley &Sons, Inc., 2002. doi: 10.1002/0471221104.Van Hasselt, H., Guez, A., and Silver, D. Deep reinforce-ment learning with double Q-learning. InProceedings ofthe AAAI conference on articial intelligence, volume 30,pp. 2094, 2016. doi: 10.1609/aaai.v30i1.10295.Voigt, J., Gu, P. J., and Rost, P. M. A deep reinforcementlearning-based approach for adaptive handover protocols.In14th International ITG Conference on Systems, Com-munications and Coding (SCC), pp. 16, 2025. doi:10.1109/IEEECONF62907.2025.10949111.Wang, D., Sundaram, A., Kothari, R., Kapoor, A., and Roet-teler, M. Quantum algorithms for reinforcement learningwith a generative model. InInternational Conferenceon Machine Learning (ICML), volume 139, pp. 10916.PMLR, 2021. URLhttps://proceedings.mlr.
+press/v139/wang21w.html
+.Wang, R., Onireti, O., Zhang, L., Imran, M. A., Ren, G.,Qiu, J., and Tian, T. Reinforcement learning method forbeam management in millimeter-wave networks. In2019UK/ China Emerging Technologies (UCET), pp. 1, 2019a.doi: 10.1109/UCET.2019.8881841.Wang, T., Bao, X., Clavera, I., Hoang, J., Wen, Y., Lan-glois, E., Zhang, S., Zhang, G., Abbeel, P., and Ba,J. Benchmarking model-based reinforcement learning.arXiv:1907.02057, 2019b. doi: 10.48550/arXiv.1907.02057.Weng, J., Chen, H., Yan, D., You, K., Duburcq, A., Zhang,M., Su, Y., Su, H., and Zhu, J. Tianshou: A highlymodularized deep reinforcement learning library.J. Mach.Learn. Res., 23:1, 2022. URLhttps://www.jmlr.
+org/papers/v23/21-1127.html
+.Wiedemann, S., Hein, D., Udluft, S., and Mendl, C. B. Quan-tum policy iteration via amplitude estimation and groversearch  towards quantum advantage for reinforcementlearning.Trans. Mach. Learn. Res., 2023. ISSN 2835-8856. URLhttps://openreview.net/forum?
+id=HG11PAmwQ6
+.Yammine, G., Kontes, G., Franke, N., Plinge, A., andMutschler, C. Efcient beam search for initial accessusing collaborative ltering. In2023 IEEE Wireless Com-munications and Networking Conference (WCNC), pp. 1,2023. doi: 10.1109/WCNC55385.2023.10119028.Zhao, W., Sun, Y., Li, F., Chen, R., Liu, R., Wei, T., andLiu, C. GUARD: A safe reinforcement learning bench-mark.Trans. Mach. Learn. Res., 2024. ISSN 2835-8856. URLhttps://openreview.net/forum?
+id=kZFKwApeQO
+.Zhong, H., Hu, J., Xue, Y., Li, T., and Wang, L. Provablyefcient exploration in quantum reinforcement learningwith logarithmic worst-case regret. InInternational Con-ference on Machine Learning (ICML), volume 235, pp.61681. PMLR, 2024. URLhttps://proceedings.
+mlr.press/v235/zhong24b.html
+.
+14
+
+===== PAGE 14 =====
+Benchmarking Quantum Reinforcement Learning
+A. 6G Beam forming and RL environmentThis appendix elaborates on the 6G beam management environment used in this work as a benchmark environment fordifferent quantum and classical reinforcement learning algorithms.Beamforming refers to the technique of transmitting signals in a spatially selective manner despite interference and noise.There are multiple practical applications for radar and sonar, in communication technology, radio astronomy, seismologyand many more (Trees, 2002). In recent years, the interest in beamforming has further increased due to applications inwireless communication. Beamforming is seen as one of the key technologies to accommodate the growing number ofusers of high data rate services (Corici et al., 2021). Next generation communication networks will feature antennas (in thefollowing also referred to as base stations) capable of forming directional beams and spatially targeting user equipment(UE). This process is known as
+beam management
+.In this work, we consider one specic optimization task, known as hand-over management, the task of switching basestations to maintain optimal quality of service for mobile UEs. For given positions of base stations, the transmitted spatialradiation intensity pattern is typically highly complex due to reection and absorption effects. Selecting the optimal basestation (the one with the highest beam intensity at the UE's location) would require knowledge about the exact spatialintensity pattern and geolocation of the UE based on initial high-resolution measurements of the intensity eld. Machinelearning, particularly reinforcement learning (Gershman et al., 2010), offers a promising simplication by implicitly learningthe intensity eld and UE position. Different antenna settings (such as transmission angle, phases and amplitudes of thetransmitters,...) are encapsulated in a codebooka discretized mapping between these intrinsic antenna settings and resultingmacroscopic intensity patterns. In general, the RL agent's task is to select the antenna and codebook element which achievesoptimal service.The practical problem sizes of interest far exceed what can be addressed by currently available quantum computingtechnology. Thus, we employ a simplied toy model with the underlying physics simulator taken to be as realistic aspossible. This was ensured by cross-validating our simplied model with a general physics simulator (Burkhardt et al., 2014)for this problem. Our setting is conned to two spatial dimensions, ignoring reection, absorption, and beam interference.We assume one beam per antenna but allow a variable number of base stations. The task is to train a reinforcement-learningagent that selects the base station with the greatest radiation intensity at the current location of the agent at each timestep. We assume that the optimal beam direction (that is the codebook entry) of the selected base station is automaticallydetermined by the antenna.
+Figure 10.A typical setting in the toy-model reinforcement-learning problem inspired by 6G beam management tasks. The UE moveson a randomly generated trajectory (orange line) in the intensity eld of three base stations at positions(0
+; L=
+2)
+;
+(
+L=
+2
+;
+0)
+;
+(
+L=
+2
+; L
+). Themain lobe of the antennas is focused on the UE (darker blue corresponds to lower intensity). Clearly visible are also the weaker maximaof the intensity elds stemming from interference effects within the antenna. By traversing the area between the base stations multipletimes on different trajectories the reinforcement learning agent learns to select the base station with highest intensity without knowledgeof the spatial intensity distribution and the form of its trajectory. For better readability, in this gure the typical inversely squared decreaseof the electric eld with the distance to the source is removed.
+15
+
+===== PAGE 15 =====
+Benchmarking Quantum Reinforcement Learning
+The agent only has access to the following information:
+the index of the base stationA
+t
+ 
+1
+2
+Antennaselected in the previous time stept
+ 
+1, whereAntennais the set ofantenna indices,
+the active codebook elementB
+t
+ 
+1
+2
+Codebookof the base station selected in the previous time step, whereCodebook
+is the set of codebook elements per antenna, and
+ the received radiation intensity
+I
+t
+ 
+1
+2
+Intensity from the previously selected base station.Note that the agent neither has access to its current position in the radiation eld nor to the specic structure of the beamintensity eld. While moving along a randomly generated trajectory, the agent learns the mapping between this availableinformation and the spatial beam intensity pattern and its current location. Figure 10 visualizes a typical intensity eld inour toy model, showing the trajectory of a UE and the beams from three base stations directed towards the UE. Figure 11exemplarily details an environment instance with three antennas and shows the ground-truth for the selection task.
+(a) Two instances of a three-antenna environment conguration, withdifferent user trajectories. The dashed gray lines depict the environmentboundaries, while the white and black markers indicate the position andorientation of antennasA
+1,A
+2, andA
+3. The trajectories are indicatedby the green lines, the green crosses mark the current positions of theuser. The task is to select the antenna that leads to optimal service(greatest beam intensity) at the position of the user. The active antennais marked in white, with the active codebook element indicated byhi.The (symmetric) discretized directions of the main beam are indicated bythe white dotted lines. The secondary beams are caused by interferenceeffects, but can also be used to serve users, signicantly complicatingthe task of optimal selection. In each timestep, the agent has to base itsdecision solely on the previously selected antenna, codebook element,and observed intensity, without access to the spatial position of the user.
+(b) Ground-truth of the optimal intensity distribution,generated by brute-forcing over all available antenna-codebook congurations. At each point, only the highestreceived intensity at each point is reported. The colorsindicate the optimal antenna, the brightness the intensitymagnitude. We emphasize the non-triviality of the ground-truth solution, i.e. the optimal antenna selection does notjust correspond to selecting the antenna with the smallestspatial distance to the user. Moreover, in real-world sce-narios this information would not even be accessible tothe RL agent, as localization of the user induces unreason-able overhead, and furthermore collides with user privacyconcerns.
+Figure 11.Two different viewpoints of theBeamManagement6Genvironment used in this paper. Figure 11(a) shows a single activeantenna at every step in time, which corresponds to the task the RL agent has to solve. Figure 11(b) visualizes the underlying ground-truthsolution.In the following subsections, we rst detail our model of the radiation-intensity eld produced by the base stations inAppendix A.1, followed by a discussion of the relation between beam direction, antenna conguration and codebook elementin Appendix A.2. We conclude with the description of the procedure for sampling random trajectories in Appendix A.3.
+A.1. Beam intensity eldWe now study the antenna model used in this work and visualized in Figure 12. The base station is equipped with a lineararray of antenna elements or senders (orange dots in Figure 12), with thejth sender at positionr
+j. A sender is a dipoleradiation source, which we assume to be pointing in perpendicular direction to the 2d plane we consider.Further, we assume the distancej
+r
+ 
+r
+j
+jbetween observer at positionrand thejth sender to be much larger than thedistance between the individual senders and introduce the effective locationr
+0of the antenna such thatr
+j
+=
+r
+0
++
+d
+j. Below,16
+
+===== PAGE 16 =====
+Benchmarking Quantum Reinforcement Learning
+Figure 12.Model of an antenna used in the two-dimensional setting used in this work. The senders of a linear phased array are shown asorange dots in the gure. The electric eld emanating from thejth point source is modeled in the far-eld as a spherical wave. A tunablephase offset of each sender can be used to direct beams exploiting interference.
+r
+0will point to the sender in the middle of the array (assuming an odd number of senders). Far away from thejth sender it'selectric eld at position
+r
+and time
+t
+approximately is a spherical wave (Grifths, 2013)
+E
+j
+(
+r
+; t
+) =
+A
+j
+r
+ 
+r
+j
+j
+sin(
+k
+j
+r
+ 
+r
+j
+j  
+!t
++
+j
+)
+:
+(4)Here,Ais a constant,!the frequency of the light wave, andk
+=
+!=cwherecis the speed of light is the wave number.We disregard the vector character of the electric eld since in the far eld of the antenna the electric eld component ofeach sender will approximately point in the same direction. As we will see below, by tuning the phase offset
+j, directedhigh-intensity beams can be sent by exploiting interference effects. Next, we deneR
+=
+r
+ 
+r
+0, andR
+=
+j
+R
+j. Thefollowing approximations are valid in the far eld, that is whenever
+j
+d
+j
+j
+=R
+1
+(Grifths, 2013),
+j
+r
+ 
+r
+j
+j
+=
+R
+ 
+R
+
+d
+j
+R
++
+O
+(
+R
+ 
+1
+)
+(5)
+k
+[
+j
+r
+ 
+r
+l
+j   j
+r
+ 
+r
+j
+j
+] =
+k
+R
+
+(
+d
+j
+ 
+d
+l
+)
+R
++
+O
+(
+R
+ 
+1
+)
+(6)
+1
+j
+r
+ 
+r
+j
+j
+=
+1
+R
++
+O
+(
+R
+ 
+2
+)
+:
+(7)The average eld intensity at a point in space is proportional to the square of the sum of all electric eld componentsaveraged over time, that is
+I
+(
+r
+)
+/
+lim
+T
+!1
+1
+T
+Z
+T
+0
+d
+t
+
+X
+j
+E
+j
+(
+t
+)
+
+2
+=
+A
+2
+2
+R
+2
+X
+j
+exp
+n
+i
+
+k
+R
+
+d
+j
+R
+ 
+j
+o
+2
+:
+(8)The nal equality follows by inserting Equation (4), making use of the approximation in Equations (5) to (7), and asubsequent straightforward calculation. We model the base stations as a linear phased array ofN
+s(N
+sodd) senders atpositiond
+j
+=
+j
+dwithj
+=
+ 
+(
+N
+s
+ 
+1)
+=
+2
+; :::;
+(
+N
+s
+ 
+1)
+=
+2and
+j
+=
+j'. Furthermore,j
+d
+j
+=
+=kfor maximal constructiveinterference. Substituting these denitions into Equation (8) yields the nal result
+I
+=
+B
+2
+2
+R
+2
+sin
+2
+(
+N
+s
+=
+2)
+sin
+2
+(
+=
+2)
+(9)
+with the proportionality constant
+B
+where
+
+=
+k
+R
+
+d
+R
+ 
+' :
+(10)Since Equation (9) diverges forR
+!
+0, we introduce a cut-off at the value of the intensity atR
+= 0
+:
+001. As the number ofsendersN
+sincreases, Equation (9) strongly peaks at
+= 0. Measuring the direction of the beam by the anglewith respectto
+d
+, we nd
+cos(
+
+) =
+'
+
+:
+(11)
+17
+
+===== PAGE 17 =====
+Benchmarking Quantum Reinforcement Learning
+In our simple model, Equation (11) is the mapping between the macroscopic eld conguration (the directionof thebeam) and the specic physical settings (the phase gradient'of the antenna). The codebook then is a vector(
+
+1
+; :::; 
+N
+c
+)ofdiscretized angles evenly distributed over the interval[0
+;
+2
+
+)with the underlying mapping'
+i
+=
+
+cos(
+
+i
+)withi
+= 1
+; :::; N
+c.In our experiments, we set
+N
+s
+= 17
+and
+N
+c
+= 9
+.
+A.2. Antenna congurationTo generate an instance of the environment, we randomly sample the positions for a predened number of antennas. Inspiredby economic considerations in the real world, we avoid that pairs of antennas are located too close to each other. To enforcethis, we rst sample antenna coordinatesR
+juniform at random within the2
+denvironment[0
+; L
+]
+
+[0
+; L
+]. By default, wechooseL
+= 6. We resample positions until the Euclidean distance between any of the antennas is greater than a threshold,i.e. ifj
+R
+i
+ 
+R
+j
+j
+> d
+minfor alliandj. The random congurations in our work were created with a value ofd
+min
+= 1
+:
+5.The orientations of the antennas are individually sampled uniformly at random, and successively normalized. For a positionrin the plane the ground truth (optimal antenna and codebook entry) is efciently calculated by maximizing the intensityatrby iterating over all codebook elements'
+ifor each antenna. Figure 13 illustrates some congurations for differentnumbers of antennas. The intensity eld calculated via Equation (9) together with the discretized codebook gives rise to thecomplex patterns shown in the gure that the RL agent is tasked to learn. Note the difference between the intensity eldpattern for a particular codebook element as shown e.g. in Figure 10 and the pattern shown in Figure 13 where the intensityis maximized over the codebook elements independently at each position.
+Figure 13.Different antenna congurations with increasing number of antennas. At each position, the colors indicate the antenna withmaximum intensity after maximization over the codebook elements. The brightness of the colors show the intensity where darkercorresponds to lower intensity. For better readability, the plots show
+R
+2
+I
+where
+I
+is the antenna's intensity according to Equation (9).
+A.3. Trajectory samplingIn addition to the antenna conguration, we also sample a random trajectory the agent moves on. To this end, we uniformlysamplen
+
+2points(
+x
+i
+; y
+i
+)fori
+= 1
+; :::; nwithin the 2d grid[0
+; L
+]
+
+[0
+; L
+]. At the boundary we choosex
+1
+= 0andx
+n
+=
+L. The points are subsequently interpolated by a cubic spline functions
+(
+t
+) = (
+y
+(
+t
+)
+; x
+(
+t
+))witht
+2
+[0
+;
+1]ands
+(0) = (0
+; y
+1
+)ands
+(1) = (
+L; y
+n
+). We perform rejection sampling until0
+< y
+(
+t
+)
+< Land0
+< x
+(
+t
+)
+< Lfor allt. Thenumber of support pointsnallows to control the complexity of the trajectory. Figure 14 exemplarily shows trajectorieswith an increasing number of support points. Each episode starts att
+= 0and ends att
+= 1. The parametrization of thetrajectorys
+(
+t
+)bytresults in at-dependent velocity. As a simplication, we x the velocity of the agent tov
+0which ingeneral is trajectory dependent due to the different arc lengths of the trajectories. To achieve a constant absolute valuev
+0ofthe velocity, we re-parametrize
+s
+(
+t
+(
+))
+and differentiate with respect to
+d
+s
+d
+=
+@
+s
+(
+t
+)
+@t
+d
+t
+d
+:
+(12)Taking the absolute on both sides of the equation, xingj
+d
+s
+=
+d
+j
+=
+v
+0and abbreviatingv
+(
+t
+) =
+j
+@
+s
+(
+t
+)
+=@t
+j, we arrive at thedifferential equation
+d
+d
+t
+=
+v
+(
+t
+)
+v
+0
+:
+(13)
+18
+
+===== PAGE 18 =====
+Benchmarking Quantum Reinforcement Learning
+Figure 14.Different trajectory degrees. We samplenpoints in the two-dimensional grid and interpolate them by a cubic spline function.The complexity of the trajectories increases with the number of support points
+n
+. The gure shows sample trajectories for
+n
+= 3
+; :::;
+6
+.
+Integration with the initial conditions
+t
+(
+= 0) = 0
+and
+t
+(
+= 1) = 1
+then yields
+(
+t
+) =
+1
+v
+0
+Z
+t
+0
+d
+t
+0
+v
+(
+t
+0
+)
+(14)withv
+0
+=
+R
+1
+0
+d
+t
+0
+v
+(
+t
+0
+). We use this functional dependence betweentandto re-parametrize the spline function of thetrajectory.
+B. Sample complexity estimatorThis appendix provides more details on the statistical estimator for evaluation of sample complexity. Sample complexity, asused in this work, follows the intuitive notion: Sample complexity is the number of interactions with the environment thereinforcement learning algorithm needs to achieve a certain performance. More formally, following Ref. (Kakade, 2003;Kearns & Singh, 1999), given a thresholdV
+, the sample complexity is the number of interactions with the environmentuntil a measure of the algorithm's performance such as the expected return is larger than the threshold with high probability.This denition is meaningful for RL algorithms with guaranteed monotonic convergence properties to the optimal policy(Kakade, 2003) such as policy iteration in tabular settings (Sutton & Barto, 2018).However, for algorithms with no performance guarantees, the situation is more involved as showcased by Figure 15. The
+Figure 15.The gure shows the learning curves for algorithm 1 and algorithm 2. While algorithm 2 exhibits lower sample complexitywith respect to threshold
+V
+
+2
+than algorithm 1, the converse is true for threshold
+V
+
+1
+, which algorithm 2 even never seems to reach. Thisexample shows the following: If convergence to optimality cannot be proved for the algorithm, the denition of sample complexity is onlymeaningful when dened with respect to a threshold.gure exemplarily shows the learning curves of two algorithms. Since we consider here for example neural-network basedalgorithms with no convergence guarantees to the optimal value, which might even be unknown, the question of which of19
+
+===== PAGE 19 =====
+Benchmarking Quantum Reinforcement Learning
+these algorithms has lower sample complexity can only be answered with respect to a predened threshold. Indeed, inFigure 15 algorithm 2 has lower sample complexity with respect toV
+
+2than algorithm 1 because the learning curve shownrst crosses the thresholdV
+
+2. Conversely, algorithm 1 has lower sample complexity with respect toV
+
+1which algorithm 2even seems to never reach. In this case, we assign innite sample complexity to algorithm 2.
+So far the discussion has been for two specic training runs. In the following, we capture the notion of sample complexitymore rigorously by viewing the training curve as the realization of a stochastic process. The stochasticity stems fromrandomness in the environment but also from the algorithm itself (random initialization of neural network weights, samplingfrom action distribution, etc.). Statements about sampling complexity under randomness thus require the denition of astatistical estimator introduced in the following:Consider a random processf
+V
+t
+; t
+= 1
+; :::; T
+g. For given
+2
+(0
+;
+1]we dene a criterion to decide ifV
+tis below or above athreshold
+V
+
+via the probability
+P
+t
+=
+P
+(
+V
+t
+
+V
+
+)
+and dene the sampling complexity as
+S
+=
+T
+X
+t
+=1
+I
+[
+P
+t
+< 
+]
+:
+(15)Here,I
+[
+
+]is the indicator function which is one if its argument is true and zero otherwise. The number of time stepsTissent to innity but in practice taken to be large enough to capture possible instabilities of the algorithm. Obviously, we donot have access toP
+t, which we therefore estimate from independent training runs. This leads to the following denition ofempirical sample complexity:Denition B.1(Estimator empirical sample complexity  general case).Given a collection ofNrandom processesf
+V
+(
+i
+)
+t
+; t
+= 1
+; :::; T
+gwithi
+= 1
+; :::; NandV
+(
+i
+)
+ti.i.d. for givent, a threshold valueV
+
+2
+Rand a threshold probability
+2
+(0
+;
+1]
+, we call
+^
+S
+=
+T
+X
+t
+=1
+I
+
+^
+P
+t
+< 
+
+(16)
+where
+^
+P
+t
+=
+1
+N
+N
+X
+i
+=1
+I
+
+V
+(
+i
+)
+t
+
+V
+
+
+;
+(17)
+the
+empirical sample complexity
+.Note thatE
+^
+P
+t
+=
+P
+t, consequently^
+P
+tis unbiased. The estimator^
+Scan be simplied whenV
+(
+i
+)
+tis bounded, e.g.V
+(
+i
+)
+t
+2
+[0
+; V
+max
+]. In Section 4 we redeneV
+(
+i
+)
+t
+!
+V
+(
+i
+)
+t
+=V
+maxandV
+
+!
+V
+
+=V
+max
+:= 1
+ 
+"with"
+2
+[0
+;
+1]. In this caseEquation (17) becomes
+^
+P
+t
+=
+1
+N
+N
+X
+i
+=1
+I
+
+V
+(
+i
+)
+t
+
+1
+ 
+"
+
+:
+(18)
+In the following, we investigate the properties of
+^
+S
+, in particular consistency and bias.
+Theorem B.2
+(Consistency)
+.
+^
+S
+is consistent, that is for all
+ >
+0
+we nd that
+lim
+N
+!1
+P
+ 
+j
+^
+S
+ 
+S
+j
+> 
+
+= 0
+Proof.
+P
+ 
+j
+^
+S
+ 
+S
+j
+> 
+
+
+1
+
+E
+j
+^
+S
+ 
+S
+j
+(19)
+
+1
+
+T
+X
+t
+=1
+E
+I
+[
+^
+P
+t
+< 
+]
+ 
+I
+[
+P
+t
+< 
+]
+(20)
+=
+1
+
+T
+X
+t
+=1
+P
+(
+^
+P
+t
+< 
+)
+ 
+I
+[
+P
+t
+< 
+]
+:
+(21)
+20
+
+===== PAGE 20 =====
+Benchmarking Quantum Reinforcement Learning
+We rst used Markov's inequality, followed by the triangle inequality. In the nal step we made use of the fact that theindicator function is either zero or one and that
+E I
+[
+
+] =
+P
+(
+
+)
+. With the denition
+ =
+
+ 
+P
+t
+, we nd
+P
+ 
+^
+P
+t
+< 
+) =
+P
+ 
+^
+P
+t
+ 
+P
+t
+<
+) =
+I
+[
+P
+t
+< 
+] +
+(
+P
+ 
+^
+P
+t
+ 
+P
+t
+<
+ j
+
+j
+)
+if
+
+
+0
+ 
+P
+(
+^
+P
+t
+ 
+P
+t
+
+)
+if
+
+>
+0
+(22)
+and thus
+lim
+N
+!1
+P
+ 
+^
+P
+t
+< 
+) =
+I
+[
+P
+t
+< 
+]
+;
+(23)recalling that^
+P
+tis a consistent estimator forP
+t, that islim
+N
+!1
+P
+ 
+j
+^
+P
+t
+ 
+P
+t
+j
+>
+) = 0for
+>
+0. The claim then followswhen taking the limit of Equation (19) using Equation (23).
+Let us now consider the largeNlimit and possible bias of the estimator. To this end, we calculate the probability ofI
+[
+^
+P
+t
+< 
+] = 1
+even though
+P
+t
+> 
+.Theorem B.3(Bias).For largeNwe haveP
+(
+I
+[
+^
+P
+t
+< 
+] = 1)
+!
+(
+p
+N=
+)with =
+
+ 
+P
+tand
+=
+p
+P
+t
+(1
+ 
+P
+t
+)
+where
+
+is the error function.
+Proof.
+We obtain an expression for
+P
+(
+I
+[
+^
+P
+t
+< 
+] = 1)
+by the central-limit theorem. We nd
+P
+(
+I
+[
+^
+P
+t
+< 
+] = 1) =
+P
+(
+^
+P
+t
+< 
+)
+!
+(
+p
+N=
+) (
+N
+large
+)
+(24)
+where
+
+2
+= Var
+ 
+I
+
+V
+(
+i
+)
+t
+
+V
+
+
+=
+P
+t
+(1
+ 
+P
+t
+)
+and the error function
+(
+z
+) =
+1
+p
+2
+
+R
+z
+ 1
+d
+z
+e
+ 
+1
+2
+z
+2
+.
+The estimator therefore is slightly biased aroundP
+t
+
+where Equation (24) deviates from the step functionI
+(
+P
+t
+< 
+)overa width ofp
+
+(1
+ 
+
+)
+=
+p
+N. Figure 16 shows the numerical evaluation forN
+= 100samples andV
+(
+i
+)
+
+Uniform
+(0
+;
+1).The smoothed step function is clearly visible for different values of. For the uniformly distributed random variablesconsidered here, the central limit theorem closely approximates the simulated curves forN
+= 100which corresponds to thechosen number of training runs throughout this work.
+Figure 16.The gure shows numerical simulations forV
+(
+i
+)
+
+Uniform
+(0
+;
+1). Theyaxis shows the probabilityP
+(
+I
+[
+^
+P
+t
+< 
+] = 1) =
+P
+(
+^
+P
+t
+< 
+), on thex-axis we scanP
+t
+= 1
+ 
+V
+. The gure shows smoothed step functions aroundP
+t
+=
+. For the exemplary distributionV
+(
+i
+)
+
+Uniform
+(0
+;
+1)
+, the central limit theorem (dashed lines) approximates the functions well.
+21
+
+===== PAGE 21 =====
+Benchmarking Quantum Reinforcement Learning
+C. Experimental DetailsThis appendix provides details on the experimental setup that was used for producing the results in this paper. Moreover,we will highlight the implemented tools and conguration options. All implementations and raw results are accessible asdescribed in the data availability statement.We implemented the pipeline inpythonto be compatible with most of the ongoing research efforts in the ma-chine learning (ML) and quantum computing (QC) community. The classical routines are mainly based on thePyTorchlibrary (Paszke et al., 2019). For hyperparameter optimization of the quantum models we made use of theqiskit-torch-module(Meyer et al., 2024), a library for fast simulation of quantum neural networks on multi-coresystems. These initial experiments (results see Appendix C.1) were conducted on a system with a AMD Ryzen 9 5900X12-Core CPU. As the successive experiments exceeded the capacity of a single machine, these were executed on thewoodycluster of the Erlangen National Performance Computing Center (NHR@FAU), consisting of112nodes of Intel XeonE3-1240 v6 4-Core CPUs. As these are addressable in a single-core granularity, thePennyLanelibrary (Bergholm et al.,2022) was found to be more efcient for simulating the quantum circuits.
+The pipeline itself consists of three main components:
+(1)A realization of theBeamManagement6Genvironment described in Appendix A, following the OpenAIgymnasiumAPI (Brockman et al., 2016): The three-dimensional observation consists of base station index, received intensity, andcodebook element of the previous time step. The rst and last elements are normalized component-wise to the range[0
+;
+1]. The intensity is inherently restrained to[0
+;
+1]. The implementation allows to stack multiple past observationsto provide more information to the agent, but this was not found to improve the overall performance for the setupsconsidered in this paper. During training, the absolute received intensity value is returned as reward value. For testingpurposes, it is also possible to report the fraction of the maximum achievable intensity. However, this internallycomputes the ground-truth solution, and therefore this information should not be used during training phase.The agent's action is to select one of the available base stations by its index. Once selected, the environment internallyperforms a sweep over the available codebook elements and selects that corresponding to the greatest intensity at theposition of the UE. The internal spatial position of the environment is updated according to a trajectory object followingAppendix A.3. For the experiments in this paper, we selected a constant trajectory length of200steps. If not mentionedotherwise, the experiments were conducted with the three-antenna setup displayed in Figure 11. Our framework isimplemented in a modular fashion, which allows to easily replace this environment with others available through thegymnasium
+library.
+(2)A RL algorithm that trains on the environment for a user-dened maximum number of steps. For that purpose, werealized two different algorithms: Double Deep Q-Networks (DDQN) (Van Hasselt et al., 2016), an off-policy value-function based routine; Proximal Policy Optimization (PPO) (Schulman et al., 2017), an on-policy policy-functionbased routine. Most experiments in this paper refer to the DDQN algorithm, as off-policy algorithms are usually moresample-efcient than on-policy approaches (Sutton & Barto, 2018). However, to provide an additional example of usingour sample complexity estimator, we added some experimental results for PPO in Appendix C.2. Both algorithms areintegrated from theTianshoulibrary (Weng et al., 2022), which makes it straightforward to extend our frameworkwith additional RL algorithms. Our framework implements classical neural networks and hybrid quantum-classicalnetworks as function approximators. Details on conguration possibilities and model sizes are provided and analyzedin Appendix D.During the training procedure, validation is performed in regular intervals. The training and validation trajectories andall associated rewards are logged for successive computation of the sampling complexity. Additionally, intermediateand nal parameters of the model are stored, which allows for retrospective ne-tuning and testing.
+(3)A tool for evaluating the sample complexity, based on the logged trajectories from the training routine. Additionally,we implement the estimation of percentiles via cluster re-sampling (Cameron et al., 2008). This is realized as apost-processing step and requires only few computational resources once the training data is available.A pseudocode overview of the end-to-end pipeline for estimating the sample complexity of DDQN can be found inAlgorithm 1. A modied version for the PPO algorithm is provided in Algorithm 2.
+22
+
+===== PAGE 22 =====
+Benchmarking Quantum Reinforcement Learning
+Algorithm 1
+Estimating the Sample Complexity of Double Deep Q-Networks (DDQN)
+Input:
+environment
+E
+(with a horizon of
+200
+for
+BeamManagement6G
+), state-action value function approximator
+Q
+,
+Input:
+training runs
+N
+seed
+(defaults to
+100
+), epochs to train for
+N
+epoch
+(defaults to
+100
+),
+Input:
+number of training environments
+N
+env
+(defaults to
+10
+), validation environments
+N
+val
+(defaults to
+100
+)
+Output:
+sample complexity of DDQN on environment
+E
+for threshold probabilities
+
+0
+; : : :
+and error thresholds
+"
+0
+; : : :
+Set up empty reward
+buffer of shape
+N
+seed
+
+N
+epoch
+for
+N
+seed
+different (random) initial parametrizations of
+Q
+do
+Initialize a standard DDQN algorithm (Van Hasselt et al., 2016; Weng et al., 2022) with
+Q
+and hyperparameters
+ 
+"
+greedy
+: epsilon-greedy action selection
+ 
+C
+; 
+Q
+: classical and (optional) quantum learning rate
+ 
+: reward discount factor
+ 
+N
+sync
+: target network synchronization rate
+ 
+N
+buffer
+: experience replay buffer size
+ 
+N
+batch
+: mini-batch size for update
+for
+N
+epoch
+training epochs
+do
+Use the DDQN algorithm on
+N
+env
+parallel training environments
+Employ current policy on
+N
+val
+parallel validation environments
+Store the averaged validation result to the reward
+buffer
+end for
+end for
+for
+threshold probabilities
+
+0
+; 
+1
+; : : :
+do
+for
+error thresholds
+"
+0
+; "
+1
+; : : :
+do
+Determine the sample complexity and respective percentiles from the reward
+buffer as described in Appendix B
+end for
+end for
+Algorithm 2
+Estimating the Sample Complexity of Proximal Policy Optimization (PPO)
+Input:environmentE(with a horizon of200forBeamManagement6G), actor approximator, critic approximatorV,Input:
+training runs
+N
+seed
+(defaults to
+100
+), epochs to train for
+N
+epoch
+(defaults to
+500
+),
+Input:
+number of training environments
+N
+env
+(defaults to
+10
+), validation environments
+N
+val
+(defaults to
+100
+)
+Output:
+sample complexity of PPO on environment
+E
+for threshold probabilities
+
+0
+; : : :
+and error thresholds
+"
+0
+; : : :
+Set up empty reward
+buffer of shape
+N
+seed
+
+N
+epoch
+for
+N
+seed
+different (random) initial parametrizations of
+
+; V
+do
+Initialize a standard PPO algorithm (Schulman et al., 2017; Weng et al., 2022) with
+
+; V
+and hyperparameters
+ 
+"
+clip
+: gradient clipping threshold
+ 
+C
+; 
+Q
+: classical and (optional) quantum learning rate
+ 
+: reward discount factor
+ 
+N
+batch
+: mini-batch size for update
+ 
+N
+repeat
+: update repetition for each batch
+for
+N
+epoch
+training epochs
+do
+Use the PPO algorithm on
+N
+env
+parallel training environments
+Employ current policy on
+N
+val
+parallel validation environments
+Store the averaged validation result to the reward
+buffer
+end for
+end for
+for
+threshold probabilities
+
+0
+; 
+1
+; : : :
+do
+for
+error thresholds
+"
+0
+; "
+1
+; : : :
+do
+Determine the sample complexity and respective percentiles from the reward
+buffer as described in Appendix B
+end for
+end for
+23
+
+===== PAGE 23 =====
+Benchmarking Quantum Reinforcement Learning
+C.1. Hyperparameter OptimizationTo evaluate and compare the sample efciency, it is important to optimize the hyperparameters of the involved algorithms.Only then statements can be made on the suitability and performance for specic tasks. While we focus on algorithmichyperparameters in this section, an ablation study for different underlying models is performed in Appendix D. While it isimpossible to consider every degree of freedom with ne granularity, we determine the hyperparameters that have the largestimpact on the overall performance  and in particular sample complexity.For both the DDQN and PPO algorithm with classical and quantum function approximators the results are reported inTable 1. The bold values were determined to be optimal by using grid-search with20runs for each conguration. Theseare the settings that have been used to produce the results in the rest of this paper. While this does not proof that therespective models produce the best sample efciency possible, we believe that the performed comprehensive hyperparamteroptimization allows for statements with high certainty.
+Classical
+Quantum
+DDQN
+(Algorithm 1)
+action selection
+"
+greedy
+0
+:
+05
+,
+0
+:
+1
+,
+0
+:
+2
+0
+:
+05
+,
+0
+:
+1
+,
+0
+:
+2
+synchronization rate
+N
+sync
+250
+,
+1000
+,
+2000
+,
+4000
+not separately optimized
+replay buffer size
+N
+buffer
+1000
+,
+10000
+not separately optimized
+classical learning rate
+C
+0
+:
+01
+,
+0
+:
+001
+,
+0
+:
+0005
+,
+0
+:
+0002
+,
+0
+:
+0001
+0
+:
+001
+,
+0
+:
+0005
+,
+0
+:
+0002
+,
+0
+:
+0001
+quantum learning rate
+Q
+N/A
+0
+:
+002
+,
+0
+:
+001
+,
+0
+:
+0005
+,
+0
+:
+0002
+PPO
+(Algorithm 2)
+gradient clipping
+"
+clip
+0
+:
+05
+,
+0
+:
+1
+,
+0
+:
+2
+,
+0
+:
+4
+0
+:
+05
+,
+0
+:
+1
+,
+0
+:
+2
+,
+0
+:
+4
+update repetition
+N
+repeat
+1
+,
+5
+,
+10
+,
+50
+,
+100
+not separately optimized
+classical learning rate
+C
+0
+:
+002
+,
+0
+:
+001
+,
+0
+:
+0005
+,
+0
+:
+0002
+,
+0
+:
+0001
+0
+:
+002
+,
+0
+:
+001
+,
+0
+:
+0005
+quantum learning rate
+Q
+N/A
+0
+:
+002
+,
+0
+:
+001
+,
+0
+:
+0005
+Shared
+discount factor
+0
+:
+90
+,
+0
+:
+95
+,
+0
+:
+99
+not separately optimized
+mini-batch size
+N
+batch
+32
+,
+64
+not separately optimized
+activation function
+y
+None,
+ReLU
+, Tanh
+None
+, ReLU, Tanh
+yrefers to the type of activation function used in classical neural networks between each layer; for hybrid classical-quantum networks, fora sketch see Figure 3, placement is between input layer and quantum circuit, as well as between measurement and output layer.
+Table 1.Hyperparameter optimization for the DDQN and PPO algorithm with underlying classical and quantum models. For eachhyperparameter, we denote the considered values and the found optimal setup. For guaranteeing robust results, we performed full gridsearch with20seeds for each conguration. Due to the large simulation overhead, for the quantum models some hyperparameters werenot separately optimized but taken over from the classical results.
+C.2. Sampling Complexity of Proximal Policy Optimization (PPO)Most experiments in this paper were conducted using the DDQN algorithm (Van Hasselt et al., 2016), which can beconsidered an off-policy approach. This means that the agent can learn from actions that were not produced by the currentpolicy. In DDQN this is typically realized by an experience replay buffer that allows to re-use past experience (Mnih et al.,2015). It is straightforward to see that such re-use of information can be expected to reduce the sample complexity. Onthe other hand, PPO (Schulman et al., 2017) is an on-policy algorithm. Such approaches can only learn from actions thatwere taken during the current training epoch. While this allows for more stable learning in some contexts, as well as otheradvantages (Sutton & Barto, 2018), it does prevent the use of past information. Consequently, the sample efciency canbe expected to be tentatively lower compared to DDQN. However, it is still possible to quantitatively compare PPO withdifferent underlying models.In Figure 17, we report the sample complexities for three different classical PPO models and one quantum PPO model ontheBeamManagement6Genvironment. To allow for convergence, we increased the maximum number of interactionsto500(epochs)
+200(steps)
+10(batch)= 1000000. Comparison with Figure 6 validate the above assumption that PPOis less sample efcient than DDQN. However, for most"--congurations we observe superior performance of the smallquantum model to the small classical model (width 16), on par performance with the medium classical model (width 32),and only slightly inferior performance to the large classical model (width 64). This is in line with the other observations inthis work, i.e. that quantum models can achieve a sample complexity competitive with much larger classical models.
+24
+
+===== PAGE 24 =====
+Benchmarking Quantum Reinforcement Learning
+Figure 17.Empirical sample complexities^
+Sof proximal policy optimization (PPO) for various relative errors"and threshold probabilitieson theBeamManagement6Genvironment. The model width denotes the number of neurons in classical hidden layers, and the numberof qubits in quantum models, respectively. Moreover, model depth refers to the number of hidden layers in DNNs, and number ofansatz repetitions in VQCs. Compared to Figure 6 which shows the same study but for DDQN, the larger number of trainable parameteroriginates from the use of separate actor and critic networks. All results are averaged over100seeds and error bars denote the5th and95th percentiles, estimated with cluster resampling. Congurations where multiple runs do not achieve the targeted relative error ratebefore the cut-off of one million steps are grayed out.
+D. Analysis of Classical and Quantum Function ApproximatorsThis appendix complements the discussion of the algorithmic setup from Appendix C with considerations regarding theunderlying models. In our work, we distinguished between two classes of function approximators  both for the valuefunction in DDQN and the policy in PPO: On the one hand, classical fully-connected neural networks with varyingwidthanddepthof the hidden layers. On the other hand, hybrid classical-quantum networks, i.e. a variational quantum circuit withvarying
+qubit
+and
+layer
+counts, encased by single-layer classical networks (sketch see Figure 3).In Appendix D.1, we describe the hybrid model in more detail and discuss different ans¨atze for the underlying variationalquantum circuit. An ablation study we conducted w.r.t. model complexity of both, classical and quantum approaches, isoutlined in Appendix D.2.
+D.1. Notes on Quantum Circuit AnsatzThe choice of the quantum circuit ansatz is a frequently debated topic in the quantum computing community. It is possibleto compare different choices based on measures such as expressibility, trainability, and entanglement capability (Sim et al.,2019; Abbas et al., 2021). There also exist approaches for automatically generating architectures that are optimal w.r.t. someof these properties (Du et al., 2022). However, apart from some articial examples, relating these metrics to task-specicperformance has so far been unsuccessful.We decided for a hybrid instead of a pure quantum model which avoids the dependency of the qubit number on thedimensionality of the RL state. This allows the exibility of arbitrarily scaling the VQC  for a sketch see Figure 3. Moreformally, we use an initial single-layer fully connected network to map the dimension of the state observations
+:=
+s
+(0)to avector compatible with the input dimension of an
+n
+-qubit VQC:
+s
+(1)
+=
+w
+t
+pre
+
+s
+(0)
++
+b
+pre
+(25)This intermediate states
+(1)is encoded into the VQC with a parameterized unitaryU
+(
+s
+(1)
+; ), with details on the trainable25
+
+===== PAGE 25 =====
+Benchmarking Quantum Reinforcement Learning
+parametersand encoding procedure described below. The respective quantum state is evolved and the individual qubitsare measured in the Pauli-Z basis to get the intermediate state
+s
+(2)
+:
+s
+(2)
+=
+2
+6
+4
+0
+j
+U
+(
+s
+(1)
+; )
+y
+ 
+Z
+I
+n
+ 
+1
+
+U
+(
+s
+(1)
+; )
+j
+0
+.
+.
+.
+0
+j
+U
+(
+s
+(1)
+; )
+y
+ 
+I
+n
+ 
+1
+Z
+
+U
+(
+s
+(1)
+; )
+j
+0
+3
+7
+5
+(26)The intermediate result is post-processed using another single-layer classical neural network. This adjusts the dimensionalityto the desired output dimension, usually the number of actions, i.e. antennas in the
+BeamManagement6G
+environment:
+s
+(3)
+=
+w
+t
+post
+
+s
+(2)
++
+b
+post
+(27)For the DDQN algorithm, this outputs
+(3)is directly used as an approximation for the Q-value function. In case of PPO, weconsecutively append a softmax layer to get a probability density function approximating the policy. While the hybrid modelincorporates both, trainable classical and quantum parameters, our ablation study on model complexity in Appendix D.2demonstrates that the performance of these models can be mainly attributed to the quantum part.
+(a) Ent-C: CX entanglement
+(b) Ent-CZ: CZ entanglement
+(c) IQP: instantaneous quantum polynomial ansatz
+Figure 18.Three different hardware-efcient ansatz structures compared for this paper. All congurations initially create a uniformsuperposition, followed by potentially multiple layers of variational gates and two-qubit entangling gates. The different instancesare realized with: (a) variational single-qubit unitaries together with nearest-neighbor controlled-X gates; (b) variational single-qubitunitaries together with nearest-neighbor controlled-Z gates; (c) controlled variational unitaries in a nearest-neighbor structure, followed byHadamard gates; In the notationU
+l;q, the indexldenotes the layer andqthe qubit position. Consequently, for two and more layers weemploy data re-uploading (P´erez-Salinas et al., 2020), enhancing the expressivity of the ansatz. The variational unitaries are realized withone of the parameterizations of a universal single-qubit rotation shown below in Equations (29) to (31).For studying the measure of sample complexity, we identied the most suitable ansatz out of9architectures that arecommonly used by the quantum machine learning (QML) community. More concretely, we consider
+3
+different hardware-efcient circuit structures, all featuring at most two-qubit interactions (Kandala et al., 2017). This includes (a) a nearest-neighbor entanglement structure with controlled-X gates and single-qubit rotations, (b) a nearest-neighbor entanglementstructure with controlled-Z gates and single-qubit rotations, and (c) the so-calledinstantaneous quantum polynomialansatz (Shepherd & Bremner, 2009) with controlled rotations interleaved between Hadamard gates. A visualization of thesecongurations can be found in Figure 18. In general, the single-qubit unitaryU
+l;q
+(
+s
+; )acts on qubitqin layerl. We realizedata encoding in the general form as
+U
+l;q
+(
+s
+;
+; 
+) =
+U
+(
+
+l;q;
+2
+
+s
+q
++
+
+l;q;
+2
+; 
+l;q;
+1
+
+s
+q
++
+
+l;q;
+1
+; 
+l;q;
+0
+
+s
+q
++
+
+l;q;
+0
+)
+;
+(28)where the trainable parametersare comprised ofstandardvariational parameters, and state scaling parameters(Jerbiet al., 2021). Furthermore,s
+qdenotes theq-th entry of the intermediate output from the classical encoding layer, seeEquation (25). In this work, we consider
+3
+different parameterization of variational universal rotation gates:
+U
+ROT
+l;q
+(
+s
+;
+; 
+) =
+R
+z
+(
+
+l;q;
+2
+
+s
+q
++
+
+l;q;
+2
+)
+R
+y
+(
+
+l;q;
+1
+
+s
+q
++
+
+l;q;
+1
+)
+R
+z
+(
+
+l;q;
+0
+
+s
+q
++
+
+l;q;
+0
+)
+(29)
+U
+XYZ
+l;q
+(
+s
+;
+; 
+) =
+R
+z
+(
+
+l;q;
+2
+
+s
+q
++
+
+l;q;
+2
+)
+R
+y
+(
+
+l;q;
+1
+
+s
+q
++
+
+l;q;
+1
+)
+R
+x
+(
+
+l;q;
+0
+
+s
+q
++
+
+l;q;
+0
+)
+(30)
+U
+U3
+l;q
+(
+s
+;
+; 
+) =
+U
+3
+(
+
+l;q;
+2
+
+s
+q
++
+
+l;q;
+2
+; 
+l;q;
+1
+
+s
+q
++
+
+l;q;
+1
+; 
+l;q;
+0
+
+s
+q
++
+
+l;q;
+0
+)
+(31)All three expressions parametrize arbitrary single-qubit unitaries. The representation in Equation (29) is typically used byPennyLane. The second on in Equation (30) is the subsequent rotation along all three axis. The nal one in Equation (31)26
+
+===== PAGE 26 =====
+Benchmarking Quantum Reinforcement Learning
+structure
+IQP Ent-CX Ent-CZ
+gate
+ROT
+baseline throughout paper
+slightly worse performance
+signicantly worse performance
+XYZ
+slightly worse performance
+
+comparable performance
+signicantly worse performance
+slow simulation
+slow simulation
+slow simulation
+U3
+extremely slow simulation
+unstable training curves
+signicantly worse performance
+unstable training curves
+unstable training curves
+Table 2.Different quantum circuit ans¨atze compared to the baseline selected for the experiments in this paper. We considered combinationsof the ansatz layouts in Figure 18 and variational gates in Equations (29) to (31). Overall we observed that the IQP and CX-entanglementlayout exhibited a performance clearly superior to CZ-entanglement. Furthermore, ROT and XYZ gates performed similarly, but theformer was much faster to simulate. While the nal performance using U3 gates was also comparable, the training procedure was muchmore volatile.
+is the arbitrary single-qubit rotation parameterized as
+U
+3
+(
+; ; 
+) =
+
+cos
+ 
+
+2
+
+ 
+e
+i
+sin
+ 
+
+2
+
+e
+i
+sin
+ 
+
+2
+
+e
+i
+(
++
+
+)
+cos
+ 
+
+2
+
+
+:
+(32)While in principle all these parameterizations can be used to approximate the same functions, we observed signicantdifferences regarding convergence stability and simulation speed. Our results are summarized in Table 2. Overall, weidentied the IQP structure withU
+ROTparameterization as most suitable for optimizing the sample complexity on theBeamManagement6Gtask. Therefore, this conguration is used for all other experiments in this paper. The combinationof the CX-Ent structure withU
+XYZparameterization exhibits almost equivalent performance but increased the simulationtimes due to not being native inPennyLane. As a general rule of thumb, we discovered that the IQP and CX-Ent structureare superior to CZ-Ent. Moreover, the training performance withU
+ROTandU
+XYZusually was much more stable comparedtoU
+U3. We emphasize that this small study by no means should be considered an exhaustive architecture search. It mightbe possible to develop ans¨atze that are even more suitable for the considered task. However, such extensions are out of thescope of this work.
+D.2. Ablation Study of Model ComplexityIn the following, we will investigate the impact of model complexity on the sample complexity. For both types of models weexamined two degrees of freedom: For the classical model, this incorporates thedepth, i.e. number of hidden layers, andthewidth, i.e. the number of neurons in each hidden layer. With input dimensiondim
+inand output dimensiondim
+out, thenumber of trainable parameters scales as:
+weight parameters
+:
+input layer
+z
+}|
+{
+dim
+in
+
+width
++
+hidden layer(s)
+z
+}|
+{
+(
+depth
+ 
+1)
+
+width
+
+width
++
+output layer
+z
+}|
+{
+width
+
+dim
+out
+(33)
+bias parameters
+:
+width
++ (
+depth
+ 
+1)
+
+width
++
+dim
+out
+(34)
+For the standard
+BeamManagement6G
+environment conguration with dim
+in
+= 3
+(i.e. antenna index, received intensity,
+and codebook element of previous timestep) and dim
+out
+= 3
+(i.e.
+3
+antennas) this simplies to
+(
+depth
+ 
+1)
+
+width
+2
++ (
+depth + 6
+)
+
+width
++ 3
+(35)overall trainable parameters, i.e. a linear scaling in the depth and quadratic in the width. The parameter count approximatelydoubles for PPO as separate actor and critic networks are used  with the critic requiring an output size of
+1
+.For the hybrid classical-quantum model, the number of classical parameters depends on the in- and output dimensionality,as well as on the number ofqubitsin the VQC. Additionally, we can increase the number of variational parameters by27
+
+===== PAGE 27 =====
+Benchmarking Quantum Reinforcement Learning
+appending additional
+layers
+. Therefore, the number of trainable parameters scales as:
+(classical) weight parameters
+:
+input layer
+z
+}|
+{
+dim
+in
+
+qubits
++ 0 +
+output layer
+z
+}|
+{
+qubits
+
+dim
+out
+(36)
+(classical) bias parameters
+:
+qubits
++ 0 +
+dim
+out
+(37)
+(quantum) variational parameters
+: 0 +
+layers
+
+qubits
+
+3 + 0
+(38)
+(quantum) scaling parameters
+: 0 +
+layers
+
+qubits
+
+3
+|
+{z
+}
+quantum circuit
++ 0
+(39)
+For the standard environment conguration with this simplies to
+6
+
+layers
+
+qubits
+|
+{z
+}
+quantum parameters
++ 7
+
+qubits
++ 3
+|
+{z
+}
+classical parameters
+(40)overall trainable parameters. One can see from this expression that for increasing number of layers, the fraction of trainableclassical parameters becomes insignicant in comparison to the parameters count of the quantum circuit. This ensures, thatthe performance of the model originates from the quantum part, while only pre- and post-processing is handled classically.Moreover, further below we show that small purely classical networks are not capable of learning a meaningful strategy inthe
+BeamManagement6G
+environment.
+(a) Classical neural networks with: (upper plot) increasing width ofhidden layers for depth2; (lower plot) increasing depth of hiddenlayers for widths
+32
+and
+64
+.
+(b) Hybrid classical-quantum networks with: (upper plot) increasingnumber of qubits for4variational layers; (lower plot) increasingnumber of variational layers for
+8
+and
+10
+qubits.
+Figure 19.Impact of model size on the sample complexity in theBeamManagement6Genvironment with the DDQN algorithm. Forsimplicity, we show only a single intermediate conguration of threshold probability
+= 0
+:
+85and error threshold"
+= 0
+:
+15, but similarresults were observed for other setups. In (a) we depict the scaling behavior of a classical model with increasing width and depth, (b)refers to a quantum model with increasing qubit count and number of layers. The concrete parameter counts can be determined followingEquations (35) and (40). All results are averaged over100seeds, and error bars denote the5th and95th percentiles, estimated with1000
+repetitions of cluster bootstrapping.We analyze the impact of model complexity, in terms of the trainable parameter count, on the sample complexity in Figure 19.All experiments were conducted on theBeamManagement6Genvironment from Figure 11, using the DDQN algorithm.We report results for an in-between conguration of threshold probability
+
+= 0
+:
+85
+and error threshold
+"
+= 0
+:
+15
+.For the classical models in Figure 19(a), a clear performance saturation with model complexity can be observed. Whenthe number of hidden layers is xed to2, the best sample complexity is achieved with a hidden layer width of64(4611parameters). The performance with a width of128(17411parameters) and256(67587parameters) is nearly equivalent butno improvement could be observed. Consequently, there should be a sweet-spot model size for optimizing the task-specic28
+
+===== PAGE 28 =====
+Benchmarking Quantum Reinforcement Learning
+qubits
+6 8 10 12 14
+layers
+3
+total runtime [min:sec]
+00:48 01:19
+thereof for train
+j
+test
+00:23
+j
+00:19 00:44
+j
+00:26
+4
+total runtime [min:sec]
+00:44 00:59 01:35 04:10 12:41
+thereof for train
+j
+test
+00:20
+j
+00:18 00:30
+j
+00:21 00:55
+j
+00:29 02:46
+j
+01:07 09:21
+j
+02:48
+5
+total runtime [min:sec]
+01:09 01:57
+thereof for train
+j
+test
+00:37
+j
+00:23 01:10
+j
+00:33
+6
+total runtime [min:sec]
+01:57 02:17
+thereof for train
+j
+test
+01:10
+j
+00:33 01:24
+j
+00:37
+Table 3.Expected runtimes for simulating one epoch of DDQN training with hybrid classical-quantum models. All times refer tosingle-core performance on an Intel Xeon E3-1240 v6 CPU. Keep in mind that for the results in this work we typically trained for100epochs and averaged the performance over100runs. We report thetotalend-to-end times, as well as two other values: the timerequired for actualtraining, mostly for computing the gradients  realized using thebackpropmethod fromPennyLane; the time forintermediate testing, which is necessary for subsequent estimation of the sample complexity; For the classical models of the consideredsizes, the time was approximately constant at only
+15
+seconds per episode.sample complexity. A similar observation is made for increasing model depth, where close-to-optimal results are achievedfor depth2. Increasing this to depth3brings insignicant performance improvements, but signicantly increases theparameter count  e.g. from4611to8771for width64. Therefore, we selected a depth of2for the experiments in this work.The hybrid classical-quantum models in Figure 19(b) do not exhibit a comparable saturation behavior for the consideredmodel sizes. With4layers, the sample complexity reduces for qubit counts from6up to14. Moreover, the model sizein term of parameters only grows slowly for these instances, i.e. from189to437. However, at this point we are facedwith a current technical bottleneck: While current quantum hardware is not robust enough to run the quantum models withhigh enough delity, classical simulation costs increase exponentially with qubit count. The simulation time increasedadditionally by a large factor, as we have to execute100full training runs for a single data point. In Table 3 we summarizeruntimes that can typically be expected for training the different models in simulation. While the results suggest that it ispossible to reduce the sample complexity even further by increasing the qubit count, experimental validation is currentlyinfeasible. However, already these comparatively small quantum models are competitive with much larger classical models.This highlights the promising potential of scaling the quantum approaches, once the hardware development has caught up.Increasing the number of layers seems to have a less signicant impact on the overall performance, but still some gainsmight be possible there. For the experiments in this work, we selected a moderate size of
+4
+layers.Overall, we conclude that the classical baseline with width64and depth2is the sweet-spot model size w.r.t. sampleefciency. For the quantum model the best performance was achieved with14qubits and4layers, but it is reasonable toassume that further improvements are possible. For saving computational resources, for most experiments we reduced thequbit count to10. Therefore, the results in this work could be interpreted as comparing an close-to-optimal classical modelto an only partially optimized quantum model with potential for future improvement.
+E. Task Complexity of
+BeamManagement6G
+EnvironmentsIn this appendix, we discuss two different ways to adjust the difculty of the developedBeamManagement6Genvironment.So far, we conducted our experiments on the environment conguration in Figure 11, which contains3antennas. Furthermore,the trajectories were sampled using3support points, we also refer to this setup as trajectories ofdegree3. In the following,we will vary both these setup parameters and observe the change in task complexity. We interpret the averaged samplecomplexity, exhibited across various models, as task complexity. While this might not quantitatively capture the ground-truthdifculty across all possible solution methods, it sufces for a qualitative comparison. The results are summarized inFigure 20.
+First, we use the standard environment conguration but increase the trajectory degree up to an value of
+6
+. Intuitively, thisleads to more complicated and unpredictable trajectories, which should complicate the task for the RL agent. Examples of29
+
+===== PAGE 29 =====
+Benchmarking Quantum Reinforcement Learning
+(a) Sample complexity of the standard
+BeamManagement6G
+environment with increasing trajectory degree, examples see Figure 14.
+(b) Sample complexity of randomBeamManagement6Genvironments with increasing number of antennas. The dashed lines depict theaverage over
+5
+environments for each antenna count, for plots of the used instances see Figure 13.
+Figure 20.Task complexity of different variants of theBeamManagement6Genvironment in terms of the sample complexity exhibitedby various classical and a hybrid DDQN algorithms: (a) depicts this scaling behavior for instances of the standard3-antenna environmentfrom Figure 11; (b) shows the sample complexity over5instances with2,3,4, and5antennas each, with a trajectory degree of3;The model width denotes the number of neurons in classical hidden layers, and the number of qubits in quantum models, respectively.Moreover, model depth refers to the number of hidden layers in DNNs, and number of ansatz repetitions in VQCs. The values areaveraged over these instances to account for the randomness in antenna placement. All data points are calculated from100runs as before.30
+
+===== PAGE 30 =====
+Benchmarking Quantum Reinforcement Learning
+trajectories with varying number of support points can be found in Figure 14. As expected, in Figure 20(a) we can observe anincrease of sample complexity over all model instances. While this behavior is less visible for larger threshold probabilitiesand larger error thresholds", for decreasing values of both the behavior get signicant. Moreover, this replicates thebehavior from the rest of this work, that the quantum model outperforms the similar-sized classical model, i.e. width16and depth2, on all instances. Furthermore, for most"--congurations the performance closely matches that of the largerclassical models. Note, that this is only the10-qubit quantum model, i.e. one can expect performance improvement for14qubits, especially for the degree5setup. However, due to the large overhead of generating the raw results for this setting,such considerations are too computationally expensive. For a trajectory degree of6, the movement of the UEs becomes toounpredictable for all models to allow for informed antenna selection. Looking at samples of such trajectories in Figure 14also suggests that a degree of at most5should be used to model human behavior. Overall, it is reasonable to claim that withincreasing trajectory degree also the underlying task gets more difcult.Second, we modify the actual placement and orientation of the antennas in Figure 20(b). In all instances the trajectorydegree is set to3. We sample random instances for2,3,4, and5antenna positions from[0
+:
+0
+;
+6
+:
+0]
+
+[0
+:
+0
+;
+6
+:
+0]as explainedin Appendix A.2, i.e. by enforcing an Euclidean distance of at least1
+:
+5between pairs of antennas. The direction is assigneduniformly at random. Some of the resulting congurations can be found in Figure 13, all5for each antenna count areavailable in the GitHub repository. As the environments seem to become signicantly more difcult with increasing antennacount (compared to increasing the trajectory degree) we relaxed the error thresholds". As there is a lot of randomnessinvolved for the actual environment setup, we averaged the sample complexity over all5instances, in order to get a morerobust estimate. For all models, one can see a clear increase in sample complexity with increasing antenna number. Similarto above, the quantum model exhibits a competitive performance for most"--congurations. Only for
+= 0
+:
+75and"
+= 0
+:
+10the performance on the2-antenna environments is inferior to the similar-sized classical model. However, forthis setup also the usually best-performing classical model with a width of64seems to struggle. Moreover, also for thissetting we could only simulate sufcient runs for the10-qubit model. For5antennas, all but the large classical model on oneenvironment instance fail to reach the desired quality threshold. This is not too surprising, given the complex interferencepatterns in Figure 13. To improve upon this, one might need to resort to larger models, or provide additional information tothe agent. This can e.g. be done by stacking multiple of the past RL states. However, as the reported results are sufcientto see a clear trend w.r.t. task complexity, this is out of the scope of this work. To summarize, there is a clear correlationbetween the number of antennas placed in the environment and the resulting task complexity.As discussed, both the trajectory degree, and the number of antennas can be used to adjust the difculty of theBeamManagement6Genvironment. Furthermore, the clear real-world inspiration and the sound physical dynamicsenhance the practical relevance. Overall, we are condent that theBeamManagement6Genvironment lends itself as asophisticated benchmark for quantum reinforcement learning (QRL) with the possibility to create instances of increasingcomplexity.
+31
+
+===== PAGE 31 =====
+Benchmarking Quantum Reinforcement Learning
+Nico Meyer
+* 1 2
+Christian Ufrecht
+* 1
+George Yammine
+1
+Georgios Kontes
+1
+Christopher Mutschler
+1
+Daniel D. Scherer
+1
+AbstractBenchmarking and establishing proper statisticalvalidation metrics for reinforcement learning (RL)remain ongoing challenges, where no consensushas been established yet. The emergence of quan-tum computing and its potential applications inquantum reinforcement learning (QRL) furthercomplicate benchmarking efforts. To enable validperformance comparisons and to streamline cur-rent research in this area, we propose a novelbenchmarking methodology, which is based on astatistical estimator for sample complexity and adenition of statistical outperformance. Further-more, considering QRL, our methodology castsdoubt on some previous claims regarding its su-periority. We conducted experiments on a novelbenchmarking environment with exible levels ofcomplexity. While we still identify possible ad-vantages, our ndings are more nuanced overall.We discuss the potential limitations of these re-sults and explore their implications for empirical
+research on quantum advantage in QRL.
+1. IntroductionReinforcement learning (RL) is a powerful algorithmic prim-itive increasingly applied across multiple domains (Arulku-maran et al., 2017; Franc¸ois-Lavet et al., 2018). Quantumreinforcement learning (QRL) (Meyer et al., 2022) is a col-lection of RL algorithms developed for quantum computers,an emergent paradigm of computing that exploits the lawsof quantum mechanics (Nielsen & Chuang, 2010). Whilesome QRL algorithms with provable advantage over tra-ditional (classical) algorithms have been proposed (Wanget al., 2021; Cherrat et al., 2023; Dunjko et al., 2016), these
+*Equal contribution1Fraunhofer IIS, Fraunhofer Insti-tute for Integrated Circuits IIS, N¨urnberg, Germany2PatternRecognition Lab, Friedrich-Alexander-Universit¨at Erlangen-N¨urnberg, Erlangen, Germany. Correspondence to: Nico Meyer<
+nico.meyer@iis.fraunhofer.de
+>
+.Proceedings of the42
+ndInternational Conference on MachineLearning, Vancouver, Canada. PMLR 267, 2025. Copyright 2025by the author(s).
+Figure 1.Comparison of empirical sample complexities^
+Sof dou-ble deep Q-learning and a quantum version of the algorithm (loweris better). Sample complexity is the number of environment-agentinteractions to surpass a performance threshold1
+ 
+"with probabil-ity. The gure shows the result for theBeamManagement6Genvironment introduced in this work. In order of decreasing sam-ple complexity: asmall classicalneural network with2hiddenlayers of width16, i.e.,387parameters; asmall quantumcircuitwith4layers on14qubits, i.e.,437variational parameters, inte-grated between fully connected classical layers with additional101
+parameters; a
+large classical
+neural network with
+2
+hidden layersof width64, i.e.,4611parameters; The hybrid quantum modelconsistently outperforms the similar-sized classical network, andis also competitive with the
+10
+-fold larger classical model.algorithms are currently far out of reach for any existingquantum computing hardware. Hence, most of the work hasfocused on hybrid algorithms in which the deep neural net-work of a traditional RL algorithm  either approximatingthe policy, the value function, or both  is replaced by a vari-ational quantum circuit (VQC) (Bharti et al., 2022; Chenet al., 2020). However, they (while being less hardware-intensive) are heuristic in nature. Hence, there is no proof ofintrinsic advantage of the quantum version of the algorithm.In the search forheuristic quantum advantagein QRL, weencounter issues similar to classical RL: sensitivity to hyper-1

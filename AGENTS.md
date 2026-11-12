@@ -94,10 +94,9 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 ## 5. 项目进度门闸
 
 - **第一阶段（截至 11-15）交付已完成**：可运行基线代码、第一组实验结果、数据协议与复现说明均已落盘；
-  正式结果见 `docs/18-第一组实验结果.md`，交付包在 `deliverables/stage1/`；测试本地 54 passed，干净克隆 52 passed + 2 skipped。
+  正式结果见 `docs/18-第一组实验结果.md`，交付包在 `deliverables/stage1/`；测试 49 passed + 2 skipped（两个 v1 对照测试跳过）。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），**不得**写成"高阶互补不存在"；
-  严格验证与池规模/τ 敏感性属第二阶段（11/16 起）。现有 `reports/archive/05_combination_utility_full_*.json`
-  由旧池定义脚本生成，第二阶段用新脚本重跑后替换。
+  严格验证与池规模/τ 敏感性属第二阶段（11/16 起）。
 - 接下来的工作按第二阶段计划：定量分析三节点及以上组合效用 → 经典高阶效用模型 →
   4–6 比特 PQC V1 → 纠缠/非纠缠与容量匹配经典对照。
   **以上均为第二阶段/后续内容，不纳入 11-15 第一阶段交付，也不作为当前验收条件。**
@@ -140,16 +139,16 @@ DES_QE/
 ├─ .gitignore
 ├─ configs/                # 5 个 YAML + README（主协议/主实验/分析/v1 对照）
 ├─ docs/                   # 8 篇当前文档（00 01 02 03 09 15 18 19）；history/ 14 篇留档
-├─ reports/                # 当前结果 + archive/（作废/被替代）
+├─ reports/                # 当前结果（JSON/CSV）+ README
 ├─ scripts/                # 实验主链 01–06
 ├─ tools/                  # md_to_docx.py 等辅助工具
 ├─ src/qe/                 # 库代码（io/graph/splits/recon/select/metrics/registry…）
-├─ tests/                  # 54 个测试
+├─ tests/                  # 51 个测试
 └─ deliverables/stage1/    # 最终 DOCX + PDF + MANIFEST
 ```
 
 `data_processed/metr_la_v2/` 的数组、元数据、`runs/recon_fit/{params.json,climatology.npy}`
-与主线运行 `runs/baselines/full_06eab3e7_1230a740_cbb8527f/` **随仓库提交**（合计约 44 MB），
+与主线运行 `runs/baselines/full_06eab3e7_af8e4319_2cdfd115/` **随仓库提交**（合计约 44 MB），
 保证下载后装好环境即可直接跑 `06`、`05 --smoke` 与测试；只有 v1 对照、旧运行与消融轨迹不提交。
 
 ### 8.2 不提交
@@ -158,9 +157,6 @@ DES_QE/
 | --- | --- | --- |
 | `data/*.h5`、`data/sensor_graph/*.pkl`、`*.csv` | 原始数据 ~192 MB，外部公开可下载 | 已在 `.gitignore` |
 | `data_processed/metr_la/**`（v1 对照） | 旧协议，体积大 | 忽略 |
-| `data_processed/metr_la_v2/runs/baselines/{full_466e81c9…, full_06eab3e7_fe25…, full_rawablation…}/**` | 旧参数/旧运行/消融轨迹 | 忽略 |
-| `data_processed/metr_la_v2/runs/recon_fit/history/**` | 旧参数归档 | 忽略 |
-| `data_processed/metr_la_v2/runs/baselines/*.{npz,json}`（根下散落文件） | 早期单档试跑 | 忽略 |
 | `scratch/` | 已废弃的越界尝试，仅供本地审计 | 忽略；如需公开，先确认不含误引用 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/` | 缓存 | 已忽略 |
 | `.idea/`、`tmp/` | IDE 配置与临时目录 | 忽略 |
@@ -171,7 +167,7 @@ DES_QE/
 2. `README.md` 的快速开始用固定 conda 环境（`conda activate <你的环境名>` 或 `conda run -n <你的环境名> python`）；
 3. `docs/00-索引.md` 与 `docs/` 实际文件一致；
 4. `reports/README.md` 标明哪些结果是当前、哪些是 legacy/superseded；
-5. `pytest -q -p no:cacheprovider`：本地含 v1 对照时 54 passed；仅仓库内容时 52 passed + 2 skipped；
+5. `pytest -q -p no:cacheprovider`：49 passed + 2 skipped；
 6. 提交前确认文档中没有硬编码的本机绝对路径（统一用 `conda run -n <你的环境名> python`）；
 
 ### 8.4 建议命令

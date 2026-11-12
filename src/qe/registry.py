@@ -49,7 +49,6 @@ def greedy_options(sel_cfg: dict) -> dict:
     """
     return {
         "mode": str(sel_cfg.get("greedy_weighting", "staleness")),
-        "variability_mode": str(sel_cfg.get("greedy_variability", "fixed")),
         "rho": float(sel_cfg.get("activity_rho", 0.9)),
     }
 

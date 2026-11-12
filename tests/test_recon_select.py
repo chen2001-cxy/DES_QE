@@ -14,7 +14,6 @@ import pytest
 from qe.recon import LaplacianReconstructor, ReconConfig, build_climatology, climatology_series
 from qe.select import (
     budget_size,
-    change_magnitude,
     select_greedy_online,
     select_random,
     select_topk,
@@ -165,14 +164,7 @@ def test_train_variability_ignores_invalid_pairs() -> None:
     assert scores[0] == pytest.approx(1.0)
 
 
-# --------------------------------------------------- 动态贪心的变异性口径
-def test_change_magnitude_normalizes_by_gap() -> None:
-    # 6 的总变化，跨 3 步 → 每步 2
-    assert change_magnitude(10.0, 4.0, gap=3, mode="raw") == pytest.approx(6.0)
-    assert change_magnitude(10.0, 4.0, gap=3, mode="interval_normalized") == pytest.approx(2.0)
-    # 间隔非法时按 1 步处理，避免除零
-    assert change_magnitude(5.0, 1.0, gap=0, mode="interval_normalized") == pytest.approx(4.0)
-
+# --------------------------------------------------- 动态贪心的变异性固定
 
 def test_greedy_fixed_variability_is_value_invariant() -> None:
     """变异性固定时，选择只由陈旧度驱动，与观测值本身无关。"""
@@ -184,19 +176,9 @@ def test_greedy_fixed_variability_is_value_invariant() -> None:
     a = rng.normal(size=(steps, n))
     b = a * 100.0 + 50.0
 
-    ma = select_greedy_online(tiny_graph(n), 0.2, 0.6, k, a, valid, variability, mode="staleness", variability_mode="fixed")
-    mb = select_greedy_online(tiny_graph(n), 0.2, 0.6, k, b, valid, variability, mode="staleness", variability_mode="fixed")
+    ma = select_greedy_online(tiny_graph(n), 0.2, 0.6, k, a, valid, variability, mode="staleness")
+    mb = select_greedy_online(tiny_graph(n), 0.2, 0.6, k, b, valid, variability, mode="staleness")
     assert np.array_equal(ma.masks, mb.masks)
     assert ma.switch_rate() > 0.0
 
 
-def test_greedy_interval_normalized_metadata() -> None:
-    n, steps, k = 6, 12, 2
-    values = np.random.default_rng(1).normal(size=(steps, n))
-    valid = np.ones((steps, n), dtype=bool)
-    result = select_greedy_online(
-        tiny_graph(n), 0.2, 0.6, k, values, valid, np.ones(n),
-        mode="staleness", variability_mode="interval_normalized",
-    )
-    assert result.meta["variability_mode"] == "interval_normalized"
-    assert result.masks.sum(axis=1).tolist() == [k] * steps
