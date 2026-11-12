@@ -1,0 +1,44 @@
+# METR-LA 数据协议 v2
+#
+# 依据 2026-11-12 GPT 回复的四条结论：
+#   1) 掉线时段按有效单元跳过，但必须单独报告覆盖情况；
+#   2) 标准化改为"逐节点减训练均值 + 训练段全局标准差"；
+#   3) 时间划分改为自然日对齐的 83/12/24 天；
+#   4) 717804 在重建图中保留弱边，但排除出高阶组合效用候选池。
+#
+# v1（configs/metr_la.yaml）保留不覆盖，用于对照与回滚。
+# 每个选择都登记在 docs/03-分叉决策登记表.md。
+
+protocol_version: v2
+dataset: metr-la
+
+split:
+  mode: day_aligned
+  steps_per_day: 288
+  # 83/12/24 天 = 23904/3456/6912 步（比例 69.75/10.08/20.17）
+  ratios: [0.7, 0.1, 0.2]
+
+missing:
+  sentinel: 0.0
+  rule: "isfinite(x) & (x != sentinel)"
+
+standardization:
+  mode: hybrid
+  # raw      : sigma = 训练段原始有效值的标准差（与 v1 同口径）
+  # centered : sigma = 先减节点均值、再对全部有效值求合并标准差
+  # 两者只差一个全局缩放，alpha 会等比例吸收；见 docs/03 的 S2。
+  global_std: raw
+  ddof: 0
+
+graph:
+  symmetrize: max
+  keep_self_loops: true
+  isolated_node_policy: knn_fallback
+  knn_k: 3
+  fallback_weight: min_positive
+
+combination:
+  # 人工弱边只能保证重建器可计算，不能当作可信的局部交互。
+  exclude_nodes: ["717804"]
+
+output_dir: data_processed/metr_la_v2

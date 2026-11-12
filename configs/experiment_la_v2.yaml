@@ -1,0 +1,50 @@
+# 11.13 实验配置（数据协议 v2）
+#
+# 与 v1 的差别：数据集目录指向 metr_la_v2（自然日划分 + 混合标准化）。
+# 每个选择都登记在 docs/03-分叉决策登记表.md。
+
+dataset: metr-la
+processed_dir: data_processed/metr_la_v2
+
+reconstructor:
+  type: laplacian_regularized
+  # 五个候选时间先验；由验证集网格选出，不人为指定。
+  prior_modes: [last_observed, ewma, persistence, climatology, blend]
+  ewma_rho: 0.9
+  # blend 的"新鲜度衰减"：γ^age，age 为距上次观测的步数。
+  blend_gamma: 0.9
+  # 全扫描的 10 个 α（含 0 = 完全不使用图结构）
+  alpha_grid: [0.0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8]
+  beta_grid: [0.4, 0.6, 0.8, 0.9]
+  # 拟合用的随机观测掩码：预算 20%，验证集，3 个种子。
+  fit_budget_fraction: 0.2
+  fit_seeds: [0, 1, 2]
+  # 全网格用扫描种子；前 refine_top 名再用**额外的独立种子**做精化。
+  refine_top: 5
+  refine_seeds: [3, 4]
+
+selection:
+  budgets: [0.1, 0.2, 0.3, 0.5]
+  random_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  # greedy = 动态（陈旧度加权 A-最优）；greedy_static = 静态 A-最优设计。
+  methods: [random, topk, greedy_static, greedy]
+  # 动态贪心的权重口径：staleness = 变异性 × (1 - γ^age)。
+  greedy_weighting: staleness
+  # 变异性口径（审查 3.2）：fixed = 训练段变异性固定 × 陈旧度（主线）；
+  # interval_normalized = 多步差分按间隔归一化后在线更新；
+  # raw = 旧口径，仅作对照。
+  greedy_variability: fixed
+  topk_score: train_mean_abs_diff
+  activity_rho: 0.9
+
+combination:
+  # 局部候选池：按图 BFS 从训练活动度最高的节点生长。
+  pool_size: 10
+  evaluate_ring: true
+  timesteps: 200
+  seed: 2026
+  ridge: 0.001
+  # 与数据协议保持一致：717804 不进入任何高阶组合。
+  exclude_nodes: ["717804"]
+
+output_root: data_processed/metr_la_v2/runs

@@ -1,0 +1,14 @@
+# data_processed/ 目录说明
+
+| 目录 | 状态 | 内容 |
+| --- | --- | --- |
+| `metr_la_v2/` | **当前主线** | `dataset.npz`、图、划分、统计、14 项校验、`runs/` |
+| `metr_la/` | 历史（v1） | 精确 70/10/20 + 全局标准化，仅作对照 |
+| `metr_la_v2/runs/recon_fit/` | 当前 | `params.json`（200 组网格 + 指纹）、`climatology.npy`、`history/` 旧参数归档 |
+| `metr_la_v2/runs/baselines/<run_id>/` | 当前/历史 | 每个 run_id 一套 52 个 `.npz` + 52 个 `.json`；主线 `full_06eab3e7_1230a740_cbb8527f` |
+
+## 约定
+
+- 每个 `run_id` 由 `{full|partial_bXX|分支}_{data8}_{config8}_{params8}` 组成，相同输入得到相同目录；
+- 旧运行目录保留为历史分支，不删除；其与主线的关系见 `docs/09-状态台账.md`；
+- `dataset_meta.json` 记录全部产物的 sha256，`04`/`05` 运行前会逐文件校验。

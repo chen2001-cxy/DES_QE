@@ -1,0 +1,62 @@
+{
+  "split": "val",
+  "steps": 3456,
+  "budget_fraction": 0.2,
+  "rows": [
+    {
+      "variability_mode": "raw",
+      "mae": 2.912842,
+      "rmse": 5.278204,
+      "network_fixed_mae": 2.370257,
+      "replacement_ratio": 0.876729,
+      "seconds": 22.83,
+      "k": 41,
+      "gamma": 0.9,
+      "selection_meta": {
+        "k": 41,
+        "mode": "staleness",
+        "gamma": 0.9,
+        "rho": 0.9,
+        "variability_mode": "raw"
+      }
+    },
+    {
+      "variability_mode": "interval_normalized",
+      "mae": 3.195712,
+      "rmse": 6.045982,
+      "network_fixed_mae": 2.595115,
+      "replacement_ratio": 0.884911,
+      "seconds": 21.58,
+      "k": 41,
+      "gamma": 0.9,
+      "selection_meta": {
+        "k": 41,
+        "mode": "staleness",
+        "gamma": 0.9,
+        "rho": 0.9,
+        "variability_mode": "interval_normalized"
+      }
+    },
+    {
+      "variability_mode": "fixed",
+      "mae": 2.962259,
+      "rmse": 5.224524,
+      "network_fixed_mae": 2.411771,
+      "replacement_ratio": 0.87466,
+      "seconds": 20.87,
+      "k": 41,
+      "gamma": 0.9,
+      "selection_meta": {
+        "k": 41,
+        "mode": "staleness",
+        "gamma": 0.9,
+        "rho": 0.9,
+        "variability_mode": "fixed"
+      }
+    }
+  ],
+  "config_sha256": "fe25dfb48e4ed5a4b7d50d17a46957aaa97d0953bb3cf7e22f972c2251a86b42",
+  "params_sha256": "bfa6090daed0939f5e75e4f1b614361e7d828a19f9971b13b31ab22fdae70d4b",
+  "params_config_sha256": "fe25dfb48e4ed5a4b7d50d17a46957aaa97d0953bb3cf7e22f972c2251a86b42",
+  "generated_at_utc": "2026-11-12T03:42:57Z"
+}

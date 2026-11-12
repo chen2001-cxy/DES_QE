@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.ipynb_checkpoints/
+
+# 环境
+.venv/
+venv/
+
+# 原始数据不纳入版本管理（体积大、来自外部发布）
+data/*.h5
+data/sensor_graph/*.pkl
+data/sensor_graph/*.csv
+data/sensor_graph/*.txt
+
+# 预处理产物可由 02-04 重建，默认不提交（保留 data_processed/README.md）
+data_processed/**
+!data_processed/README.md
+
+# 已废弃的越界尝试，仅本地保留
+scratch/
+
+tmp/
+
+# IDE
+.idea/
+docs/_local/

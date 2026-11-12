@@ -1,0 +1,46 @@
+# 第一阶段（经典最小闭环）实验配置
+#
+# 这个文件里每一个"选择"都在 docs/03-设计与分叉决策.md 里有登记，
+# 改任何一项都等于换实验条件，需要重跑 03→04→05 并保留旧结果。
+
+dataset: metr-la
+
+reconstructor:
+  type: laplacian_regularized
+  # 五个候选时间先验；由验证集网格选出，不人为指定。
+  prior_modes: [last_observed, ewma, persistence, climatology, blend]
+  ewma_rho: 0.9
+  # blend 的"新鲜度衰减"：γ^age，age 为距上次观测的步数。
+  blend_gamma: 0.9
+  alpha_grid: [0.05, 0.1, 0.2, 0.3, 0.5, 0.8]
+  beta_grid: [0.4, 0.6, 0.8, 0.9]
+  # 拟合时使用的随机观测掩码：预算 20%，验证集，3 个种子。
+  fit_budget_fraction: 0.2
+  fit_seeds: [0, 1, 2]
+  # 网格前 5 名再用另外两个种子复核，避免挑到单次随机掩码的噪声。
+  refine_top: 5
+
+selection:
+  budgets: [0.1, 0.2, 0.3, 0.5]
+  random_seeds: [0, 1, 2, 3, 4]
+  # greedy = 动态（陈旧度加权 A-最优）；greedy_static = 静态 A-最优设计。
+  methods: [random, topk, greedy_static, greedy]
+  # 动态贪心的权重口径：staleness = 变异性 × (1 - γ^age)。验证段 A/B 见 docs/03。
+  greedy_weighting: staleness
+  # Top-K 的排序依据：训练段平均绝对一阶差分（仅训练集）。
+  topk_score: train_mean_abs_diff
+  # 动态贪心的在线变异性 EWMA 衰减。
+  activity_rho: 0.9
+
+combination:
+  # 局部候选池：从训练活动度最高的节点出发，按图 BFS 生长到 pool_size 个节点。
+  pool_size: 10
+  # 评价区域 = 候选池 ∪ 一跳邻居，避免全网平均把局部效应稀释掉。
+  evaluate_ring: true
+  # 在验证段均匀抽取的时刻数。
+  timesteps: 200
+  seed: 2026
+  # 低阶模型（1+10+45 项）用岭回归，防止 176 个集合样本过拟合。
+  ridge: 0.001
+
+output_root: data_processed/metr_la/runs
