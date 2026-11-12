@@ -13,15 +13,14 @@
       2026,
       2027,
       2028
-    ],
-    "evaluate_ring": true
+    ]
   },
   "fingerprints": {
     "config": "af8e4319715bb0b88251b205f43c4b22768967b59242e7a1914259f4d22ccab2",
     "params": "2cdfd115a9c96ba042157f1bc9099334be34f7b4ac544bc0b4b5b75239ee46bf",
     "data": "06eab3e7681c0b46bdaffecad7ddf86c15a47b509a9f54b5d42033feab2ea278"
   },
-  "script_sha256": "7b897d990ccd73e737accf8ee773f83b0932bc0bd6287011f5b9930e822e42fa",
+  "script_sha256": "46182d141c8aaadd3d66a82eb5770d2a2375638ad6ab3af1fcf94be729808c57",
   "results": {
     "bfs_0": {
       "nodes": [
@@ -178,13 +177,6 @@
           "10": 0,
           "11": 1
         }
-      },
-      "ring": {
-        "kappa": 0.002300981727216489,
-        "ci95": [
-          -0.09361688508445928,
-          0.08741793278659439
-        ]
       },
       "triple": {
         "abs_mean": 0.0,
@@ -351,13 +343,6 @@
           "11": 1
         }
       },
-      "ring": {
-        "kappa": 0.044228483630112336,
-        "ci95": [
-          -0.10770189797201714,
-          0.1502294804759869
-        ]
-      },
       "triple": {
         "abs_mean": 0.0,
         "abs_median": 0.0,
@@ -523,13 +508,6 @@
           "11": 1
         }
       },
-      "ring": {
-        "kappa": 0.027954528136903023,
-        "ci95": [
-          -0.03254812736508442,
-          0.07852027800149519
-        ]
-      },
       "triple": {
         "abs_mean": 0.0,
         "abs_median": 0.0,
@@ -540,6 +518,6 @@
       }
     }
   },
-  "seconds": 253.0,
-  "generated_at_utc": "2026-11-12T14:30:52Z"
+  "seconds": 259.1,
+  "generated_at_utc": "2026-11-12T14:35:58Z"
 }

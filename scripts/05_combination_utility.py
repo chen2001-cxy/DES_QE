@@ -5,7 +5,6 @@
 - 运行前校验配置哈希与数据指纹；
 - 覆盖保护提前到计算之前；
 - 记录实际 step、时间戳、自然日与折分；
-- `evaluate_ring` 真正控制局部环评价并输出；
 - Ridge 不惩罚截距；
 - 池种子、Bootstrap 次数、折数、效应阈值来自配置。
 
@@ -78,13 +77,12 @@ def build_pools(ds, variability, size, excluded, seeds):
     return pools
 
 
-def subset_metrics(ds, recon, pool, subsets, steps, ring, clim, initial_last):
+def subset_metrics(ds, recon, pool, subsets, steps, clim, initial_last):
     values = ds.values[ds.split.val].astype(np.float64)
     raw = ds.values_raw[ds.split.val]
     valid = ds.valid_mask[ds.split.val]
     n = ds.n_nodes
     task = np.full((len(subsets), len(steps)), np.nan)
-    local = np.full_like(task, np.nan)
     for i, subset in enumerate(subsets):
         mask = np.zeros((valid.shape[0], n), dtype=bool)
         mask[:, [pool[j] for j in subset]] = True
@@ -95,9 +93,7 @@ def subset_metrics(ds, recon, pool, subsets, steps, ring, clim, initial_last):
         for j, t in enumerate(steps):
             task_val = fixed_domain_task_mae(pred[j], raw[t], np.ones(n, dtype=bool), mask[t])
             task[i, j] = np.nan if task_val is None else task_val
-            ring_val = fixed_domain_mae(pred[j], raw[t], ring)
-            local[i, j] = np.nan if ring_val is None else ring_val
-    return task, local
+    return task
 
 
 def ridge_fit(x, y, ridge):
@@ -150,7 +146,6 @@ def main(argv=None) -> int:
     reps = int(combo.get("bootstrap", 10000))
     tau = float(combo.get("effect_threshold", 0.1))
     seeds = [int(s) for s in combo.get("pool_seeds", [2026, 2027, 2028])]
-    usering = bool(combo.get("evaluate_ring", True))
 
     fit_dir = ROOT / cfg["output_root"] / "recon_fit"
     params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
@@ -199,11 +194,7 @@ def main(argv=None) -> int:
 
     results, t0 = {}, time.time()
     for name, pool in pools.items():
-        ring = np.zeros(ds.n_nodes, dtype=bool)
-        for node in pool:
-            ring |= ds.adj[node] > 0
-        ring[pool] = False
-        task, local = subset_metrics(ds, model, pool, subsets, steps, ring, clim, initial_last)
+        task = subset_metrics(ds, model, pool, subsets, steps, clim, initial_last)
         keep = ~np.isnan(task).any(axis=0)
         steps_k = steps[keep]
         days = steps_k // 288
@@ -226,16 +217,6 @@ def main(argv=None) -> int:
             "u_abs_median": float(np.nanmedian(np.abs(task_c))),
             "folds": {int(d): int(f) for d, f in fold_map.items()},
         }
-        if usering:
-            local_c = local[:, keep] - np.nanmean(local[:, keep], axis=0, keepdims=True)
-            lpred, _ = cross_validate(x, local_c, days, folds, ridge)
-            lkappa = kappa_of(local_c, lpred)
-            lboots = day_bootstrap(local_c, lpred, days, unique_days, (200 if args.smoke else reps), np.random.default_rng(2027))
-            entry["ring"] = {
-                "kappa": float(lkappa),
-                "ci95": [float(np.percentile(lboots, 2.5)), float(np.percentile(lboots, 97.5))],
-            }
-
         triple = []
         if order >= 3:
             for col in range(task_c.shape[1]):
@@ -264,7 +245,7 @@ def main(argv=None) -> int:
         "mode": mode,
         "order": order,
         "steps_requested": want_steps,
-        "config": {k: combo.get(k) for k in ("pool_size", "folds", "bootstrap", "effect_threshold", "pool_seeds", "evaluate_ring")},
+        "config": {k: combo.get(k) for k in ("pool_size", "folds", "bootstrap", "effect_threshold", "pool_seeds")},
         "fingerprints": {
             "config": qe_io.sha256_file(ROOT / "configs/experiment_la_v2.yaml"),
             "params": qe_io.sha256_file(fit_dir / "params.json"),

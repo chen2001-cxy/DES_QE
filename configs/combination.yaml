@@ -10,5 +10,4 @@ bootstrap: 10000
 effect_threshold: 0.1
 # 三类池各用 3 个种子/起点
 pool_seeds: [2026, 2027, 2028]
-evaluate_ring: true
 exclude_nodes: ["717804"]

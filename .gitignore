@@ -27,6 +27,7 @@ data_processed/metr_la_v2/runs/baselines/*.json
 scratch/
 
 tmp/
+tmp_*
 
 # IDE
 .idea/
