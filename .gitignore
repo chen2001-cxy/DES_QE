@@ -15,9 +15,16 @@ data/sensor_graph/*.pkl
 data/sensor_graph/*.csv
 data/sensor_graph/*.txt
 
-# 预处理产物可由 02-04 重建，默认不提交（保留 data_processed/README.md）
-data_processed/**
-!data_processed/README.md
+# 预处理产物：仓库带上 METR-LA v2 主线数据与主运行结果，保证装好环境即可跑 04/05/06
+# 仅排除 v1 对照、旧参数/旧运行与消融轨迹
+data_processed/metr_la/**
+data_processed/metr_la_v2/runs/baselines/full_466e81c9_c24104b8/**
+data_processed/metr_la_v2/runs/baselines/full_06eab3e7_fe25dfb4_bfa6090d/**
+data_processed/metr_la_v2/runs/baselines/full_rawablation_06eab3e7_1230a740_cbb8527f/**
+data_processed/metr_la_v2/runs/recon_fit/history/**
+# 旧版散落在 baselines 根下的单档轨迹
+data_processed/metr_la_v2/runs/baselines/*.npz
+data_processed/metr_la_v2/runs/baselines/*.json
 
 # 已废弃的越界尝试，仅本地保留
 scratch/
