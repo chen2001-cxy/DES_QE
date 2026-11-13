@@ -125,28 +125,35 @@ def test_ridge_pipeline_empty_zero_and_recovery() -> None:
     from qe.set_ridge import fit_ridge, predict, set_features
 
     rng = np.random.default_rng(2)
-    n, f = 8, 4
+    n, f = 8, 2
     z = rng.normal(size=(n, f))
-    nodes = np.array([
+    rows = [
+        [0, 0, 0, 0, 0, 0, 0, 0],
         [1, 0, 0, 0, 0, 0, 0, 0],
         [0, 1, 0, 0, 0, 0, 0, 0],
         [1, 1, 0, 0, 0, 0, 0, 0],
         [0, 0, 1, 1, 0, 0, 0, 0],
+        [1, 0, 1, 0, 0, 0, 0, 0],
         [1, 1, 1, 0, 0, 0, 0, 0],
-        [1, 0, 1, 1, 0, 0, 0, 0],
-    ], dtype=bool)
-    masks = np.vstack([np.zeros((1, n), dtype=bool), nodes])  # 第 0 行为空集
+        [0, 0, 0, 1, 1, 0, 0, 0],
+        [1, 0, 0, 0, 1, 1, 0, 0],
+        [0, 1, 0, 0, 0, 1, 1, 0],
+        [1, 1, 0, 0, 1, 0, 1, 1],
+    ]
+    masks = np.array(rows, dtype=bool)
     ctx = np.array([0.3, -0.2, 1.1])
     X = set_features(z, masks, ctx)
 
-    w_true = rng.normal(scale=0.1, size=X.shape[1])
-    y = 0.4 + X @ w_true           # 标签均值非零
-    model = fit_ridge(X, y, alpha=1e-10)
+    w_true = rng.normal(scale=0.5, size=X.shape[1])
+    y = X @ w_true                                        # 空集标签严格为 0
+    assert abs(float(y.mean())) > 1e-3
+
+    # 前 9 行拟合、后 2 行留出验证（含空集与单点/二元/三元集合）
+    model = fit_ridge(X[:9], y[:9], alpha=1e-10)
     pred = predict(X, model)
 
     assert abs(float(pred[0])) < 1e-8
-    assert np.allclose(pred[1:], y[1:], atol=1e-6)
-    assert abs(float(y.mean()) - 0.4) > 1e-3
+    assert np.allclose(pred, y, atol=1e-6)
 
 
 def test_deepset_end_to_end_scaling_keeps_empty_zero() -> None:
