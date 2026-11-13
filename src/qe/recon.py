@@ -26,6 +26,15 @@
    节点停在过期值上（这是静态布设与动态选择最本质的差别之一）。
 
 ``reconstruct`` 只读取 ``m == 1`` 位置上的真值，因此可直接用于在线评价。
+
+阅读提示
+--------
+- 全项目只有一个重建器：解 (αL + diag(β+(1-β)m)) x = (1-m)βh + m·y。
+  m 是"被选中"的 0/1 向量，所以方程只读取被选位置的真值，可直接在线用。
+- α 控制空间平滑（0 表示不用图），β 控制未观测点向先验收缩的强度。
+- `trajectory` 里 `blend` 先验 = γ^age · 上次观测 + (1-γ^age) · 气候态；
+  只有被选且有效的节点会更新 last/age —— 这是因果性的关键，别改成用 values 更新。
+- `prior_covariance` 返回无观测时的先验协方差，供 A-最优贪心打分。
 """
 
 from __future__ import annotations
@@ -145,9 +154,12 @@ class LaplacianReconstructor:
         self.n_nodes = laplacian.shape[0]
 
     def _solve(self, observed: np.ndarray, y: np.ndarray, prior: np.ndarray) -> np.ndarray:
+        # m=1 的位置：方程退化为 x_i = y_i（正好穿过观测点）
+        # m=0 的位置：向先验 h 收缩，收缩强度由 β 与图平滑项共同决定
         m = observed.astype(np.float64)
         diagonal = self.config.beta + (1.0 - self.config.beta) * m
         matrix = self._alpha_l + np.diag(diagonal)
+        # 右端：(1-m)βh + m·y —— 只把被选位置的真实观测放进来
         rhs = (1.0 - m) * self.config.beta * prior + m * y
         return np.linalg.solve(matrix, rhs)
 
@@ -195,6 +207,7 @@ class LaplacianReconstructor:
                 no_obs += 1
             y = values[t]
 
+            # h 只由历史（last/age/climatology）决定，不读 values[t]
             if self.config.prior == "climatology":
                 h = climatology[t]
             elif self.config.prior == "blend":
@@ -210,7 +223,7 @@ class LaplacianReconstructor:
             x = self._solve(m, y, h)
             estimates[t] = x
 
-            # 先验/状态更新只使用当前已发生的观测。
+            # 状态更新只使用当前已发生的观测；未选节点保持原状态、age+1。
             if self.config.prior == "persistence":
                 prior = x
             elif self.config.prior == "last_observed":

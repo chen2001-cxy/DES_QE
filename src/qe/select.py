@@ -6,6 +6,14 @@
 - 同一预算下所有方法都精确选 K 个节点。
 
 实现对每条规则都做成了"逐时刻产生掩码"的形式，便于统一评价与审计。
+
+阅读提示
+--------
+- 所有选择器只返回 (T, N) 的 bool mask，不返回重建结果；重建统一由 recon 完成。
+- 选择只允许使用历史信息：训练统计量、历史观测、历史掩码。不要传入当前时刻真值。
+- 动态 Greedy 的权重 = 变异性 × (1 - γ^age)：age 越大（越久没看）权重越高；
+  变异性取训练段固定值，与陈旧度解耦，避免"久未观测"被重复计入。
+- `_greedy_pick` 在固定先验协方差上做 A-最优：每次选边际方差下降最大的节点。
 """
 
 from __future__ import annotations
@@ -183,6 +191,7 @@ def select_greedy_online(
     age = np.full(n_nodes, 1000.0, dtype=np.float64)
 
     for t in range(steps):
+        # 权重 = 变异性 × 陈旧度：age 越大越接近 1（越久没看越优先）
         weights = state * (1.0 - gamma ** np.minimum(age, 1000.0)) if mode == "staleness" else state
         if weights.sum() <= 0:
             weights = np.ones(n_nodes)

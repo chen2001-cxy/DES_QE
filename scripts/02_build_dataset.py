@@ -6,6 +6,12 @@
 
 产物写入 config 里的 output_dir（默认 data_processed/metr_la/），
 并在结束时执行一组不变量校验；任何一项失败即以非零码退出。
+
+阅读提示
+--------
+输入 data/*.h5 + 图 → 输出 data_processed/metr_la_v2/（12 个产物 + dataset_meta.json）。
+流程：校验 → 自然日划分 → 缺失/掉线统计 → 混合标准化 → 图处理 → 14 项校验。
+--force 才会覆盖已有产物。改数据协议必须从这一步重跑。
 """
 
 from __future__ import annotations

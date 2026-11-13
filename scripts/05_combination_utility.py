@@ -9,6 +9,12 @@
 - 池种子、Bootstrap 次数、折数、效应阈值来自配置。
 
 本阶段只报告"初步证据"，不做结论冻结。
+
+阅读提示
+--------
+输入数据 + params.json → 输出 reports/05_combination_utility_*.json。
+每个集合都走 recon.trajectory（因果状态），再算固定分母任务效用；
+--smoke 用 1 池 × 56 个 ≤2 阶集合验证链路，全量 9 池 × 176 个 ≤3 阶集合。
 """
 
 from __future__ import annotations

@@ -11,6 +11,13 @@
 - 自然日对齐划分（83/12/24 天）；
 - 混合标准化：逐节点减训练均值 + 训练段全局标准差。
 两者都由配置选择，v1 行为保持不变。
+
+阅读提示
+--------
+- 顺序不能反：先按时间切分，再只用训练段算均值/标准差/变异性。
+- 混合标准化 = 逐节点训练均值 + 训练段全局标准差（默认 `raw` 口径 12.8371）。
+- 缺失用 `isfinite & != 0` 判定；标准化后缺失写 0，原始缺失保持 NaN。
+- `apply_scaler` 只对有效位置做变换，缺失位置保持 0，避免把"没读到"变成数值。
 """
 
 from __future__ import annotations
@@ -196,6 +203,7 @@ def apply_scaler(values: np.ndarray, valid: np.ndarray, scaler: dict) -> np.ndar
     """标准化；缺失位置写 0，并保持 float32。"""
     values = np.asarray(values, dtype=np.float64)
     mask = np.asarray(valid, dtype=bool)
+    # 缺失位置保持 0（sentinel）：下游必须配合 valid_mask 使用，不能当成真实值 0
     out = np.zeros_like(values, dtype=np.float32)
     if scaler.get("mode") == "hybrid":
         node_mean = np.asarray(scaler["node_mean"], dtype=np.float64)

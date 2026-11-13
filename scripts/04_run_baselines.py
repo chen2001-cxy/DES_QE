@@ -5,6 +5,12 @@
     python scripts/04_run_baselines.py --budgets 0.1 0.5   # 只跑部分预算（调试）
 
 所有方法共用 03 号脚本冻结的同一个重建器；测试段只在这里被评价，不参与任何拟合。
+
+阅读提示
+--------
+输入数据 + params.json → 输出 runs/baselines/<run_id>/（52 npz + 52 json）与 reports/04_*。
+运行前三道校验：配置哈希、数据指纹、覆盖保护（--force）。
+每次运行：选择器给 mask → trajectory 重建 → 反标准化 → 逐时刻指标。
 """
 
 from __future__ import annotations

@@ -3,6 +3,12 @@
 不使用 ``pandas.read_hdf``：这些文件由 pandas 0.15 时代的固定格式写出，
 在当前 pandas 上会因 str/bytes 兼容问题报错。这里直接按固定格式读取，
 并把 pandas 的元数据（列名、时间索引）还原成普通 numpy / DatetimeIndex。
+
+阅读提示
+--------
+- 原始 h5 是 pandas 0.15 时代的固定格式，不能用 `pandas.read_hdf`；
+  这里直接读 `axis0 / axis1 / block0_values`，不要改成 pandas 接口。
+- 缺失在原始数据里是 0（sentinel），读入后由 splits 转成 NaN 掩码。
 """
 
 from __future__ import annotations

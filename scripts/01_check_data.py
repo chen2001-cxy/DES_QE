@@ -5,6 +5,10 @@
     python scripts/01_check_data.py --dataset pems-bay
 
 本脚本不写任何 data/ 下的文件，只读原始数据；输出写到 reports/。
+
+阅读提示
+--------
+只读核验原始 HDF5 与图文件，不改数据；结果写 reports/01_data_check_*.json。
 """
 
 from __future__ import annotations

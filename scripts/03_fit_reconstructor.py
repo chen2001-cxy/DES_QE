@@ -6,6 +6,12 @@
 3. Top-5 精化使用**额外的独立种子**（默认 3/4），与扫描种子分开记录；
 4. 覆盖旧参数前，把旧 params/climatology/配置副本归档到 history/<config8>_<params8>/；
 5. 输出 α 敏感性表与耗时统计。
+
+阅读提示
+--------
+输入数据产物 + 实验配置 → 输出 runs/recon_fit/params.json 与 climatology.npy。
+只在验证段选参（200 组网格 × 种子 0–2，前 5 名用种子 3–4 精化）；测试段不参与。
+改实验配置会使配置哈希变化，04 会拒绝旧参数，因此必须重跑本脚本。
 """
 
 from __future__ import annotations

@@ -6,6 +6,13 @@
 3. 生成独立的运行目录名，避免部分运行覆盖主线轨迹。
 
 放进 `qe` 包里，脚本与测试都能直接引用，不必 import scripts。
+
+阅读提示
+--------
+- 哈希链：配置哈希（实验 YAML）→ 参数哈希（params.json）→ run_id；
+  数据指纹由产物清单逐文件 sha256 再哈希得到，保证"同输入同身份"。
+- `verify_*` 函数在脚本开头调用，不一致时应在读数据/写结果之前退出。
+- run_id 格式：{full|partial_bXX}_{data8}_{config8}_{params8}，时间戳不进入身份。
 """
 
 from __future__ import annotations
