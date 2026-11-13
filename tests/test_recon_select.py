@@ -209,3 +209,23 @@ def test_trajectory_selective_eval_matches_full() -> None:
     )
     assert np.allclose(full.estimates[eval_steps], part.estimates[eval_steps])
     assert full.steps_without_observation == part.steps_without_observation
+
+
+def test_cholesky_cache_matches_direct_solve() -> None:
+    import numpy as np
+    from qe.recon import LaplacianReconstructor, ReconConfig
+
+    n = 5
+    lap = np.eye(n) * 2.0 - np.eye(n, k=1) - np.eye(n, k=-1)
+    cfg = ReconConfig(prior="blend", alpha=0.1, beta=0.5)
+    recon = LaplacianReconstructor(lap, cfg)
+    rng = np.random.default_rng(1)
+    observed = np.zeros(n, dtype=bool); observed[[0, 2]] = True
+    y = rng.normal(size=n); prior = rng.normal(size=n)
+    got = recon._solve(observed, y, prior)
+    m = observed.astype(float)
+    matrix = 0.1 * lap + np.diag(0.5 + 0.5 * m)
+    want = np.linalg.solve(matrix, (1 - m) * 0.5 * prior + m * y)
+    assert np.allclose(got, want)
+    # 第二次命中缓存，结果仍一致
+    assert np.allclose(recon._solve(observed, y, prior), want)

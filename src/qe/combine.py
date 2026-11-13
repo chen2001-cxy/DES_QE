@@ -49,12 +49,16 @@ def day_block_bootstrap(values, days, reps: int, seed: int) -> list[float]:
 
     values = np.asarray(values, dtype=np.float64)
     days = np.asarray(days)
-    unique = np.unique(days)
-    buckets = [values[days == d] for d in unique]
+    unique, inverse = np.unique(days, return_inverse=True)
+    # 每日充分统计量：和与样本数；重采样时按权重合并，避免拼接整日数组
+    sums = np.bincount(inverse, weights=values, minlength=len(unique))
+    counts = np.bincount(inverse, minlength=len(unique)).astype(np.float64)
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(reps):
         pick = rng.integers(0, len(unique), size=len(unique))
-        sample = np.concatenate([buckets[i] for i in pick])
-        out.append(float(sample.mean()))
+        w = np.bincount(pick, minlength=len(unique)).astype(np.float64)
+        total = float((w * sums).sum())
+        n = float((w * counts).sum())
+        out.append(total / max(n, 1.0))
     return out

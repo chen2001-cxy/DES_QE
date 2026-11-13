@@ -20,7 +20,7 @@
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
-| 测试 | **56 passed + 2 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
+| 测试 | **58 passed + 2 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
 | 文档 | `docs/` 9 篇（00 01 02 03 09 20 21 23 24）；15/22 已归档到 `docs/history/` |
 | 仓库 | `https://github.com/chen2001-cxy/QES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -92,7 +92,7 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 ## 5. 项目进度与门闸
 
 - 第一阶段交付已完成：可运行基线、第一组结果、数据协议、复现说明；
-  正式结果在 `deliverables/stage1/`，测试 56 passed + 2 skipped。
+  正式结果在 `deliverables/stage1/`，测试 58 passed + 2 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
@@ -115,6 +115,8 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 `recon.trajectory` 支持 `eval_steps`：`blend` 先验下只求解抽样时刻、仍逐步更新历史状态，
 `07` 全量由 48 min 降到 **12 min**（`05` smoke 由 253 s 降到 10 s），结果逐位一致。
 `persistence` / `ewma` 依赖上一步估计值，不能跳步求解。
+`_solve` 增加了按有效掩码的 Cholesky 分解缓存（容量 16）；`combine.day_block_bootstrap`
+改为按日的和与计数重采样，避免拼接整日数组。
 
 ## 5.2 代码更新必须同步入口文档（硬规则）
 
@@ -153,7 +155,7 @@ DES_QE/
 ├─ scripts/                # 主链 01–06 + 补充分析 07 / 07b
 ├─ tools/                  # md_to_docx.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 58 个测试
+├─ tests/                  # 60 个测试
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 └─ data_processed/README.md + metr_la_v2 数组/元数据 + 主线运行（约 44 MB）
 ```
@@ -172,7 +174,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 与 `docs/` 实际 9 篇一致；
-3. `pytest -q -p no:cacheprovider` 为 56 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 58 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送

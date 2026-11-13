@@ -42,6 +42,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.linalg import cho_factor, cho_solve
 
 PRIOR_MODES = ("last_observed", "ewma", "persistence", "climatology", "blend")
 CLIMATOLOGY_BINS = 2 * 24  # 工作日/周末 × 24 小时
@@ -152,16 +153,24 @@ class LaplacianReconstructor:
         self.config = config
         self._alpha_l = config.alpha * laplacian
         self.n_nodes = laplacian.shape[0]
+        # 掩码 → Cholesky 分解缓存；固定集合下最多 8 种有效掩码
+        self._factor_cache: dict[bytes, object] = {}
 
     def _solve(self, observed: np.ndarray, y: np.ndarray, prior: np.ndarray) -> np.ndarray:
         # m=1 的位置：方程退化为 x_i = y_i（正好穿过观测点）
         # m=0 的位置：向先验 h 收缩，收缩强度由 β 与图平滑项共同决定
         m = observed.astype(np.float64)
-        diagonal = self.config.beta + (1.0 - self.config.beta) * m
-        matrix = self._alpha_l + np.diag(diagonal)
+        key = np.packbits(observed.astype(bool)).tobytes()
+        factor = self._factor_cache.get(key)
+        if factor is None:
+            diagonal = self.config.beta + (1.0 - self.config.beta) * m
+            matrix = self._alpha_l + np.diag(diagonal)
+            factor = cho_factor(matrix, lower=True, check_finite=False)
+            if len(self._factor_cache) < 16:
+                self._factor_cache[key] = factor
         # 右端：(1-m)βh + m·y —— 只把被选位置的真实观测放进来
         rhs = (1.0 - m) * self.config.beta * prior + m * y
-        return np.linalg.solve(matrix, rhs)
+        return cho_solve(factor, rhs, check_finite=False)
 
     def trajectory(
         self,

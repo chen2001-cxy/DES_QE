@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from qe.combine import decomposition_table, marginal, mobius  # noqa: E402
+from qe.combine import day_block_bootstrap, decomposition_table, marginal, mobius  # noqa: E402
 
 NODES = [0, 1, 2, 3]
 A = {i: 0.5 + 0.1 * i for i in NODES}
@@ -76,3 +76,22 @@ def test_mobius_matches_explicit_formula() -> None:
         - with_triple(())
     )
     assert mobius(with_triple, s) == pytest.approx(explicit)
+
+
+def test_day_block_bootstrap_matches_bruteforce() -> None:
+    import numpy as np
+
+    rng = np.random.default_rng(7)
+    values = rng.normal(size=37)
+    days = np.array([0] * 5 + [1] * 3 + [2] * 9 + [3] * 20)
+    reps, seed = 5, 11
+    fast = day_block_bootstrap(values, days, reps, seed)
+
+    unique = np.unique(days)
+    buckets = [values[days == d] for d in unique]
+    rng2 = np.random.default_rng(seed)
+    brute = []
+    for _ in range(reps):
+        pick = rng2.integers(0, len(unique), size=len(unique))
+        brute.append(float(np.concatenate([buckets[i] for i in pick]).mean()))
+    assert np.allclose(fast, brute)
