@@ -22,7 +22,7 @@
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
 | 测试 | 主环境 **66 passed + 6 skipped**；GPU 环境 **70 passed + 2 skipped**（v1 对照因无数据跳过） |
-| 文档 | `docs/` 11 篇（00 01 02 03 09 20 21 23 24 25 28）；15/22 已归档到 `docs/history/` |
+| 文档 | `docs/` 12 篇（00 01 02 03 09 20 21 23 24 25 28 29）；15/22 已归档到 `docs/history/` |
 | 仓库 | `https://github.com/chen2001-cxy/QES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -181,7 +181,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import torch;print(torch.__version__,
 DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
 ├─ configs/                # 5 个 YAML + README
-├─ docs/                   # 11 篇：00 01 02 03 09 20 21 23 24 25 28
+├─ docs/                   # 12 篇：00 01 02 03 09 20 21 23 24 25 28 29
 ├─ reports/                # 当前结果（JSON/CSV）+ README
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10
 ├─ tools/                  # md_to_docx.py
@@ -204,7 +204,7 @@ DES_QE/
 ### 8.3 上传检查清单
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
-2. `docs/00-索引.md` 与 `docs/` 实际 11 篇一致；
+2. `docs/00-索引.md` 与 `docs/` 实际 12 篇一致；
 3. `pytest -q -p no:cacheprovider` 为主环境 66 passed + 6 skipped（GPU 环境 70 passed + 2 skipped）；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
