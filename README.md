@@ -107,7 +107,6 @@ python scripts/04_run_baselines.py            # ~13 min
 - 方案 C 首轮（C0–C2）：已归档，见 `docs/28-方案C首轮实验报告.md`
 - 方案 C 实验报告：`docs/28-方案C首轮实验报告.md` 与 `deliverables/stage1/方案C首轮实验报告.docx`
 - 第一阶段整体报告：`docs/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
-- 正式报告：`deliverables/stage1/第一阶段实验报告.docx`
 
 ## 6. 常见问题
 
