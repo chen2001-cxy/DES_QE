@@ -1,0 +1,15 @@
+# 方案 C（Deep Sets）数据缓存配置
+# 只读数据协议与冻结参数，不改变主链产物
+
+pool_size: 10
+pool_seeds: [2026, 2027, 2028]
+days: 12                 # 验证段自然日数
+timesteps_per_day: 12    # 每天均匀抽样时刻
+history_k: 21            # 共享历史观测节点数
+history_seed: 2030
+max_order: 3
+split:
+  train_days: 6
+  val_days: 3
+  eval_days: 3
+exclude_nodes: ["717804"]

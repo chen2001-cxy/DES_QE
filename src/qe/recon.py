@@ -267,6 +267,38 @@ class LaplacianReconstructor:
 
         return ReconResult(estimates=estimates, steps_without_observation=no_obs)
 
+    def state_at(
+        self,
+        values: np.ndarray,
+        valid: np.ndarray,
+        observed: np.ndarray,
+        climatology: np.ndarray | None = None,
+        initial_last: np.ndarray | None = None,
+        t: int = 0,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+        """推进到 t（不含 t）时的历史状态：last、age 与 t 时刻的 blend 先验。
+
+        只用于"共享历史、在 t 分叉"的分析：历史观测由调用方给定，
+        不读取 t 时刻的未选真值。
+        """
+        steps, n_nodes = values.shape
+        last = np.zeros(n_nodes) if initial_last is None else np.asarray(initial_last, dtype=np.float64).copy()
+        age = np.full(n_nodes, 1000.0)
+        for step in range(t):
+            m = observed[step] & valid[step]
+            if m.any():
+                last[m] = values[step][m]
+                age[m] = 0.0
+            age[~m] += 1.0
+        if self.config.prior == "climatology":
+            h = climatology[t]
+        elif self.config.prior == "blend":
+            decay = self.config.blend_gamma ** np.minimum(age, 1000.0)
+            h = decay * last + (1.0 - decay) * climatology[t]
+        else:
+            h = last
+        return last, age, h
+
     def prior_covariance(self) -> np.ndarray:
         """无任何观测时的先验协方差 (αL + βI)^{-1}，供 A-最优贪心使用。"""
         matrix = self._alpha_l + self.config.beta * np.eye(self.n_nodes)

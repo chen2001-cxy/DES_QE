@@ -60,10 +60,17 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 62 passed + 2 skipped（v1 对照不随仓库发布）
+python -m pytest -q -p no:cacheprovider              # 65 passed + 3 skipped（含 1 个需 torch 的跳过）
 ```
 
 全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
+
+方案 C（需 `des_qe_ds`）：
+
+```powershell
+D:\anaconda3\envs\des_qe_ds\python.exe scripts\09_build_set_cache.py --force   # 约 40 s
+D:\anaconda3\envs\des_qe_ds\python.exe scripts\10_train_sets.py --epochs 60 --force
+```
 
 ### 从原始数据重建（需要 `data/` 中的 h5）
 
@@ -80,9 +87,9 @@ python scripts/04_run_baselines.py            # ~13 min
 | --- | --- |
 | `configs/` | 数据协议 / 实验配置 / 组合与高阶分析参数（见 `configs/README.md`） |
 | `src/qe/` | 库代码：io、graph、splits、recon、select、metrics、combine、registry |
-| `scripts/` | 主链 01–06；补充分析 07 / 07b / 08 |
+| `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
-| `tests/` | 64 个测试 |
+| `tests/` | 68 个测试 |
 | `docs/` | 当前文档 10 篇；`docs/history/` 为过程留档与已归档文档 |
 | `reports/` | 当前结果 JSON/CSV（含 07/07b/08 产物） |
 | `deliverables/stage1/` | 第一阶段交付物：实验报告、第一组结果、补充分析报告（DOCX + PDF）+ MANIFEST |
@@ -98,6 +105,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 补充分析：`docs/23-高阶互补补充分析.md`、`docs/24-结果整合（供复核）.md`
 - 归档报告：`docs/25-第一阶段补充分析报告.md` 与 `deliverables/stage1/第一阶段补充分析报告.docx`
 - 方案 C 协议：`docs/26-方案C0-DeepSets协议.md`
+- 方案 C 结果：`docs/27-方案C2-DeepSets结果.md`
 - 正式报告：`deliverables/stage1/第一阶段实验报告.docx`
 
 ## 6. 常见问题
