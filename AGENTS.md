@@ -228,7 +228,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为主环境 66 passed + 6 skipped（GPU 环境 70 passed + 2 skipped）；
+3. `pytest -q -p no:cacheprovider` 为主环境 67 passed + 6 skipped（GPU 环境 71 passed + 2 skipped）；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
