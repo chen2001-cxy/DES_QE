@@ -17,12 +17,12 @@
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
 | 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；分组见 `scripts/README.md` |
-| 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/28-方案C首轮实验报告.md` |
+| 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
 | 测试 | 主环境 **67 passed + 6 skipped**；GPU 环境 **71 passed + 2 skipped**（v1 对照因无数据跳过） |
-| 文档 | 12 篇原有文档按用途归位：根目录 5 篇、`guides/` 2 篇、`stage1/` 5 篇；另有结构与资产说明 |
+| 文档 | 根目录 6 篇（含索引与结构说明）、`guides/` 2 篇、`stage1/` 1 篇（29 号整体报告）、`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -256,7 +256,7 @@ DES_QE/
 
 - `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
   需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
-- `docs/stage1/` 保存 23/24 分析与 25/28/29 报告源码；`docs/guides/` 保存 20/21 阅读指南。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
+- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
 - `reports/README.md` 只列当前结果；不要再建 `archive/`。
 - 总流程图 PNG 位于 `docs/assets/stage1/DES_QE_项目总流程.png`，与项目导读中的总流程对应；流程调整时同步图片与 Mermaid 源。
 - 第一阶段交付物只放 `deliverables/stage1/`，不要把根 README、AGENTS、requirements 复制进去；该目录自己的 MANIFEST 是交付清单，应保留。
@@ -280,8 +280,8 @@ DES_QE/
 | 机器可读结果与必要缓存 | `reports/` | JSON/CSV/NPZ 按 `reports/README.md` 分组；不放人工报告、Word/PDF 或临时截图 |
 | 长期协议与台账 | `docs/` 根目录 | 保留 00 索引、01 核验、02 交接、03 决策、09 台账及 STRUCTURE；不要将每次回复都新增到此层 |
 | 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21；同主题优先维护原文档，避免另造重复入口 |
-| 第一阶段分析记录与报告源码 | `docs/stage1/` | 当前 23、24 为分析/复核记录，25、28、29 为报告源码；整体报告优先读 29 |
-| 正式 Word/PDF 等交付文件 | `deliverables/stage1/` | 当前为整体报告、方案 C 报告、补充分析报告及 MANIFEST；不混入缓存、审核对话和工具脚本 |
+| 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
+| 正式 Word/PDF 等交付文件 | `deliverables/stage1/` | 只保留整体报告与 MANIFEST；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
 | 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
 | 既有历史尝试 | `scratch/` | 本地留档，不恢复为当前主线，不引用其中作废结果；也不作为新文件的默认收纳处 |

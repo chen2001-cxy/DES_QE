@@ -132,10 +132,6 @@ python scripts/04_run_baselines.py            # ~13 min
 - 决策登记：`docs/03-分叉决策登记表.md`
 - 状态台账：`docs/09-状态台账.md`
 - 项目导读 / 代码阅读路线：`docs/guides/20-项目导读.md`、`docs/guides/21-代码阅读路线.md`
-- 补充分析：`docs/stage1/23-高阶互补补充分析.md`、`docs/stage1/24-结果整合（供复核）.md`
-- 归档报告：`docs/stage1/25-第一阶段补充分析报告.md` 与 `deliverables/stage1/第一阶段补充分析报告.docx`
-- 方案 C 首轮（C0–C2）：已归档，见 `docs/stage1/28-方案C首轮实验报告.md`
-- 方案 C 实验报告：`docs/stage1/28-方案C首轮实验报告.md` 与 `deliverables/stage1/方案C首轮实验报告.docx`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
 
 ## 7. 常见问题
