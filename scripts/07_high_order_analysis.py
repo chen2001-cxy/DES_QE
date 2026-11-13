@@ -132,8 +132,11 @@ def main(argv=None) -> int:
 
     results, arrays, cases = {}, {}, []
     t0 = time.time()
+    timing = {"generation": 0.0, "stats": 0.0}
     for name, pool in pools.items():
+        _gt = time.perf_counter()
         task = mod05.subset_metrics(ds, model, pool, subsets, steps, clim, initial_last)
+        timing["generation"] += time.perf_counter() - _gt
         keep = ~np.isnan(task).any(axis=0)
         steps_k = steps[keep]
         days = steps_k // 288
@@ -272,6 +275,10 @@ def main(argv=None) -> int:
         print(f"{name:<12} I3 mean={mean_i3:.3e} CI=[{ci[0]:.2e},{ci[1]:.2e}] "
               f"share>0.01={share.get('0.01', 0):.3f}")
 
+    timing["total"] = round(time.time() - t0, 1)
+    timing["stats"] = round(timing["total"] - timing["generation"], 1)
+    timing["generation"] = round(timing["generation"], 1)
+
     # 结论分类
     # 结论规则：先看量级是否达到最小阈值，再看 CI；避免把 1e-6 的"显著"当成实际效应
     min_tau = min(float(t) for t in cfg.get("thresholds", [0.001]))
@@ -304,6 +311,7 @@ def main(argv=None) -> int:
         "cases": cases,
         "conclusion": label,
         "seconds": round(time.time() - t0, 1),
+        "timings": timing,
     }
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     np.savez_compressed(out_npz, **{f"{n}_{k}": v for n, d in arrays.items() for k, v in d.items()})

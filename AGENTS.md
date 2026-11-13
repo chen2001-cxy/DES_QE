@@ -16,7 +16,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 代码 | `src/qe/` + `scripts/01–07b`（含高阶互补补充分析） |
+| 代码 | `src/qe/` + `scripts/01–08`（含高阶互补与共享历史实验） |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
@@ -152,7 +152,7 @@ DES_QE/
 ├─ configs/                # 5 个 YAML + README
 ├─ docs/                   # 9 篇：00 01 02 03 09 20 21 23 24
 ├─ reports/                # 当前结果（JSON/CSV）+ README
-├─ scripts/                # 主链 01–06 + 补充分析 07 / 07b
+├─ scripts/                # 主链 01–06 + 补充分析 07 / 07b / 08
 ├─ tools/                  # md_to_docx.py
 ├─ src/qe/                 # 库代码
 ├─ tests/                  # 60 个测试

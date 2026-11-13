@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import itertools
 import json
@@ -36,7 +37,14 @@ def subsets_of(size: int):
     return out
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="从 07 缓存重算统计（不重跑轨迹）")
+    parser.add_argument("--thresholds", default=None, help="逗号分隔的绝对阈值，覆盖 07 配置")
+    parser.add_argument("--relative-thresholds", default=None)
+    parser.add_argument("--bootstrap", type=int, default=None, help="覆盖 bootstrap 次数")
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args(argv)
+
     src = sorted((ROOT / "reports").glob("07_high_order_full_*.json"))
     if not src:
         print("未找到 07 结果，请先运行 scripts/07_high_order_analysis.py", file=sys.stderr)
@@ -51,6 +59,12 @@ def main() -> int:
     thresholds = [float(x) for x in cfg.get("thresholds", [0.001, 0.01, 0.05, 0.1])]
     rel_thresholds = [float(x) for x in cfg.get("relative_thresholds", [0.01, 0.05, 0.1])]
     reps = 10000 if payload.get("mode") == "full" else 200
+    if args.thresholds:
+        thresholds = [float(x) for x in args.thresholds.split(",")]
+    if args.relative_thresholds:
+        rel_thresholds = [float(x) for x in args.relative_thresholds.split(",")]
+    if args.bootstrap:
+        reps = args.bootstrap
 
     out = {
         "derived_from": src.name,
