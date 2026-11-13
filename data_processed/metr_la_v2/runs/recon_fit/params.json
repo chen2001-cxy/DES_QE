@@ -4197,17 +4197,17 @@
     }
   ],
   "timing": {
-    "scan_seconds": 1433.0,
-    "refine_seconds": 18.6,
-    "sanity_seconds": 7.4,
-    "overall_seconds": 1459.4,
+    "scan_seconds": 1061.2,
+    "refine_seconds": 20.9,
+    "sanity_seconds": 8.7,
+    "overall_seconds": 1091.3,
     "combos": 200,
-    "mean_seconds_per_combo": 7.16,
+    "mean_seconds_per_combo": 5.31,
     "slowest_combo": {
-      "seconds": 27.13,
-      "prior": "last_observed",
-      "alpha": 0.02,
-      "beta": 0.9
+      "seconds": 6.46,
+      "prior": "blend",
+      "alpha": 0.2,
+      "beta": 0.4
     }
   },
   "val_budget_sanity": {
@@ -4276,9 +4276,14 @@
       "zero_eval_nodes": 0
     }
   },
-  "archived_previous": null,
+  "archived_previous": {
+    "dir": "data_processed\\metr_la_v2\\runs\\recon_fit\\history\\af8e4319_2cdfd115",
+    "params_sha256": "2cdfd115a9c96ba042157f1bc9099334be34f7b4ac544bc0b4b5b75239ee46bf",
+    "old_config_sha256": "af8e4319715bb0b88251b205f43c4b22768967b59242e7a1914259f4d22ccab2",
+    "old_config_snapshot_available": false
+  },
   "data_fingerprint": "06eab3e7681c0b46bdaffecad7ddf86c15a47b509a9f54b5d42033feab2ea278",
   "data_config_sha256": "65f49d28fc6c78b060d1a2842c4d9d87fc661dcc95ec03305f293f10843c12c4",
-  "config_sha256": "af8e4319715bb0b88251b205f43c4b22768967b59242e7a1914259f4d22ccab2",
+  "config_sha256": "f0603f426ebaa78c9315ee1f2ec2c68e5b85ee3e4e5279c4d1078d6b2c5ad235",
   "generated_by": "scripts/03_fit_reconstructor.py"
 }

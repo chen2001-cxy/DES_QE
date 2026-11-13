@@ -3,17 +3,25 @@
 本文件是给后续所有 agent / 协作者的硬约定，优先级高于各脚本里的示例命令。
 **第一阶段（截至 11-15）已收尾**，项目当前状态见第 0 节。
 
+## DS 与 Codex 的代码协作分工（硬规则）
+
+- **DS 负责代码实施**：项目代码的新增、修改、修复、重构和性能优化，以及相应配置、测试和运行脚本的调整，均由 DS 完成。
+- **Codex 只负责审核和建议**：Codex 以静态代码审查、性能瓶颈判断、协议一致性检查、结果与产物核验为主，输出问题、风险、优化方向和验收意见。
+- Codex 不得因发现代码问题而直接修改代码，也不得代替 DS 实施性能优化；应先把可定位、可执行的修改要求交给 DS，再审核 DS 的修正结果。
+- 只有用户在当次任务中**明确要求 Codex 直接修改代码**时，Codex 才可写入代码文件；该授权仅适用于当次明确指定的范围，不能沿用到后续任务。
+- 在 DS 尚未完成或仍在编辑代码时，Codex 应暂停正式审核，避免基于中间版本形成失效结论或与 DS 发生并行写入冲突。
+
 ## 0. 当前状态（2026-11-13）
 
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
 | 代码 | `src/qe/` + `scripts/01–06`，无探索性分支 |
-| 数据 | `data_processed/metr_la_v2/` 已重建（配置 `af8e4319…`、参数 `2cdfd115…`、数据 `06eab3e7…`） |
-| 主线运行 | `full_06eab3e7_af8e4319_2cdfd115`（52 条、104 个文件） |
+| 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
+| 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
-| 测试 | **49 passed + 2 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
-| 文档 | `docs/` 8 篇（00 01 02 03 09 15 20 21） |
+| 测试 | **55 passed + 2 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
+| 文档 | `docs/` 10 篇（00 01 02 03 09 15 20 21 22 23） |
 | 仓库 | `https://github.com/chen2001-cxy/QES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -84,7 +92,7 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 ## 5. 项目进度与门闸
 
 - 第一阶段交付已完成：可运行基线、第一组结果、数据协议、复现说明；
-  正式结果在 `deliverables/stage1/`，测试 49 passed + 2 skipped。
+  正式结果在 `deliverables/stage1/`，测试 55 passed + 2 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
@@ -130,12 +138,12 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  pytest.ini  .gitignore
 ├─ configs/                # 5 个 YAML + README
-├─ docs/                   # 8 篇：00 01 02 03 09 15 20 21
+├─ docs/                   # 10 篇：00 01 02 03 09 15 20 21 22 23
 ├─ reports/                # 当前结果（JSON/CSV）+ README
 ├─ scripts/                # 实验主链 01–06
 ├─ tools/                  # md_to_docx.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 51 个测试
+├─ tests/                  # 57 个测试
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 └─ data_processed/README.md + metr_la_v2 数组/元数据 + 主线运行（约 44 MB）
 ```
@@ -153,8 +161,8 @@ DES_QE/
 ### 8.3 上传检查清单
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
-2. `docs/00-索引.md` 与 `docs/` 实际 8 篇一致；
-3. `pytest -q -p no:cacheprovider` 为 49 passed + 2 skipped；
+2. `docs/00-索引.md` 与 `docs/` 实际 10 篇一致；
+3. `pytest -q -p no:cacheprovider` 为 55 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送

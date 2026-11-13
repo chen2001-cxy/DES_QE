@@ -1,0 +1,20 @@
+# 高阶互补补充分析（方案 A 边际效用 + 方案 B 交互分解）
+# 独立于主实验配置：不改变已冻结的数据协议、重建器与四档主结果。
+
+pool_size: 10
+timesteps: 200
+pool_seeds: [2026, 2027, 2028]
+max_order: 3
+bootstrap: 10000
+# 绝对阈值敏感性（单位：固定分母 MAE，km/h）
+thresholds: [0.001, 0.01, 0.05, 0.1]
+# 相对交互强度阈值：|I3| / max(|U(S)|, eps)
+relative_thresholds: [0.01, 0.05, 0.1]
+eps: 1.0e-9
+# 交通状态分层：阈值取自训练段，分位数在 config 里固定，避免测试段挑选
+state_quantiles:
+  speed_low: 0.33     # 平均速度 ≤ 训练段 33% 分位 → 拥堵
+  delta_high: 0.67    # 平均一步变化 ≥ 训练段 67% 分位 → 快速变化
+# 边际效用上下文：空集、Greedy 前缀、随机上下文
+random_contexts: 3
+exclude_nodes: ["717804"]

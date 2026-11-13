@@ -17,7 +17,7 @@ pip install -r requirements.txt        # numpy / pandas / h5py / scipy / PyYAML 
 ## 2. 数据
 
 **仓库已自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）
-与主线运行结果（`runs/baselines/full_06eab3e7_af8e4319_2cdfd115/`，约 12 MB），
+与主线运行结果（`runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），
 装好环境即可直接跑第 3 节的"直接运行"。
 
 若要**从原始数据重建**（`01`→`03`），把 METR-LA 原始文件放到：
@@ -40,7 +40,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 python scripts/06_bootstrap_stats.py          # 读现成主线结果，<1 s
 python scripts/05_combination_utility.py --smoke
-python -m pytest -q -p no:cacheprovider       # 49 passed + 2 skipped（v1 对照不随仓库发布）
+python -m pytest -q -p no:cacheprovider       # 55 passed + 2 skipped（v1 对照不随仓库发布）
 ```
 
 ### 从原始数据重建（需要 `data/` 中的 h5）
@@ -63,7 +63,7 @@ python scripts/04_run_baselines.py            # ~7 min
 | `src/qe/` | 库代码：io、graph、splits、recon、select、metrics、registry |
 | `scripts/` | 实验主链 01–06 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
-| `tests/` | 51 个测试 |
+| `tests/` | 57 个测试 |
 | `docs/` | 索引、协议、结果、报告与阅读路线 |
 | `reports/` | 结果 JSON/CSV；`reports/archive/` 为作废/被替代结果 |
 | `deliverables/stage1/` | 第一阶段正式交付物：报告 DOCX + PDF + MANIFEST |
