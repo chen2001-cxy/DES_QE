@@ -13,3 +13,4 @@
 | `08_shared_history_full_*_o3_*.json` | `08_shared_history.py` | 共享历史 ≤3 阶实验 |
 | `09_set_cache_full_*.npz` | `09_build_set_cache.py` | 方案 C 集合效用缓存（float64） |
 | `10_sets_c2_*.json` | `10_train_sets.py` / `10b_ridge_recompute.py` | 方案 C 训练、二阶重算与汇总 |
+| `11_pool_baselines.json` | `11_pool_baselines.py` | 池内规则选点与学习模型的同口径遗憾 |

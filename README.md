@@ -87,7 +87,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | --- | --- |
 | `configs/` | 数据协议 / 实验配置 / 组合与高阶分析参数（见 `configs/README.md`） |
 | `src/qe/` | 库代码：io、graph、splits、recon、select、metrics、combine、registry |
-| `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 |
+| `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
 | `tests/` | 72 个测试 |
 | `docs/` | 当前文档 10 篇；历史过程文档已清理 |

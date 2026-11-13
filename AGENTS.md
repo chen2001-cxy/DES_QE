@@ -183,7 +183,7 @@ DES_QE/
 ├─ configs/                # 5 个 YAML + README
 ├─ docs/                   # 12 篇：00 01 02 03 09 20 21 23 24 25 28 29
 ├─ reports/                # 当前结果（JSON/CSV）+ README
-├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10
+├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11
 ├─ tools/                  # md_to_docx.py
 ├─ src/qe/                 # 库代码
 ├─ tests/                  # 72 个测试
