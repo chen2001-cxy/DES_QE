@@ -143,7 +143,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | 现象 | 处理 |
 | --- | --- |
 | `TypeError: a bytes-like object is required` | 不要用 `pandas.read_hdf`，`src/qe/io.py` 已直读 HDF5 |
-| `04`/`05` 报配置哈希不一致 | 配置哈希已按换行归一化；若仍不一致，说明配置内容确实改了，重跑 `03` |
+| `04`/`05` 报配置哈希不一致 | 配置与文本产物哈希已按换行归一化；若仍不一致，说明内容确实改了，重跑 `03` |
 | `torch.cuda.is_available()` 为 False | 检查是否装成 CPU/旧架构轮子，需 cu132/cu128 |
 | 中文乱码 | `$env:PYTHONIOENCODING='utf-8'` |
 | `--force` 被拒 | 产物已存在，确认后加 `--force` |

@@ -370,7 +370,7 @@ def save(art: dict, out_dir: Path, config_path: Path) -> dict:
                 {
                     "path": path.name,
                     "size_bytes": int(path.stat().st_size),
-                    "sha256": qe_io.sha256_file(path),
+                    "sha256": qe_io.sha256_artifact(path),
                 }
             )
     meta = {
@@ -383,7 +383,7 @@ def save(art: dict, out_dir: Path, config_path: Path) -> dict:
         "generated_by": "scripts/02_build_dataset.py",
         "config": {k: v for k, v in art["config"].items() if not k.startswith("_")},
         "config_path": str(config_path.relative_to(ROOT)) if config_path.is_relative_to(ROOT) else str(config_path),
-        "config_sha256": qe_io.sha256_file(config_path),
+        "config_sha256": qe_io.sha256_file_normalized(config_path),
         "environment": {
             "python": platform.python_version(),
             "numpy": np.__version__,

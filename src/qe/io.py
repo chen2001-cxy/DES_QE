@@ -143,6 +143,15 @@ def sha256_file_normalized(path: Path) -> str:
     return hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()
 
 
+TEXT_SUFFIXES = {".json", ".txt", ".csv", ".yaml", ".yml", ".md"}
+
+
+def sha256_artifact(path: Path) -> str:
+    """文本产物按换行归一化哈希，二进制产物按原始字节；保证归档解压后身份不变。"""
+    path = Path(path)
+    return sha256_file_normalized(path) if path.suffix.lower() in TEXT_SUFFIXES else sha256_file(path)
+
+
 def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
     """流式计算文件指纹，用于交接时的可复现记录。"""
     digest = hashlib.sha256()

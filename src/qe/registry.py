@@ -21,7 +21,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .io import sha256_file, sha256_file_normalized
+from .io import sha256_artifact, sha256_file, sha256_file_normalized
 
 
 def verify_config_hash(recorded: str | None, config_path: Path) -> tuple[bool, str]:
@@ -79,7 +79,7 @@ def verify_data_artifacts(processed_dir: Path) -> tuple[bool, str, str]:
         path = processed_dir / item["path"]
         if not path.is_file():
             problems.append(f"缺失 {item['path']}")
-        elif sha256_file(path) != item["sha256"]:
+        elif sha256_artifact(path) != item["sha256"]:
             problems.append(f"哈希不符 {item['path']}")
     if problems:
         return False, "；".join(problems[:5]), ""
