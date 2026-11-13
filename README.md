@@ -90,7 +90,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
 | `tests/` | 72 个测试 |
-| `docs/` | 当前文档 10 篇；`docs/history/` 为过程留档与已归档文档 |
+| `docs/` | 当前文档 10 篇；历史过程文档已清理 |
 | `reports/` | 当前结果 JSON/CSV（含 07/07b/08 产物） |
 | `deliverables/stage1/` | 第一阶段交付物：实验报告、第一组结果、补充分析报告（DOCX + PDF）+ MANIFEST |
 | `data/`、`data_processed/` | 原始数据与产物（原始 h5 不入库，见 `.gitignore`） |
@@ -104,7 +104,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 项目导读 / 代码阅读路线：`docs/20-项目导读.md`、`docs/21-代码阅读路线.md`
 - 补充分析：`docs/23-高阶互补补充分析.md`、`docs/24-结果整合（供复核）.md`
 - 归档报告：`docs/25-第一阶段补充分析报告.md` 与 `deliverables/stage1/第一阶段补充分析报告.docx`
-- 方案 C 首轮（C0–C2）：已归档，见 `docs/history/2026-11-13_方案C首轮归档.md`
+- 方案 C 首轮（C0–C2）：已归档，见 `docs/28-方案C首轮实验报告.md`
 - 方案 C 实验报告：`docs/28-方案C首轮实验报告.md` 与 `deliverables/stage1/方案C首轮实验报告.docx`
 - 第一阶段整体报告：`docs/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
 - 正式报告：`deliverables/stage1/第一阶段实验报告.docx`
