@@ -17,6 +17,7 @@
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
 | 代码 | `src/qe/` + `scripts/01–08`（含高阶互补与共享历史实验） |
+| 方案 C | 环境 `des_qe_ds` 已就绪（torch 2.15+cu132），代码尚未开始 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
@@ -33,8 +34,8 @@
 | --- | --- |
 | conda 环境 | 任意名（作者本机为 `des_qe314`）；装 `requirements.txt` 即可 |
 | Python | 3.14.10 |
-| 计算设备 | **纯 CPU**，不需要 CUDA；本阶段没有 torch 依赖 |
-| GPU | 当前流程用不到（矩阵仅 207×207，瓶颈是 Python 循环而非 FLOPs） |
+| 计算设备 | 主链 **纯 CPU**；方案 C 用独立 GPU 环境 `des_qe_ds`（见 §3.2） |
+| GPU | 主链用不到（矩阵仅 207×207）；方案 C 才用 GPU |
 
 ```powershell
 # 方式 A：不激活，直接指定环境
@@ -58,8 +59,8 @@ python scripts/02_build_dataset.py --force
 **禁止**：自行 `pip install` / `conda install` / `conda create`；脚本里自动装包；
 静默换实现；为绕开缺包而降低实验口径。
 
-**当前明确不需要**：torch、CUDA、qiskit、tables/PyTables、matplotlib、networkx。
-（第二阶段若引入经典高阶模型再讨论，见第 5 节。）
+**主环境 `des_qe314` 明确不需要**：torch、CUDA、qiskit、tables/PyTables、matplotlib、networkx。
+方案 C 的 GPU 依赖装在同机独立环境 `des_qe_ds`（见 §3.2），不与主环境混装。
 
 ## 3. 当前已装依赖（2026-11-11 核对）
 
@@ -82,6 +83,36 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 
 任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt`（`==` 钉死，不写区间）。
 不一致时以实际环境为准，立即回改另两处。
+
+### 3.2 GPU 环境 `des_qe_ds`（方案 C 专用）
+
+| 项 | 值 |
+| --- | --- |
+| 路径 | `D:\anaconda3\envs\des_qe_ds` |
+| Python | 3.14.7 |
+| torch | 2.15.0+cu132（CUDA 13.2 构建） |
+| GPU | RTX 5060 Laptop，8151 MiB，capability (12, 0) = sm_120 |
+| 驱动 | 621.01 |
+| numpy / pandas | 2.5.4 / 3.1.0（与主环境一致） |
+| scipy / PyYAML / pytest | 1.18.1 / 6.0.3 / 9.2.0 |
+| h5py | 3.16.0 |
+| 依赖清单 | `requirements-ds.txt` |
+| 实测 | `torch.cuda.is_available()=True`；项目测试 62 passed + 2 skipped |
+
+**隔离规则（硬规则）**：
+
+1. 主链 `01–08`、冻结结果、正式统计只在 `des_qe314` 运行；
+2. `des_qe_ds` 只用于方案 C（Deep Sets）的训练与推理，只读 `data_processed/`，不回写主链产物；
+3. 两个环境不混装：`des_qe314` 不装 torch，`des_qe_ds` 不升级主链依赖；
+4. 任一环境版本变化，必须同步 `requirements.txt` / `requirements-ds.txt` 与本表。
+
+验证命令：
+
+```powershell
+D:\anaconda3\envs\des_qe_ds\python.exe -c "import torch;print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_capability(0))"
+```
+
+期望输出包含 `2.15.0+cu132`、`13.2`、`True`、`(12, 0)`。
 
 ## 4. 一个容易踩的坑
 
@@ -148,7 +179,7 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 
 ```text
 DES_QE/
-├─ README.md  AGENTS.md  requirements.txt  pytest.ini  .gitignore
+├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
 ├─ configs/                # 5 个 YAML + README
 ├─ docs/                   # 10 篇：00 01 02 03 09 20 21 23 24 25
 ├─ reports/                # 当前结果（JSON/CSV）+ README
