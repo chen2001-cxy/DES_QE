@@ -229,3 +229,56 @@ def test_cholesky_cache_matches_direct_solve() -> None:
     assert np.allclose(got, want)
     # 第二次命中缓存，结果仍一致
     assert np.allclose(recon._solve(observed, y, prior), want)
+
+
+def test_cholesky_handles_missing_and_empty_observations() -> None:
+    import numpy as np
+    from qe.recon import LaplacianReconstructor, ReconConfig
+
+    n = 6
+    lap = np.eye(n) * 2.0 - np.eye(n, k=1) - np.eye(n, k=-1)
+    recon = LaplacianReconstructor(lap, ReconConfig(prior="blend", alpha=0.1, beta=0.5))
+    rng = np.random.default_rng(2)
+    y = rng.normal(size=n); prior = rng.normal(size=n)
+    for observed in (np.zeros(n, dtype=bool), np.array([True, False, True, False, False, True])):
+        got = recon._solve(observed, y, prior)
+        m = observed.astype(float)
+        want = np.linalg.solve(0.1 * lap + np.diag(0.5 + 0.5 * m), (1 - m) * 0.5 * prior + m * y)
+        assert np.allclose(got, want, rtol=1e-12, atol=1e-12)
+
+
+def test_cholesky_cache_evicts_beyond_capacity() -> None:
+    import numpy as np
+    from qe.recon import LaplacianReconstructor, ReconConfig
+
+    n = 8
+    lap = np.eye(n) * 2.0 - np.eye(n, k=1) - np.eye(n, k=-1)
+    recon = LaplacianReconstructor(lap, ReconConfig(prior="blend", alpha=0.1, beta=0.5))
+    rng = np.random.default_rng(3)
+    for _ in range(40):
+        observed = rng.random(n) > 0.5
+        recon._solve(observed, rng.normal(size=n), rng.normal(size=n))
+    assert len(recon._factor_cache) <= 32
+    assert recon.cache_misses >= 1
+
+
+def test_selective_eval_with_invalid_steps_and_empty_set() -> None:
+    import numpy as np
+    from qe.recon import LaplacianReconstructor, ReconConfig
+
+    n, steps = 6, 24
+    rng = np.random.default_rng(4)
+    lap = np.eye(n) * 2.0 - np.eye(n, k=1) - np.eye(n, k=-1)
+    recon = LaplacianReconstructor(lap, ReconConfig(prior="blend", alpha=0.05, beta=0.6))
+    values = rng.normal(size=(steps, n))
+    valid = np.ones_like(values, dtype=bool)
+    valid[5:8] = False
+    observed = np.zeros_like(valid)
+    observed[::2, 0] = True
+    clim = np.zeros_like(values)
+
+    full = recon.trajectory(values, valid, observed, climatology=clim)
+    eval_steps = np.array([0, 5, 9, 17, 23])
+    part = recon.trajectory(values, valid, observed, climatology=clim, eval_steps=eval_steps)
+    assert np.allclose(full.estimates[eval_steps], part.estimates[eval_steps], rtol=1e-12, atol=1e-12)
+    assert full.steps_without_observation == part.steps_without_observation

@@ -4,7 +4,7 @@
 只在评价时刻 t 分叉：历史步使用固定策略（随机 K 个节点），t 时刻改用候选集合 S。
 用于回答“在共同历史信息下，改变当步观测集合能带来多少当步效用”。
 
-范围刻意很小：1 个 10 节点池 × 12 个时刻 × 56 个 ≤2 阶集合。
+范围刻意很小：1 个 10 节点池 × 12 个时刻 × ≤3 阶集合（阶数可配置）。
 """
 
 from __future__ import annotations
@@ -152,6 +152,12 @@ def main(argv=None) -> int:
             "positive": int((i2_flat > 0).sum()),
             "negative": int((i2_flat < 0).sum()),
             "ci95": [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))],
+        },
+        "script_sha256": qe_io.sha256_file(Path(__file__)),
+        "code_identity": {
+            "recon": qe_io.sha256_file(ROOT / "src/qe/recon.py"),
+            "metrics": qe_io.sha256_file(ROOT / "src/qe/metrics.py"),
+            "combine": qe_io.sha256_file(ROOT / "src/qe/combine.py"),
         },
         "fingerprints": {
             "experiment_config": qe_io.sha256_file(ROOT / "configs/experiment_la_v2.yaml"),

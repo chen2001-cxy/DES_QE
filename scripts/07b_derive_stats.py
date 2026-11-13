@@ -44,6 +44,7 @@ def main(argv=None) -> int:
     parser.add_argument("--thresholds", default=None, help="逗号分隔的绝对阈值，覆盖 07 配置")
     parser.add_argument("--relative-thresholds", default=None)
     parser.add_argument("--bootstrap", type=int, default=None)
+    parser.add_argument("--bootstrap-seed", type=int, default=2031)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 
@@ -60,7 +61,7 @@ def main(argv=None) -> int:
     parent_script = payload.get("script_sha256")
     if parent_script is None:
         print("提示：输入 JSON 未记录 script_sha256（旧版产物），本次标记 source_verified=false", file=sys.stderr)
-    recorded_npz = payload.get("parent_npz_sha256")
+    recorded_npz = payload.get("npz_sha256") or payload.get("parent_npz_sha256")
     if recorded_npz is not None and recorded_npz != sha256(npz_path):
         print("JSON 与 NPZ 配对校验失败（哈希不一致）", file=sys.stderr)
         return 1
@@ -69,7 +70,10 @@ def main(argv=None) -> int:
     cfg = payload["config"]
     thresholds = [float(x) for x in (args.thresholds.split(",") if args.thresholds else cfg.get("thresholds", [0.001, 0.01, 0.05, 0.1]))]
     rel_thresholds = [float(x) for x in (args.relative_thresholds.split(",") if args.relative_thresholds else cfg.get("relative_thresholds", [0.01, 0.05, 0.1]))]
-    reps = int(args.bootstrap or (10000 if payload.get("mode") == "full" else 200))
+    if args.bootstrap is not None and args.bootstrap <= 0:
+        print("--bootstrap 必须为正整数", file=sys.stderr)
+        return 1
+    reps = int(args.bootstrap if args.bootstrap is not None else (10000 if payload.get("mode") == "full" else 200))
     if not thresholds or min(thresholds) <= 0 or not rel_thresholds or min(rel_thresholds) <= 0:
         print("阈值必须为正数", file=sys.stderr)
         return 1
@@ -81,6 +85,7 @@ def main(argv=None) -> int:
         "thresholds": thresholds,
         "relative_thresholds": rel_thresholds,
         "bootstrap": reps,
+        "bootstrap_seed": args.bootstrap_seed,
     }
     tag = hashlib.sha256(json.dumps(effective, sort_keys=True).encode()).hexdigest()[:8]
     dst = ROOT / "reports" / f"07b_derived_{src.stem.replace('07_high_order_', '')}_{tag}.json"
@@ -92,7 +97,8 @@ def main(argv=None) -> int:
         "derived_from": src.name,
         "parent_sha256": sha256(src),
         "parent_script_sha256": parent_script,
-        "source_verified": parent_script is not None,
+        "code_identity_recorded": parent_script is not None,
+        "pairing_verified": recorded_npz is not None and recorded_npz == sha256(npz_path),
         "parent_npz_sha256": sha256(npz_path),
         "script_sha256": sha256(Path(__file__)),
         "analysis_version": "07b-v2",
@@ -153,7 +159,7 @@ def main(argv=None) -> int:
                 diffs.append((U[triple] - U[pair_idx[ctx]]) - (U[index[(node,)]] - base))
         d_mat = np.stack(diffs)
         d_flat = d_mat.ravel()
-        boots = day_block_bootstrap(d_flat, np.tile(days, d_mat.shape[0]), reps, 2031)
+        boots = day_block_bootstrap(d_flat, np.tile(days, d_mat.shape[0]), reps, args.bootstrap_seed)
         d_stats = {
             "mean": float(d_flat.mean()),
             "mean_abs": float(np.abs(d_flat).mean()),
