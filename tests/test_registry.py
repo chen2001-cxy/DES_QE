@@ -261,3 +261,21 @@ def test_data_fingerprint_detects_tampered_data(workdir: Path) -> None:
     (ds / "a.npy").write_bytes(b"tampered")
     ok, message, _ = verify_data_fingerprint(fingerprint, ds)
     assert not ok and "哈希不符" in message
+
+
+def test_config_hash_ignores_line_endings() -> None:
+    """同一内容以 LF 或 CRLF 保存时，配置哈希必须一致（保证归档/跨平台可用）。"""
+    from qe.io import sha256_file_normalized
+
+    root = Path(__file__).resolve().parents[1]
+    tmp = root / "tmp"
+    tmp.mkdir(exist_ok=True)
+    lf = tmp / "_hash_lf.yaml"
+    crlf = tmp / "_hash_crlf.yaml"
+    try:
+        lf.write_bytes(b"alpha: 1\nbeta: 2\n")
+        crlf.write_bytes(b"alpha: 1\r\nbeta: 2\r\n")
+        assert sha256_file_normalized(lf) == sha256_file_normalized(crlf)
+    finally:
+        lf.unlink(missing_ok=True)
+        crlf.unlink(missing_ok=True)

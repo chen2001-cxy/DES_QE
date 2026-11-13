@@ -21,7 +21,7 @@
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
-| 测试 | 主环境 **66 passed + 6 skipped**；GPU 环境 **70 passed + 2 skipped**（v1 对照因无数据跳过） |
+| 测试 | 主环境 **67 passed + 6 skipped**；GPU 环境 **71 passed + 2 skipped**（v1 对照因无数据跳过） |
 | 文档 | 12 篇原有文档按用途归位：根目录 5 篇、`guides/` 2 篇、`stage1/` 5 篇；另有结构与资产说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -97,7 +97,7 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 | scipy / PyYAML / pytest | 1.18.1 / 6.0.3 / 9.2.0 |
 | h5py | 3.16.0 |
 | 依赖清单 | `requirements-ds.txt` |
-| 实测 | `torch.cuda.is_available()=True`；项目测试 70 passed + 2 skipped |
+| 实测 | `torch.cuda.is_available()=True`；项目测试 71 passed + 2 skipped |
 
 **隔离规则（硬规则）**：
 
@@ -123,7 +123,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import torch;print(torch.__version__,
 ## 5. 项目进度与门闸
 
 - 第一阶段交付已完成：可运行基线、第一组结果、数据协议、复现说明；
-  正式结果在 `deliverables/stage1/`，测试主环境 66 passed + 6 skipped。
+  正式结果在 `deliverables/stage1/`，测试主环境 67 passed + 6 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
@@ -248,6 +248,7 @@ DES_QE/
 - **`tools/md_to_docx.py`** 必须显式给 `--src` 与 `--dst`（默认值已移除）。
   公式以 Cambria Math 文本呈现：尝试生成 OMML 原生公式时 LibreOffice 渲染为空白，
   因此改用文本公式；若必须原生公式对象，在 Word 中手动插入 Equation 或安装 pandoc。
+- **配置哈希按换行归一化**：`qe.io.sha256_file_normalized` 在计算实验配置哈希前把 CRLF/LF 统一为 CRLF，保证同一配置在 Windows、Linux 与归档解压后身份一致；数据产物仍按原始字节校验。
 - **报告排版约定**：表格设 `cantSplit` + 首行重复 + 单元格 keep-with-next；
   列表用手动编号（每节从 1 开始）；不在第一阶段报告里安排后续阶段路线。
 

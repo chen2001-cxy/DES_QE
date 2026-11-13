@@ -164,7 +164,7 @@ def main(argv=None) -> int:
         context_meta = [m for m, k in zip(context_meta, keep) if k]
         contexts = [c for c, k in zip(contexts, keep) if k]
 
-    tag = ("smoke" if args.smoke else "full") + "_" + qe_io.sha256_file(ROOT / "configs/sets_c.yaml")[:8]
+    tag = ("smoke" if args.smoke else "full") + "_" + qe_io.sha256_file_normalized(ROOT / "configs/sets_c.yaml")[:8]
     dst = ROOT / "reports" / f"09_set_cache_{tag}.npz"
     if dst.exists() and not args.force:
         print(f"已存在 {dst.name}；加 --force 覆盖", file=sys.stderr)
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
         history_nodes=np.array(ds.node_ids, dtype=str)[history],
         timestamps=np.array([str(ds.timestamps[ds.split.val][t]) for _, _, _, _, t in contexts]),
         identity=json.dumps({
-            "config_sha256": qe_io.sha256_file(ROOT / "configs/sets_c.yaml"),
+            "config_sha256": qe_io.sha256_file_normalized(ROOT / "configs/sets_c.yaml"),
             "params_sha256": qe_io.sha256_file(fit_dir / "params.json"),
             "data": params.get("data_fingerprint", ""),
             "history_seed": int(cfg["history_seed"]),

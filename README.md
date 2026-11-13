@@ -70,7 +70,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 66 passed + 6 skipped（主环境；GPU 环境 70 passed + 2 skipped）
+python -m pytest -q -p no:cacheprovider              # 67 passed + 6 skipped（主环境；GPU 环境 71 passed + 2 skipped）
 ```
 
 全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
@@ -99,7 +99,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | `src/qe/` | 数据、重建、选择、指标、交互分析与集合模型的公共模块 |
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
-| `tests/` | 72 个测试 |
+| `tests/` | 73 个测试 |
 | `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/` 为本阶段分析和报告源码 |
 | `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；路径固定 |
 | `deliverables/stage1/` | 第一阶段交付物：实验报告、第一组结果、补充分析报告（DOCX + PDF）+ MANIFEST |
@@ -143,7 +143,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | 现象 | 处理 |
 | --- | --- |
 | `TypeError: a bytes-like object is required` | 不要用 `pandas.read_hdf`，`src/qe/io.py` 已直读 HDF5 |
-| `04` 报配置哈希不一致 | 改过 `experiment_la_v2.yaml`，重跑 `03` |
+| `04`/`05` 报配置哈希不一致 | 配置哈希已按换行归一化；若仍不一致，说明配置内容确实改了，重跑 `03` |
 | `torch.cuda.is_available()` 为 False | 检查是否装成 CPU/旧架构轮子，需 cu132/cu128 |
 | 中文乱码 | `$env:PYTHONIOENCODING='utf-8'` |
 | `--force` 被拒 | 产物已存在，确认后加 `--force` |

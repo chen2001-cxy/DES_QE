@@ -112,7 +112,7 @@ def main(argv=None) -> int:
     initial_last = last_valid_before(ds, ds.split.val.start)
 
     tag = "smoke" if args.smoke else "full"
-    out_json = ROOT / "reports" / f"07_high_order_{tag}_{qe_io.sha256_file(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}.json"
+    out_json = ROOT / "reports" / f"07_high_order_{tag}_{qe_io.sha256_file_normalized(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}.json"
     out_npz = out_json.with_suffix(".npz")
     if out_json.exists() and not args.force:
         print(f"已存在 {out_json.name}；如需覆盖请加 --force", file=sys.stderr)
@@ -308,7 +308,7 @@ def main(argv=None) -> int:
             "metrics": qe_io.sha256_file(ROOT / "src/qe/metrics.py"),
         },
         "fingerprints": {
-            "experiment_config": qe_io.sha256_file(ROOT / "configs/experiment_la_v2.yaml"),
+            "experiment_config": qe_io.sha256_file_normalized(ROOT / "configs/experiment_la_v2.yaml"),
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
             "high_order_config": qe_io.sha256_file(ROOT / "configs/high_order.yaml"),

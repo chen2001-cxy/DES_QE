@@ -169,7 +169,7 @@ def main(argv=None) -> int:
     order = 2 if args.smoke else 3
     want_steps = 40 if args.smoke else int(combo.get("timesteps", 200))
     mode = "smoke" if args.smoke else "full"
-    tag = f"05_combination_utility_{mode}_{qe_io.sha256_file(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
+    tag = f"05_combination_utility_{mode}_{qe_io.sha256_file_normalized(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
     out_path = ROOT / "reports" / f"{tag}.json"
     if out_path.exists() and not args.force:  # 覆盖保护在计算之前
         print(f"已存在 {out_path.name}；如需覆盖请加 --force", file=sys.stderr)
@@ -253,7 +253,7 @@ def main(argv=None) -> int:
         "steps_requested": want_steps,
         "config": {k: combo.get(k) for k in ("pool_size", "folds", "bootstrap", "effect_threshold", "pool_seeds")},
         "fingerprints": {
-            "config": qe_io.sha256_file(ROOT / "configs/experiment_la_v2.yaml"),
+            "config": qe_io.sha256_file_normalized(ROOT / "configs/experiment_la_v2.yaml"),
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
         },

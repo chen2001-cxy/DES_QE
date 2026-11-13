@@ -77,7 +77,7 @@ def main(argv=None) -> int:
         subsets.extend(itertools.combinations(range(size), order))
     index = {s: n for n, s in enumerate(subsets)}
 
-    tag = (f"{qe_io.sha256_file(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_"
+    tag = (f"{qe_io.sha256_file_normalized(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_"
            f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}_o{args.order}_t{args.timesteps}_h{args.history_seed}")
     out_path = ROOT / "reports" / f"08_shared_history_full_{tag}.json"
     if out_path.exists() and not args.force:
@@ -160,7 +160,7 @@ def main(argv=None) -> int:
             "combine": qe_io.sha256_file(ROOT / "src/qe/combine.py"),
         },
         "fingerprints": {
-            "experiment_config": qe_io.sha256_file(ROOT / "configs/experiment_la_v2.yaml"),
+            "experiment_config": qe_io.sha256_file_normalized(ROOT / "configs/experiment_la_v2.yaml"),
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
         },

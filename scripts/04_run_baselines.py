@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"数据一致性校验失败：{data_message}\n请先重跑 scripts/03_fit_reconstructor.py。", file=sys.stderr)
         return 1
     run_id = args.run_id or registry.make_run_id(
-        data_hash, qe_io.sha256_file(ROOT / args.config), params_hash, tag
+        data_hash, qe_io.sha256_file_normalized(ROOT / args.config), params_hash, tag
     )
     out_dir = runs_root / "baselines" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         "data_fingerprint": data_hash,
         "data_split_mode": data_meta.get("split_mode"),
         "data_scaler_mode": data_meta.get("scaler_mode"),
-        "experiment_config_sha256": qe_io.sha256_file(ROOT / args.config),
+        "experiment_config_sha256": qe_io.sha256_file_normalized(ROOT / args.config),
         "recon_params_sha256": qe_io.sha256_file(fit_dir / "params.json"),
     }
     methods = list(sel_cfg["methods"])

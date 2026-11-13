@@ -21,12 +21,12 @@ import hashlib
 import json
 from pathlib import Path
 
-from .io import sha256_file
+from .io import sha256_file, sha256_file_normalized
 
 
 def verify_config_hash(recorded: str | None, config_path: Path) -> tuple[bool, str]:
     """返回 (是否一致, 说明)。不一致时调用方应拒绝运行并提示重跑 03。"""
-    current = sha256_file(config_path)
+    current = sha256_file_normalized(config_path)
     if not recorded:
         return False, "冻结参数没有记录配置哈希（config_sha256 缺失），无法确认身份；请重跑 scripts/03。"
     if recorded != current:

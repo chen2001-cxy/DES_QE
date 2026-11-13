@@ -137,6 +137,12 @@ def read_locations(path: Path, has_header: bool) -> pd.DataFrame:
     return df
 
 
+def sha256_file_normalized(path: Path) -> str:
+    """按统一 CRLF 换行计算文本哈希，使同一配置在 Windows/Linux/归档解压后得到相同身份。"""
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()
+
+
 def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
     """流式计算文件指纹，用于交接时的可复现记录。"""
     digest = hashlib.sha256()

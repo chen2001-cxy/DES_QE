@@ -83,7 +83,7 @@ def archive_previous(fit_dir: Path, config_path: Path, runs_root: Path) -> dict 
     params_hash = qe_io.sha256_file(params)
     meta = json.loads(params.read_text(encoding="utf-8"))
     old_config_hash = str(meta.get("config_sha256", "unknown"))
-    current_config_hash = qe_io.sha256_file(config_path)
+    current_config_hash = qe_io.sha256_file_normalized(config_path)
     dest = fit_dir / "history" / f"{old_config_hash[:8]}_{params_hash[:8]}"
     dest.mkdir(parents=True, exist_ok=True)
 
@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"已存在 {out_dir}；如需重跑请加 --force", file=sys.stderr)
         return 1
 
-    config_hash_frozen = qe_io.sha256_file(ROOT / args.config)
+    config_hash_frozen = qe_io.sha256_file_normalized(ROOT / args.config)
     data_ok, data_message, data_fingerprint = registry.verify_data_artifacts(ROOT / cfg["processed_dir"])
     if not data_ok:
         print(f"数据产物校验失败：{data_message}\n请先重跑 scripts/02_build_dataset.py。", file=sys.stderr)
@@ -251,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     sanity_seconds = time.time() - t_sanity
 
     # 写入前复核：扫描期间配置或数据若被改动，拒绝落盘，避免参数与输入脱钩。
-    if qe_io.sha256_file(ROOT / args.config) != config_hash_frozen:
+    if qe_io.sha256_file_normalized(ROOT / args.config) != config_hash_frozen:
         print("扫描期间实验配置发生变化，拒绝写入参数；请重跑。", file=sys.stderr)
         return 1
     recheck_ok, recheck_message, fingerprint_now = registry.verify_data_artifacts(ROOT / cfg["processed_dir"])
