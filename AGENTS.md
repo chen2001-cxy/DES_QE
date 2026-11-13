@@ -14,7 +14,7 @@
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
 | 测试 | **49 passed + 2 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
 | 文档 | `docs/` 8 篇（00 01 02 03 09 15 20 21） |
-| 仓库 | 已推送 `https://github.com/chen2001-cxy/QES_QE`，`main` 与本地一致 |
+| 仓库 | `https://github.com/chen2001-cxy/QES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
 把 `docs/history` 恢复回来。这些都已按问题定义清理过。
@@ -177,6 +177,14 @@ DES_QE/
 - **报告排版约定**：表格设 `cantSplit` + 首行重复 + 单元格 keep-with-next；
   列表用手动编号（每节从 1 开始）；不在第一阶段报告里安排后续阶段路线。
 
+## 10. 文档与交付物维护
+
+- `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
+  需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
+- `docs/15` 是一页速览，`docs/20` 是全项目导读，`docs/21` 是代码阅读路线，三者与代码同步更新。
+- `reports/README.md` 只列当前结果；不要再建 `archive/`。
+- 交付物只放 `deliverables/stage1/`，不要把 README、AGENTS、requirements 复制进去。
+
 ## 11. 本地优先与上传授权（硬规则）
 
 - **所有改动先在本地完成**：编辑、运行、校验、`git commit` 都在工作区进行，默认不联网、不写远端。
@@ -188,10 +196,3 @@ DES_QE/
 - 用户明确说"推送/覆盖上传"后，执行前仍需确认：目标仓库 URL、目标分支、是否 force。
 - 若需要联网操作（如查文档、装包），同样先说明理由并取得同意；不得静默联网。
 
-## 10. 文档与交付物维护
-
-- `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
-  需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
-- `docs/15` 是一页速览，`docs/20` 是全项目导读，`docs/21` 是代码阅读路线，三者与代码同步更新。
-- `reports/README.md` 只列当前结果；不要再建 `archive/`。
-- 交付物只放 `deliverables/stage1/`，不要把 README、AGENTS、requirements 复制进去。
