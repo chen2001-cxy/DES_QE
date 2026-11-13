@@ -23,7 +23,7 @@
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
 | 测试 | 主环境 **66 passed + 6 skipped**；GPU 环境 **70 passed + 2 skipped**（v1 对照因无数据跳过） |
 | 文档 | 12 篇原有文档按用途归位：根目录 5 篇、`guides/` 2 篇、`stage1/` 5 篇；另有结构与资产说明 |
-| 仓库 | `https://github.com/chen2001-cxy/QES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
+| 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
 恢复已清理的历史过程文档。
@@ -233,7 +233,7 @@ DES_QE/
 
 ### 8.4 推送
 
-仓库已推送到 `https://github.com/chen2001-cxy/QES_QE`（`main`）。
+仓库已推送到 `https://github.com/chen2001-cxy/DES_QE`（`main`）。
 本机沙箱内 `git push` 会因 ssh 管道被拦而失败（`couldn't create signal pipe`），
 需在普通 PowerShell 中执行，或让 agent 以完整权限运行。
 **推送前必须先看第 11 节：默认只本地提交，上传需用户明确授权。**
