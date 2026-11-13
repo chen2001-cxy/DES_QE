@@ -7,6 +7,11 @@
 | `metr_la_v2/runs/recon_fit/` | 当前（params + climatology） | ✅ 是 | `params.json`（200 组网格 + 指纹）、`climatology.npy`、`history/` 旧参数归档 |
 | `metr_la_v2/runs/baselines/<run_id>/` | 仅主线 `full_06eab3e7_1230a740_cbb8527f` | ✅ 是 | 每个 run_id 一套 52 个 `.npz` + 52 个 `.json`；主线 `full_06eab3e7_1230a740_cbb8527f` |
 
+## 产物清单
+
+`metr_la_v2/` 里 14 个文件各自是什么、谁在读、哪些是消融/审计用，见
+[`metr_la_v2/README.md`](metr_la_v2/README.md)。
+
 ## 仓库内容说明
 
 - 仓库携带 `metr_la_v2/` 的数组与元数据（约 32 MB）与主线运行目录（约 12 MB），
