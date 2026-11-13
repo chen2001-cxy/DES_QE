@@ -1,7 +1,7 @@
 """方案 C2 收尾：仅重算二阶，并补三种子平均的逐日/配对汇总与重算身份。
 
 不重训神经模型。读取已有 `10_sets_c2_*.json`，用当前模块重算二阶预测：
-- 必须显式给 `--input`（默认取最新一份，但会打印）；
+- 默认取最新一份结果并打印路径；显式 `--input` 时以参数为准；
 - 校验输入缓存哈希与父结果记录一致；
 - 覆盖已有结果必须 `--force`，并记录父结果哈希与本次重算身份。
 """
@@ -72,6 +72,11 @@ def main(argv=None) -> int:
 
     mod = load_script("train10", "10_train_sets.py")
     tr, va, te = mod.split_by_day(ctx, cfg)
+    actual_split = {"train": int(tr.sum()), "val": int(va.sum()), "eval": int(te.sum())}
+    recorded = payload.get("split")
+    if recorded is not None and recorded != actual_split:
+        print(f"父结果划分 {recorded} 与当前配置 {actual_split} 不一致，拒绝重算", file=sys.stderr)
+        return 1
     z_mean = z[tr].mean(axis=(0, 1), keepdims=True)
     z_std = z[tr].std(axis=(0, 1), keepdims=True)
     z_std[z_std < 1e-8] = 1.0
@@ -109,11 +114,14 @@ def main(argv=None) -> int:
                 for k in (1, 2, 3)
             }
     pairs = {}
+    ds_by_seed = {r["seed"]: r for r in payload["models"]["deepset"]}
     for other in ("additive", "ridge2"):
+        ot_by_seed = {r["seed"]: r for r in payload["models"][other]}
         pairs[f"deepset_minus_{other}"] = {}
         for k in (1, 2, 3):
             per_run = []
-            for r_ds, r_ot in zip(payload["models"]["deepset"], payload["models"][other]):
+            for seed in sorted(set(ds_by_seed) & set(ot_by_seed)):
+                r_ds, r_ot = ds_by_seed[seed], ot_by_seed[seed]
                 ds = [r_ds["selection"][str(i)][f"K={k}"]["regret"] for i in te_idx]
                 ot = [r_ot["selection"][str(i)][f"K={k}"]["regret"] for i in te_idx]
                 per_run.append(float(np.mean(np.array(ds) - np.array(ot))))

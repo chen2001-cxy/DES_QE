@@ -105,6 +105,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 补充分析：`docs/23-高阶互补补充分析.md`、`docs/24-结果整合（供复核）.md`
 - 归档报告：`docs/25-第一阶段补充分析报告.md` 与 `deliverables/stage1/第一阶段补充分析报告.docx`
 - 方案 C 首轮（C0–C2）：已归档，见 `docs/history/2026-11-13_方案C首轮归档.md`
+- 方案 C 实验报告：`docs/28-方案C首轮实验报告.md` 与 `deliverables/stage1/方案C首轮实验报告.docx`
 - 正式报告：`deliverables/stage1/第一阶段实验报告.docx`
 
 ## 6. 常见问题

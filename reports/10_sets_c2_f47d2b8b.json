@@ -16359,7 +16359,7 @@
     "sets_model": "6a147340af32c074e152b6556780b9d6f53164174dc94e3fccefefca79a4b9f8",
     "set_ridge": "d2cba49db6ed05a7f89e580c6f7d2c1d0800c2f72cfa841259166883814a75ec",
     "sets_scaling": "f17f41fcae68e0f6c7c0e8be48df5e4daa5033bba94e7b4f94a69ba1573ad096",
-    "recompute_script": "be05fefc069a5c0389765da63f4ac539ba15e06abfcbb71ed5030c87c80b3775"
+    "recompute_script": "d0461895a1faac50eaceac1cd46f3517d5469a1f626c9c66fde090be3f0449c2"
   },
   "weights": {
     "deepset_seed0": {
@@ -43834,8 +43834,8 @@
   "note": "ridge2 由 10b 用生产模块重算；神经模型沿用 10 的结果",
   "day_index_note": "day10-12 为一基日期，对应缓存中的零基 9-11",
   "revision": {
-    "parent_result_sha256": "7e4407e3f3d27fd315c4adab990b4b80cdafb7fe802ca99510748089e23c5373",
-    "recompute_script_sha256": "be05fefc069a5c0389765da63f4ac539ba15e06abfcbb71ed5030c87c80b3775",
+    "parent_result_sha256": "51efcac4f119c0c644ad0ffee6b3e266e59642b2d33389e72ab4b4b1b845bc2c",
+    "recompute_script_sha256": "d0461895a1faac50eaceac1cd46f3517d5469a1f626c9c66fde090be3f0449c2",
     "recomputed": [
       "models.ridge2",
       "ridge_model",
