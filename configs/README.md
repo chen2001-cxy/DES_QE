@@ -5,6 +5,8 @@
 | `metr_la_v2.yaml` | **当前主协议** | 自然日 83/12/24、混合标准化、717804 回退与排除 |
 | `experiment_la_v2.yaml` | **当前实验配置** | 重建器网格、选择方法、随机种子；其哈希进入 `params.json` |
 | `combination.yaml` | **当前分析配置** | 组合效用参数（池规模、折数、bootstrap、τ、池种子）；**改它不影响重建器哈希** |
+| `high_order.yaml` | 当前分析配置 | 方案 A/B：池、阈值、状态分位、bootstrap |
+| `sets_c.yaml` | 方案 C（已归档首轮） | 集合缓存：池、时刻、历史策略、日期划分 |
 | `metr_la.yaml` | 历史（v1） | 精确 70/10/20 + 全局标准化，仅作对照 |
 | `experiment_la_v1.yaml` | 历史（v1） | 旧实验配置，仅作对照 |
 
