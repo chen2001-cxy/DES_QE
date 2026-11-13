@@ -40,7 +40,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 python scripts/06_bootstrap_stats.py          # 读现成主线结果，<1 s
 python scripts/05_combination_utility.py --smoke
-python -m pytest -q -p no:cacheprovider       # 55 passed + 2 skipped（v1 对照不随仓库发布）
+python -m pytest -q -p no:cacheprovider       # 56 passed + 2 skipped（v1 对照不随仓库发布）
 ```
 
 ### 从原始数据重建（需要 `data/` 中的 h5）
@@ -63,7 +63,7 @@ python scripts/04_run_baselines.py            # ~7 min
 | `src/qe/` | 库代码：io、graph、splits、recon、select、metrics、registry |
 | `scripts/` | 实验主链 01–06 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
-| `tests/` | 57 个测试 |
+| `tests/` | 58 个测试 |
 | `docs/` | 索引、协议、结果、报告与阅读路线 |
 | `reports/` | 结果 JSON/CSV；`reports/archive/` 为作废/被替代结果 |
 | `deliverables/stage1/` | 第一阶段正式交付物：报告 DOCX + PDF + MANIFEST |
