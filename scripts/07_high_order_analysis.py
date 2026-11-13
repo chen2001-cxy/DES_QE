@@ -300,6 +300,12 @@ def main(argv=None) -> int:
         "stage": "第一阶段补充分析（方案 A/B）",
         "mode": tag,
         "config": cfg,
+        "script_sha256": qe_io.sha256_file(Path(__file__)),
+        "code_identity": {
+            "combine": qe_io.sha256_file(ROOT / "src/qe/combine.py"),
+            "recon": qe_io.sha256_file(ROOT / "src/qe/recon.py"),
+            "metrics": qe_io.sha256_file(ROOT / "src/qe/metrics.py"),
+        },
         "fingerprints": {
             "experiment_config": qe_io.sha256_file(ROOT / "configs/experiment_la_v2.yaml"),
             "params": qe_io.sha256_file(fit_dir / "params.json"),

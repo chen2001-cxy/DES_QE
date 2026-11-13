@@ -57,9 +57,9 @@ def main(argv=None) -> int:
         return 1
 
     payload = json.loads(src.read_text(encoding="utf-8"))
-    if payload.get("script_sha256") is None:
-        print("输入 JSON 缺少 script_sha256，无法确认来源", file=sys.stderr)
-        return 1
+    parent_script = payload.get("script_sha256")
+    if parent_script is None:
+        print("提示：输入 JSON 未记录 script_sha256（旧版产物），本次标记 source_verified=false", file=sys.stderr)
     recorded_npz = payload.get("parent_npz_sha256")
     if recorded_npz is not None and recorded_npz != sha256(npz_path):
         print("JSON 与 NPZ 配对校验失败（哈希不一致）", file=sys.stderr)
@@ -91,6 +91,8 @@ def main(argv=None) -> int:
     out = {
         "derived_from": src.name,
         "parent_sha256": sha256(src),
+        "parent_script_sha256": parent_script,
+        "source_verified": parent_script is not None,
         "parent_npz_sha256": sha256(npz_path),
         "script_sha256": sha256(Path(__file__)),
         "analysis_version": "07b-v2",
