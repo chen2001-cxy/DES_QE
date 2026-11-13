@@ -1,0 +1,23 @@
+# 脚本导航
+
+所有命令从 DES_QE 项目根目录执行。目录保持原路径，按任务阅读本表即可；阶段收尾后不需要顺次重跑。
+
+| 分组 | 入口 | 作用 |
+| --- | --- | --- |
+| 数据准备 | `01_check_data.py` → `02_build_dataset.py` | 原始核验与预处理 |
+| 全网基线 | `03_fit_reconstructor.py` → `04_run_baselines.py` → `06_bootstrap_stats.py` | 拟合冻结重建器、选择策略比较、统计 |
+| 早期组合诊断 | `05_combination_utility.py` | 初步组合效用，按需使用 |
+| A/B 分析 | `07_high_order_analysis.py` → `07b_derive_stats.py` | 轨迹生成与统计分离 |
+| 共享历史分析 | `08_shared_history.py` | 相同历史下只改变当步集合 |
+| 方案 C | `09_build_set_cache.py` → `10_train_sets.py` | 集合缓存与学习模型 |
+| C 局部重算 | `10b_ridge_recompute.py` | 复用神经结果，仅重算二阶及汇总 |
+| 池内规则对照 | `11_pool_baselines.py` | 同池、同预算下的规则策略比较 |
+
+以上箭头表示依赖关系，不是要求每次全部执行。01–08 使用主环境，09–11 的具体环境按 [协作约定](../AGENTS.md) 和现有脚本依赖执行。
+
+- 当前结果：[reports 索引](../reports/README.md)。
+- 配置：[configs 索引](../configs/README.md)。
+- 详细阅读：[代码阅读路线](../docs/guides/21-代码阅读路线.md)。
+- 报告生成工具在 `tools/`，不属于实验链。
+- 含 `--force` 的命令可能覆盖已有结果；复现前确认输出路径。
+- 目录整理未改变任何 Python 文件、默认路径或代码哈希。
