@@ -17,12 +17,12 @@
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
 | 代码 | `src/qe/` + `scripts/01–08`（含高阶互补与共享历史实验） |
-| 方案 C | C0 协议 + C1 缓存 + C2 最小比较已完成；结论：Deep Sets 未稳定优于单节点加性 |
+| 方案 C | 首轮（C0–C2）已归档：Deep Sets 未稳定优于单节点加性；见 `docs/history/2026-11-13_方案C首轮归档.md` |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
 | 测试 | **65 passed + 3 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
-| 文档 | `docs/` 12 篇（00 01 02 03 09 20 21 23 24 25 26 27）；15/22 已归档到 `docs/history/` |
+| 文档 | `docs/` 10 篇（00 01 02 03 09 20 21 23 24 25）；15/22 已归档到 `docs/history/` |
 | 仓库 | `https://github.com/chen2001-cxy/QES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -181,7 +181,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import torch;print(torch.__version__,
 DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
 ├─ configs/                # 5 个 YAML + README
-├─ docs/                   # 12 篇：00 01 02 03 09 20 21 23 24 25 26 27
+├─ docs/                   # 10 篇：00 01 02 03 09 20 21 23 24 25
 ├─ reports/                # 当前结果（JSON/CSV）+ README
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10
 ├─ tools/                  # md_to_docx.py
@@ -204,7 +204,7 @@ DES_QE/
 ### 8.3 上传检查清单
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
-2. `docs/00-索引.md` 与 `docs/` 实际 12 篇一致；
+2. `docs/00-索引.md` 与 `docs/` 实际 10 篇一致；
 3. `pytest -q -p no:cacheprovider` 为 65 passed + 3 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
@@ -233,7 +233,8 @@ DES_QE/
 - `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
   需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
 - `docs/23` 是方案 A/B 补充分析，`docs/24` 是结果整合；`docs/20` 导读、`docs/21` 阅读路线随代码更新。
-- `docs/15`、`docs/22` 已归档到 `docs/history/2026-11-13_*`，不再维护。
+- `docs/15`、`docs/22` 已归档到 `docs/history/2026-11-13_*`，不再维护；
+- 方案 C 首轮（C0–C2）已归档到 `docs/history/2026-11-13_*`，代码与结果保留在 `scripts/`、`reports/`。
 - `reports/README.md` 只列当前结果；不要再建 `archive/`。
 - 交付物只放 `deliverables/stage1/`，不要把 README、AGENTS、requirements 复制进去。
 

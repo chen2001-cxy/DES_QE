@@ -8,5 +8,11 @@
 | `01_data_check_pems-bay.json` | `01_check_data.py` | 仅核验，不进入主流程 |
 | `04_baselines_summary.{json,csv}` | `04_run_baselines.py` | 四档 × 10 种子 × 4 方法 |
 | `06_bootstrap_stats_full_<run_id>.json` | `06_bootstrap_stats.py` | 日块 Bootstrap + Holm（版本化） |
+| `05_combination_utility_*.json` | `05_combination_utility.py` | 组合效用（smoke / full） |
+| `07_high_order_full_*.json` / `.npz` | `07_high_order_analysis.py` | 三阶交互与 07b 的父产物 |
+| `07b_derived_*.json` | `07b_derive_stats.py` | 从 07 缓存派生统计 |
+| `08_shared_history_*.json` | `08_shared_history.py` | 共享历史小实验 |
+| `09_set_cache_full_*.npz` | `09_build_set_cache.py` | 方案 C 集合效用缓存（float64） |
+| `10_sets_c2_*.json` | `10_train_sets.py` | 方案 C 训练与选择指标 |
 
 不再有 `archive/` 目录与消融分支结果；所有方法按问题定义登记。
