@@ -2,9 +2,10 @@
   "derived_from": "07_high_order_full_f0603f42_cd5bfabf.json",
   "parent_sha256": "ff10e90bca1be2398cac32390eb2ffe3c243dcf8fdcc6408fb13607834f503b8",
   "parent_script_sha256": null,
-  "source_verified": false,
+  "code_identity_recorded": false,
+  "pairing_verified": false,
   "parent_npz_sha256": "78605aa01f3a3dfd5683e54977f06f304b0b7f9f08556d0981b28f22fc9645c5",
-  "script_sha256": "652e8af79104bda6329c448a342fde5a11d44cc1fba8b123530c62548eac8194",
+  "script_sha256": "79555be3179ba1ec841b7635a5b19312d75e5103734c8a48ff3d4214e9b5d8b5",
   "analysis_version": "07b-v2",
   "effective": {
     "thresholds": [
@@ -18,7 +19,8 @@
       0.05,
       0.1
     ],
-    "bootstrap": 10000
+    "bootstrap": 10000,
+    "bootstrap_seed": 2031
   },
   "note": "U/I3 以 float32 保存；派生统计受该精度限制，不宣称恢复 float64 精度",
   "results": {
