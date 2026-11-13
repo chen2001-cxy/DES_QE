@@ -62,7 +62,7 @@ def set_features(z: np.ndarray, masks: np.ndarray, ctx: np.ndarray) -> np.ndarra
             out[pair, f:2 * f] += z[i] + z[j]
             out[pair, 2 * f:3 * f] += np.abs(z[i] - z[j])
     out[:, 3 * f:] = ctx
-    return out
+    return out - out[0:1]  # 相对空集的差分，保证 Δf(∅)=0
 
 
 def ridge_fit(X: np.ndarray, y: np.ndarray, alpha: float) -> np.ndarray:
@@ -75,6 +75,10 @@ def metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     err = y_pred - y_true
     return {"mae": float(np.abs(err).mean()), "rmse": float(np.sqrt((err ** 2).mean())),
             "bias": float(err.mean())}
+
+
+def per_k_mae(labels: np.ndarray, pred: np.ndarray, sizes: np.ndarray) -> dict:
+    return {f"K={k}": float(np.abs(pred[sizes == k] - labels[sizes == k]).mean()) for k in (1, 2, 3)}
 
 
 def selection_metrics(labels: np.ndarray, losses: np.ndarray, masks: np.ndarray, pred: np.ndarray) -> dict:
@@ -91,6 +95,7 @@ def selection_metrics(labels: np.ndarray, losses: np.ndarray, masks: np.ndarray,
             "selected_loss": float(losses[pick]),
             "optimal_loss": float(losses[best]),
             "regret": float(labels[best] - labels[pick]),
+            "random_regret": float(labels[best] - labels[idx].mean()),
         }
     return out
 
@@ -117,12 +122,19 @@ def main(argv=None) -> int:
     z_std = z[tr].std(axis=(0, 1), keepdims=True)
     z_std[z_std < 1e-8] = 1.0
     zs = (z - z_mean) / z_std
-    label_mean = labels[tr].mean()
-    label_std = labels[tr].std() + 1e-8
+    label_scale = labels[tr].std() + 1e-8
 
     seeds = args.seed or [0, 1, 2]
     results = {"models": {}, "split": {"train": int(tr.sum()), "val": int(va.sum()), "eval": int(te.sum())},
-               "cache": cache_path.name, "cache_sha256": qe_io.sha256_file(cache_path)}
+               "cache": cache_path.name, "cache_sha256": qe_io.sha256_file(cache_path),
+               "label_scale": float(label_scale), "label_scale_rule": "只除以训练段标准差，不减均值",
+               "training": {"epochs": args.epochs, "batch_contexts": args.batch_contexts,
+                            "lr": 1e-3, "hidden": 32, "seeds": seeds, "device": args.device},
+               "code_identity": {
+                   "script": qe_io.sha256_file(Path(__file__)),
+                   "sets_model": qe_io.sha256_file(ROOT / "src/qe/sets_model.py"),
+               },
+               "weights": {}}
     t0 = time.time()
 
     for model_name in ("deepset", "additive", "ridge2"):
@@ -130,7 +142,7 @@ def main(argv=None) -> int:
         for seed in seeds:
             torch.manual_seed(seed)
             if model_name in ("deepset", "additive"):
-                model = DeepSets(z.shape[2], z.shape[2], 32) if model_name == "deepset" else AdditiveSet(z.shape[2], 32)
+                model = DeepSets(z.shape[2], z.shape[2], 32) if model_name == "deepset" else AdditiveSet(z.shape[2], z.shape[2], 32)
                 model = model.to(args.device)
                 opt = torch.optim.Adam(model.parameters(), lr=1e-3)
                 loss_fn = torch.nn.MSELoss()
@@ -142,7 +154,7 @@ def main(argv=None) -> int:
                         idx = perm[start:start + args.batch_contexts]
                         zz = torch.tensor(zs[idx], dtype=torch.float32, device=args.device)
                         mm = torch.tensor(masks[idx], dtype=torch.bool, device=args.device)
-                        yy = torch.tensor((labels[idx] - label_mean) / label_std, dtype=torch.float32, device=args.device)
+                        yy = torch.tensor(labels[idx] / label_scale, dtype=torch.float32, device=args.device)
                         b, s = len(idx), labels.shape[1]
                         zf = zz.repeat_interleave(s, dim=0)
                         mf = mm.reshape(b * s, -1)
@@ -157,7 +169,7 @@ def main(argv=None) -> int:
                         pred = model(zz.repeat_interleave(labels.shape[1], 0),
                                      zz.mean(dim=1).repeat_interleave(labels.shape[1], 0),
                                      mm.reshape(-1, z.shape[1])).reshape(len(idx), -1).cpu().numpy()
-                    val_mae = float(np.abs((pred * label_std + label_mean) - labels[idx]).mean())
+                    val_mae = float(np.abs(pred * label_scale - labels[idx]).mean())
                     if val_mae < best["mae"]:
                         best = {"mae": val_mae, "state": {k: v.clone() for k, v in model.state_dict().items()}}
                 model.load_state_dict(best["state"])
@@ -169,7 +181,9 @@ def main(argv=None) -> int:
                     pred = model(zz.repeat_interleave(labels.shape[1], 0),
                                  zz.mean(dim=1).repeat_interleave(labels.shape[1], 0),
                                  mm.reshape(-1, z.shape[1])).reshape(len(idx), -1).cpu().numpy()
-                pred = pred * label_std + label_mean
+                pred = pred * label_scale
+                weights_snapshot = {k: v.detach().cpu().numpy().tolist()
+                                    for k, v in model.state_dict().items()}
                 del model
             else:
                 Xtr = np.stack([set_features(zs[i], masks[i], ctx[i]) for i in np.where(tr)[0]])
@@ -183,11 +197,15 @@ def main(argv=None) -> int:
 
             te_idx = np.where(te)[0]
             m = metrics(labels[te_idx].ravel(), pred.ravel())
+            sizes = masks.sum(axis=2).astype(int)
+            m["per_k_mae"] = per_k_mae(labels[te_idx], pred, sizes[te_idx])
             m["selection"] = {str(i): selection_metrics(labels[i], losses[i], masks[i], pred[n])
                               for n, i in enumerate(te_idx)}
             m["seed"] = seed
             m["val_mae"] = best["mae"] if model_name != "ridge2" else None
             results["models"][model_name].append(m)
+            if model_name != "ridge2":
+                results["weights"][f"{model_name}_seed{seed}"] = weights_snapshot
             print(f"{model_name:<9} seed={seed} MAE={m['mae']:.4f} RMSE={m['rmse']:.4f}")
 
     results["seconds"] = round(time.time() - t0, 1)

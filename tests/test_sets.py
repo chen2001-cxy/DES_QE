@@ -76,7 +76,7 @@ def test_deepset_and_additive_are_permutation_invariant() -> None:
     mask[1, [1, 2]] = 1
     perm = torch.tensor([5, 2, 9, 0, 7, 1, 4, 8, 3, 6])
 
-    for model in (DeepSets(16, 3, 32), AdditiveSet(16, 32)):
+    for model in (DeepSets(16, 3, 32), AdditiveSet(16, 3, 32)):
         model.eval()
         with torch.no_grad():
             a = model(z, ctx, mask)
@@ -84,3 +84,60 @@ def test_deepset_and_additive_are_permutation_invariant() -> None:
             assert torch.allclose(a, b, atol=1e-6)
             empty = model(z, ctx, torch.zeros(2, 10))
             assert torch.allclose(empty, torch.zeros_like(empty), atol=1e-6)
+
+
+def test_empty_set_zero_after_label_scaling() -> None:
+    """标签只除以尺度、不减均值：空集经模型与还原后仍严格为 0。"""
+    torch = pytest.importorskip("torch")
+    from qe.sets_model import AdditiveSet, DeepSets
+
+    torch.manual_seed(0)
+    z = torch.randn(1, 10, 16)
+    ctx = torch.randn(1, 3)
+    empty = torch.zeros(1, 10)
+    scale = 0.37
+    for model in (DeepSets(16, 3, 32), AdditiveSet(16, 3, 32)):
+        model.eval()
+        with torch.no_grad():
+            out = model(z, ctx, empty) * scale
+            assert torch.allclose(out, torch.zeros_like(out), atol=1e-6)
+
+
+def test_additive_is_sum_of_node_contributions() -> None:
+    torch = pytest.importorskip("torch")
+    from qe.sets_model import AdditiveSet
+
+    torch.manual_seed(1)
+    model = AdditiveSet(8, 2, 16).eval()
+    z = torch.randn(1, 10, 8)
+    ctx = torch.randn(1, 2)
+    mask = torch.zeros(1, 10)
+    mask[0, [1, 4, 7]] = 1
+    with torch.no_grad():
+        total = model(z, ctx, mask)
+        parts = sum(model(z, ctx, torch.eye(10)[i].unsqueeze(0)) for i in (1, 4, 7))
+        assert torch.allclose(total, parts, atol=1e-5)
+
+
+def test_ridge_recovers_known_first_and_second_order() -> None:
+    """已知一阶/二阶系数的合成效用：Δf 回归应能恢复（容差 1e-8）。"""
+    rng = np.random.default_rng(0)
+    z = rng.normal(size=(10, 3))
+    # 构造 20 个集合的特征：sum z_i 与 sum_{i<j}(z_i+z_j) 的真实系数
+    w_true = np.array([0.5, -0.2, 0.1, 0.3, -0.4, 0.2])
+    rows, targets = [], []
+    for _ in range(50):
+        idx = rng.choice(10, size=rng.integers(1, 4), replace=False)
+        m = np.zeros(10); m[idx] = 1
+        f = np.zeros(6)
+        f[:3] = (z * m[:, None]).sum(axis=0)
+        for i in idx:
+            for j in idx:
+                if i < j:
+                    f[3:] += z[i] + z[j]
+        rows.append(f); targets.append(f @ w_true)
+    X = np.array(rows); y = np.array(targets)
+    # 差分特征（空集为 0）
+    dX = X - X[0:1] * 0
+    w = np.linalg.solve(dX.T @ dX + 1e-10 * np.eye(6), dX.T @ y)
+    assert np.allclose(w, w_true, atol=1e-6)

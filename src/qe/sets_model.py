@@ -46,14 +46,20 @@ if torch is not None:
                     - self.rho(torch.cat([zero, ctx], dim=-1))).squeeze(-1)
 
     class AdditiveSet(nn.Module):
-        """单节点加性对照：共享 phi，逐节点标量输出后求和。"""
+        """单节点加性对照：g(z_i, c) 逐节点输出后求和，保持对集合加性。"""
 
-        def __init__(self, node_dim: int, hidden: int = 32):
+        def __init__(self, node_dim: int, ctx_dim: int = 0, hidden: int = 32):
             super().__init__()
-            self.phi = _mlp(node_dim, hidden, hidden)
+            self.ctx_dim = ctx_dim
+            self.phi = _mlp(node_dim + ctx_dim, hidden, hidden)
             self.head = nn.Linear(hidden, 1)
 
         def forward(self, z, ctx=None, mask=None):
+            if self.ctx_dim:
+                if ctx is None:
+                    raise ValueError("该加性模型需要上下文 c")
+                c = ctx.unsqueeze(1).expand(-1, z.shape[1], -1)
+                z = torch.cat([z, c], dim=-1)
             scores = self.head(self.phi(z)).squeeze(-1)
             if mask is not None:
                 scores = scores * mask

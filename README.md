@@ -60,7 +60,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 65 passed + 3 skipped（含 1 个需 torch 的跳过）
+python -m pytest -q -p no:cacheprovider              # 66 passed + 5 skipped（含 1 个需 torch 的跳过）
 ```
 
 全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
@@ -89,7 +89,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | `src/qe/` | 库代码：io、graph、splits、recon、select、metrics、combine、registry |
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 |
 | `tools/` | 辅助工具（Markdown → Word 转换） |
-| `tests/` | 68 个测试 |
+| `tests/` | 71 个测试 |
 | `docs/` | 当前文档 10 篇；`docs/history/` 为过程留档与已归档文档 |
 | `reports/` | 当前结果 JSON/CSV（含 07/07b/08 产物） |
 | `deliverables/stage1/` | 第一阶段交付物：实验报告、第一组结果、补充分析报告（DOCX + PDF）+ MANIFEST |
