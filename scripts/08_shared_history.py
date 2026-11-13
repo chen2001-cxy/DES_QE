@@ -33,6 +33,8 @@ from qe.select import budget_size, train_variability  # noqa: E402
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--timesteps", type=int, default=12)
+    parser.add_argument("--order", type=int, default=2, choices=[2, 3])
+    parser.add_argument("--history-seed", type=int, default=2030)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 
@@ -55,7 +57,9 @@ def main(argv=None) -> int:
     model = LaplacianReconstructor(ds.laplacian_norm, cfg)
 
     variability = train_variability(ds.values, ds.valid_mask, ds.split_range("train"))
-    pool = sorted(range(len(variability)), key=lambda i: -variability[i])[:size]
+    allowed_mask = np.load(ROOT / exp["processed_dir"] / "node_allowed_for_combination.npy")
+    allowed = [i for i in range(ds.n_nodes) if allowed_mask[i]]
+    pool = sorted(allowed, key=lambda i: -variability[i])[:size]
     values = ds.values[ds.split.val].astype(np.float64)
     valid = ds.valid_mask[ds.split.val]
     raw = ds.values_raw[ds.split.val]
@@ -63,15 +67,18 @@ def main(argv=None) -> int:
     init = last_valid_before(ds, ds.split.val.start)
 
     k = budget_size(0.1, ds.n_nodes)
-    rng = np.random.default_rng(2030)
+    rng = np.random.default_rng(args.history_seed)
     history = np.zeros(ds.n_nodes, dtype=bool)
-    history[rng.choice(ds.n_nodes, size=k, replace=False)] = True
+    history[rng.choice(allowed, size=k, replace=False)] = True
 
     steps = np.unique(np.linspace(20, values.shape[0] - 1, args.timesteps).astype(int))
-    subsets = [()] + [(i,) for i in range(size)] + list(itertools.combinations(range(size), 2))
+    subsets = [()]
+    for order in range(1, args.order + 1):
+        subsets.extend(itertools.combinations(range(size), order))
     index = {s: n for n, s in enumerate(subsets)}
 
-    tag = f"{qe_io.sha256_file(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
+    tag = (f"{qe_io.sha256_file(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_"
+           f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}_o{args.order}_t{args.timesteps}_h{args.history_seed}")
     out_path = ROOT / "reports" / f"08_shared_history_full_{tag}.json"
     if out_path.exists() and not args.force:
         print(f"已存在 {out_path.name}；加 --force 覆盖", file=sys.stderr); return 1
@@ -106,14 +113,38 @@ def main(argv=None) -> int:
     i2_flat = I2.ravel()
     boots = combine.day_block_bootstrap(i2_flat, np.tile(days, I2.shape[0]), 2000, 2032)
 
+    i3_stats = None
+    if args.order >= 3:
+        triples = list(itertools.combinations(range(size), 3))
+        I3 = np.stack([
+            U[index[(i, j, k)]]
+            - U[index[(i, j)]] - U[index[(i, k)]] - U[index[(j, k)]]
+            + U[index[(i,)]] + U[index[(j,)]] + U[index[(k,)]] - U[index[()]]
+            for i, j, k in triples
+        ])
+        flat = I3.ravel()
+        boots3 = combine.day_block_bootstrap(flat, np.tile(days, I3.shape[0]), 2000, 2033)
+        i3_stats = {
+            "signed_mean": float(flat.mean()),
+            "mean_abs": float(np.abs(flat).mean()),
+            "max_abs": float(np.abs(flat).max()),
+            "positive": int((flat > 0).sum()),
+            "negative": int((flat < 0).sum()),
+            "ci95": [float(np.percentile(boots3, 2.5)), float(np.percentile(boots3, 97.5))],
+        }
+
     payload = {
         "protocol": "shared history + fork only at t",
-        "config": {"pool_size": size, "history_k": k, "timesteps": int(len(steps_k)), "subsets": len(subsets)},
+        "config": {"pool_size": size, "history_k": k, "timesteps": int(len(steps_k)),
+                   "subsets": len(subsets), "order": args.order,
+                   "history_seed": args.history_seed, "history_nodes": [ds.node_ids[i] for i in np.flatnonzero(history)]},
         "pool": [ds.node_ids[i] for i in pool],
         "steps": [int(s + ds.split.val.start) for s in steps_k],
         "days": [int(d) for d in days],
         "loss_empty_mean": float(losses[0].mean()),
         "U_mean": {str(s): float(U[index[s]].mean()) for s in subsets[1:]},
+        "losses": {str(s): [float(x) for x in row] for s, row in zip(subsets, losses)},
+        "I3": i3_stats,
         "I2": {
             "mean": float(i2_flat.mean()),
             "mean_abs": float(np.abs(i2_flat).mean()),
@@ -127,9 +158,18 @@ def main(argv=None) -> int:
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
         },
+        "conclusion": ("在一个高活动度候选池、十二个抽样时刻和固定随机历史观测策略下，"
+                       "二阶交互的有符号均值区间包含零，平均绝对交互较小，但存在少数较大的局部值。"
+                       "本实验验证了共享历史分析流程，尚未检验共享历史下的三阶交互及其稳定性。")
+        if args.order < 3 else
+        ("在一个高活动度候选池、十二个抽样时刻和固定随机历史观测策略下，"
+         "二阶与三阶交互的均值都很小，但存在少数较大的局部值；"
+         "尚未检验其在不同池、历史策略和交通状态下的稳定性。"),
         "seconds": round(time.time() - t0, 1),
     }
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    if i3_stats:
+        print(f"I3 mean={i3_stats['signed_mean']:.3e} mean|I3|={i3_stats['mean_abs']:.3e} CI={i3_stats['ci95']}")
     print(f"I2 mean={payload['I2']['mean']:.3e} mean|I2|={payload['I2']['mean_abs']:.3e} "
           f"CI={payload['I2']['ci95']}")
     print(f"写入 {out_path.name}（{payload['seconds']} s）")

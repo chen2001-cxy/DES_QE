@@ -42,6 +42,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from collections import OrderedDict
+
 from scipy.linalg import cho_factor, cho_solve
 
 PRIOR_MODES = ("last_observed", "ewma", "persistence", "climatology", "blend")
@@ -153,8 +155,10 @@ class LaplacianReconstructor:
         self.config = config
         self._alpha_l = config.alpha * laplacian
         self.n_nodes = laplacian.shape[0]
-        # 掩码 → Cholesky 分解缓存；固定集合下最多 8 种有效掩码
-        self._factor_cache: dict[bytes, object] = {}
+        # 掩码 → Cholesky 分解缓存（LRU，容量 32）；固定集合下最多 8 种有效掩码
+        self._factor_cache: OrderedDict[bytes, object] = OrderedDict()
+        self.cache_hits = 0
+        self.cache_misses = 0
 
     def _solve(self, observed: np.ndarray, y: np.ndarray, prior: np.ndarray) -> np.ndarray:
         # m=1 的位置：方程退化为 x_i = y_i（正好穿过观测点）
@@ -163,11 +167,17 @@ class LaplacianReconstructor:
         key = np.packbits(observed.astype(bool)).tobytes()
         factor = self._factor_cache.get(key)
         if factor is None:
+            self.cache_misses += 1
             diagonal = self.config.beta + (1.0 - self.config.beta) * m
             matrix = self._alpha_l + np.diag(diagonal)
             factor = cho_factor(matrix, lower=True, check_finite=False)
-            if len(self._factor_cache) < 16:
-                self._factor_cache[key] = factor
+            self._factor_cache[key] = factor
+            self._factor_cache.move_to_end(key)
+            if len(self._factor_cache) > 32:
+                self._factor_cache.popitem(last=False)
+        else:
+            self.cache_hits += 1
+            self._factor_cache.move_to_end(key)
         # 右端：(1-m)βh + m·y —— 只把被选位置的真实观测放进来
         rhs = (1.0 - m) * self.config.beta * prior + m * y
         return cho_solve(factor, rhs, check_finite=False)
@@ -189,8 +199,9 @@ class LaplacianReconstructor:
         climatology : (T, N) 气候态先验，prior 为 climatology/blend 时必需
         initial_last: (N,)  区间开始前最后一次有效观测，用于 blend 的初值
         eval_steps  : 只在这些时刻求解（仍逐步更新历史状态）。
-                      仅对 blend / climatology / last_observed 有效；
-                      persistence / ewma 依赖上一步估计值，不能用跳步。
+                      blend / climatology / last_observed 可直接跳步；
+                      persistence 依赖上一步重建值，禁止跳步；
+                      ewma 当前也限制跳步（它只用旧先验与当前观测，是否开放需单独测试）。
         """
         values = np.asarray(values, dtype=np.float64)
         valid = np.asarray(valid, dtype=bool)
@@ -227,17 +238,14 @@ class LaplacianReconstructor:
             y = values[t]
 
             # h 只由历史（last/age/climatology）决定，不读 values[t]
-            if self.config.prior == "climatology":
-                h = climatology[t]
-            elif self.config.prior == "blend":
-                decay = self.config.blend_gamma ** np.minimum(age, 1000.0)
-                h = decay * last + (1.0 - decay) * climatology[t]
-            elif self.config.prior == "last_observed":
-                h = prior
-            elif self.config.prior == "ewma":
-                h = prior
-            else:  # persistence
-                h = prior
+            # 未评价时刻不构造先验（blend/climatology），状态更新仍逐步进行
+            h = prior
+            if eval_mask[t] or self.config.prior in ("persistence", "ewma", "last_observed"):
+                if self.config.prior == "climatology":
+                    h = climatology[t]
+                elif self.config.prior == "blend":
+                    decay = self.config.blend_gamma ** np.minimum(age, 1000.0)
+                    h = decay * last + (1.0 - decay) * climatology[t]
 
             if eval_mask[t]:
                 x = self._solve(m, y, h)

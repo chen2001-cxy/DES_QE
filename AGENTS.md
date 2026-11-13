@@ -114,9 +114,9 @@ conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,py
 全量耗时：`03` ≈ 18 min，`04` ≈ 13 min，`05` 全量 ≈ 52 min（未启优化时）。
 `recon.trajectory` 支持 `eval_steps`：`blend` 先验下只求解抽样时刻、仍逐步更新历史状态，
 `07` 全量由 48 min 降到 **12 min**（`05` smoke 由 253 s 降到 10 s），结果逐位一致。
-`persistence` / `ewma` 依赖上一步估计值，不能跳步求解。
-`_solve` 增加了按有效掩码的 Cholesky 分解缓存（容量 16）；`combine.day_block_bootstrap`
-改为按日的和与计数重采样，避免拼接整日数组。
+`persistence` 依赖上一步重建值，禁止跳步；`ewma` 当前也限制跳步（它只用旧先验与当前观测），是否开放需单独测试。
+`_solve` 增加了按有效掩码的 LRU Cholesky 缓存（容量 32，记录命中/未命中）；`combine.day_block_bootstrap` 改为按日的和与计数重采样，避免拼接整日数组。
+跨池去重未实施：9 池按全局节点集合去重后重复比例约 17.7%，但当前 12 分钟可接受，暂后于正确性修正。
 
 ## 5.2 代码更新必须同步入口文档（硬规则）
 
