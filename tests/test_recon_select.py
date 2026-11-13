@@ -270,10 +270,14 @@ def test_cholesky_cache_evicts_beyond_capacity() -> None:
     misses_before = recon.cache_misses
     recon._solve(masks[0], rng.normal(size=n), rng.normal(size=n))
     assert recon.cache_misses == misses_before + 1
-    # 命中会刷新最近使用顺序：访问 keys[8] 后，最早项变为 keys[9]
-    recon._solve(masks[8], rng.normal(size=n), rng.normal(size=n))
-    recon._solve(masks[1], rng.normal(size=n), rng.normal(size=n))  # 新掩码，触发淘汰
-    assert keys[8] in recon._factor_cache
+    # 命中会刷新最近使用顺序：访问仍在缓存的 keys[20]，它移到最新端，
+    # 随后插入新掩码时被淘汰的是最旧的 keys[8]，而不是 keys[20]
+    hits_before = recon.cache_hits
+    recon._solve(masks[20], rng.normal(size=n), rng.normal(size=n))
+    assert recon.cache_hits == hits_before + 1
+    recon._solve(np.array([False] * n, dtype=bool), rng.normal(size=n), rng.normal(size=n))
+    assert keys[20] in recon._factor_cache
+    assert keys[8] not in recon._factor_cache
 
 def test_selective_eval_with_invalid_steps_and_empty_set() -> None:
     import numpy as np
