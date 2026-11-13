@@ -182,3 +182,30 @@ def test_greedy_fixed_variability_is_value_invariant() -> None:
     assert ma.switch_rate() > 0.0
 
 
+
+
+def test_trajectory_selective_eval_matches_full() -> None:
+    """只求解抽样时刻，结果应与全程求解在这些时刻一致。"""
+    import numpy as np
+    from qe.recon import LaplacianReconstructor, ReconConfig
+
+    n, steps = 6, 30
+    rng = np.random.default_rng(3)
+    lap = np.eye(n) * 2.0 - np.eye(n, k=1) - np.eye(n, k=-1)
+    cfg = ReconConfig(prior="blend", alpha=0.05, beta=0.6, blend_gamma=0.9)
+    recon = LaplacianReconstructor(lap, cfg)
+    values = rng.normal(size=(steps, n))
+    valid = np.ones_like(values, dtype=bool)
+    observed = np.zeros_like(valid)
+    observed[:, 0] = True
+    observed[::3, 1] = True
+    clim = np.zeros_like(values)
+    init = np.zeros(n)
+
+    full = recon.trajectory(values, valid, observed, climatology=clim, initial_last=init)
+    eval_steps = np.array([0, 5, 11, 19, 29])
+    part = recon.trajectory(
+        values, valid, observed, climatology=clim, initial_last=init, eval_steps=eval_steps
+    )
+    assert np.allclose(full.estimates[eval_steps], part.estimates[eval_steps])
+    assert full.steps_without_observation == part.steps_without_observation

@@ -170,6 +170,7 @@ class LaplacianReconstructor:
         observed: np.ndarray,
         climatology: np.ndarray | None = None,
         initial_last: np.ndarray | None = None,
+        eval_steps: np.ndarray | None = None,
     ) -> ReconResult:
         """沿时间重建整条轨迹。
 
@@ -178,6 +179,9 @@ class LaplacianReconstructor:
         observed    : (T, N) 本轮是否被选中
         climatology : (T, N) 气候态先验，prior 为 climatology/blend 时必需
         initial_last: (N,)  区间开始前最后一次有效观测，用于 blend 的初值
+        eval_steps  : 只在这些时刻求解（仍逐步更新历史状态）。
+                      仅对 blend / climatology / last_observed 有效；
+                      persistence / ewma 依赖上一步估计值，不能用跳步。
         """
         values = np.asarray(values, dtype=np.float64)
         valid = np.asarray(valid, dtype=bool)
@@ -192,7 +196,13 @@ class LaplacianReconstructor:
                 raise ValueError("climatology 形状必须与 values 一致")
 
         steps, n_nodes = values.shape
-        estimates = np.empty((steps, n_nodes), dtype=np.float64)
+        eval_mask = np.ones(steps, dtype=bool)
+        if eval_steps is not None:
+            if self.config.prior in ("persistence", "ewma"):
+                raise ValueError("该先验依赖上一步估计值，不能只求解部分时刻")
+            eval_mask[:] = False
+            eval_mask[np.asarray(eval_steps, dtype=np.int64)] = True
+        estimates = np.full((steps, n_nodes), np.nan, dtype=np.float64)
         prior = np.zeros(n_nodes, dtype=np.float64)
         if initial_last is not None:
             prior = np.asarray(initial_last, dtype=np.float64).copy()
@@ -220,12 +230,15 @@ class LaplacianReconstructor:
             else:  # persistence
                 h = prior
 
-            x = self._solve(m, y, h)
-            estimates[t] = x
+            if eval_mask[t]:
+                x = self._solve(m, y, h)
+                estimates[t] = x
+            else:
+                x = None
 
             # 状态更新只使用当前已发生的观测；未选节点保持原状态、age+1。
             if self.config.prior == "persistence":
-                prior = x
+                prior = x if x is not None else prior
             elif self.config.prior == "last_observed":
                 prior = np.where(m, y, prior)
             elif self.config.prior == "ewma":

@@ -93,7 +93,7 @@ def subset_metrics(ds, recon, pool, subsets, steps, clim, initial_last):
         mask = np.zeros((valid.shape[0], n), dtype=bool)
         mask[:, [pool[j] for j in subset]] = True
         est = recon.trajectory(
-            values, valid, mask, climatology=clim, initial_last=initial_last
+            values, valid, mask, climatology=clim, initial_last=initial_last, eval_steps=steps
         ).estimates[steps]
         pred = denormalize(est, ds.scaler)
         for j, t in enumerate(steps):

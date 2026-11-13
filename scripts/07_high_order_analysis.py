@@ -281,7 +281,7 @@ def main(argv=None) -> int:
         if abs(r["i3"]["mean"]) >= min_tau and not (r["i3"]["ci95"][0] <= 0 <= r["i3"]["ci95"][1])
     ]
     if scale < min_tau:
-        label = "交互较弱（未检测到有实际意义的交互）"
+        label = "多数三阶交互幅度很小，存在极少数超过最低分析阈值的样本；尚未建立稳定性、可预测性或收益证据"
     elif not significant:
         label = "未检测到稳定的三阶互补证据"
     elif len(significant) < len(results) / 2:
