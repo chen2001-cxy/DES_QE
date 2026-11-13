@@ -1,5 +1,7 @@
 # DES_QE
 
+> **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
+
 资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。当前阶段已收尾。
 
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
