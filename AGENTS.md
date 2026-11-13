@@ -1,52 +1,57 @@
 # AGENTS.md — 项目运行与依赖约定
 
 本文件是给后续所有 agent / 协作者的硬约定，优先级高于各脚本里的示例命令。
+**第一阶段（截至 11-15）已收尾**，项目当前状态见第 0 节。
 
-## 1. 运行环境（固定，不要换）
+## 0. 当前状态（2026-11-13）
+
+| 项 | 状态 |
+| --- | --- |
+| 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
+| 代码 | `src/qe/` + `scripts/01–06`，无探索性分支 |
+| 数据 | `data_processed/metr_la_v2/` 已重建（配置 `af8e4319…`、参数 `2cdfd115…`、数据 `06eab3e7…`） |
+| 主线运行 | `full_06eab3e7_af8e4319_2cdfd115`（52 条、104 个文件） |
+| 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
+| 测试 | **49 passed + 2 skipped**（2 个 v1 对照测试因未带 v1 数据而跳过） |
+| 文档 | `docs/` 8 篇（00 01 02 03 09 15 20 21） |
+| 仓库 | 已推送 `https://github.com/chen2001-cxy/QES_QE`，`main` 与本地一致 |
+
+**不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
+把 `docs/history` 恢复回来。这些都已按问题定义清理过。
+
+## 1. 运行环境
 
 | 项目 | 值 |
 | --- | --- |
-| conda 环境 | 任意名（装 `requirements.txt` 即可） |
-| 解释器 | `conda run -n <你的环境名> python`（或激活后直接用 `python`） |
+| conda 环境 | 任意名（作者本机为 `des_qe314`）；装 `requirements.txt` 即可 |
 | Python | 3.14.10 |
-
-**本项目所有脚本、测试与后续实验都必须在这个环境里运行。**
-不要用 base 或其他环境跑本项目代码：`data_processed/metr_la/dataset_meta.json`
-记录的环境指纹是 `3.14.10 / numpy 2.5.4 / pandas 3.1.0`，换环境会破坏结果溯源。
-
-运行方式二选一：
+| 计算设备 | **纯 CPU**，不需要 CUDA；本阶段没有 torch 依赖 |
+| GPU | 当前流程用不到（矩阵仅 207×207，瓶颈是 Python 循环而非 FLOPs） |
 
 ```powershell
-# 方式 A：不激活，直接指定环境（推荐，脚本/CI 友好）
+# 方式 A：不激活，直接指定环境
 conda run -n <你的环境名> python scripts/01_check_data.py --dataset metr-la
 
-# 方式 B：激活后运行（中文输出建议先设编码）
+# 方式 B：激活后运行
 conda activate <你的环境名>
 $env:PYTHONIOENCODING = 'utf-8'
 python scripts/02_build_dataset.py --force
 ```
 
-⚠️ **Windows 上未激活环境时不要用裸 `python`**：PATH 里的 `python.exe` 可能是 Microsoft Store 占位符。
+⚠️ Windows 上未激活环境时不要用裸 `python`：PATH 里的 `python.exe` 可能是 Microsoft Store 占位符。
 
 ## 2. 依赖管理（硬规则）
 
 **动笔写新代码之前，先判断它是否需要当前环境没有的包。如果需要，停下来告诉用户，不要自己装。**
 
-提需求时必须一次性说明四件事：
-
-1. **包名 + 用途**：哪个脚本、哪个功能要用它；
-2. **为什么现有依赖不够**：优先考虑标准库或已装的 numpy / pandas / scipy / h5py 能否替代；
-3. **安装命令**：conda 优先，写明频道（这个环境的包来自 defaults 频道，见第 3 节）；
-4. **不装的替代方案**：能不能降级实现、代价是什么。
-
+提需求时一次性说明四件事：包名与用途、为什么现有依赖不够、安装命令、不装的替代方案。
 用户装好并确认后，再继续写代码 / 跑实验，并把新依赖补进 `requirements.txt`。
 
-**禁止**：
+**禁止**：自行 `pip install` / `conda install` / `conda create`；脚本里自动装包；
+静默换实现；为绕开缺包而降低实验口径。
 
-- 自行执行 `pip install` / `conda install` / `conda create`；
-- 在脚本里用 `subprocess` 装包，或 import 失败时自动安装；
-- 静默换实现（例如偷偷改用另一个库）而不告知；
-- 为了绕开缺包而修改既有产物或降低实验口径。
+**当前明确不需要**：torch、CUDA、qiskit、tables/PyTables、matplotlib、networkx。
+（第二阶段若引入经典高阶模型再讨论，见第 5 节。）
 
 ## 3. 当前已装依赖（2026-11-11 核对）
 
@@ -59,127 +64,122 @@ python scripts/02_build_dataset.py --force
 | PyYAML | 6.0.3 | 读 `configs/*.yaml` |
 | pytest | 9.1.1 | 测试 |
 
-校验一条命令是否齐全：
+校验：
 
 ```powershell
 conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,pytest;print(numpy.__version__,pandas.__version__,h5py.__version__,scipy.__version__,yaml.__version__,pytest.__version__)"
 ```
 
-**当前不需要**：torch、qiskit、tables/PyTables、matplotlib、networkx。
-（后续阶段若要引入 PQC、画图或 GNN，属于第 2 节的"新包需求"，必须先问。）
-
 ### 3.1 三方同步规则（硬规则）
 
-任何依赖变更（新增、删除、升级、降级）都必须**同时**改三处，缺一不可：
-
-1. **环境本身**：由用户执行安装；agent 只提供命令，不代跑（见第 2 节）；
-2. **本文件第 3 节的表格**：包名、精确版本、用途；
-3. **`requirements.txt`**：用 `==` 钉死精确版本，**不写 `>=` / `~=` 区间**。
-
-改完后用下面的命令核对，输出必须与本文件第 3 节的表格**逐个相等**：
-
-```powershell
-conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,pytest;print(f'numpy=={numpy.__version__} pandas=={pandas.__version__} h5py=={h5py.__version__} scipy=={scipy.__version__} PyYAML=={yaml.__version__} pytest=={pytest.__version__}')"
-```
-
-不一致时以**实际环境**为准，并立即回改本文件与 `requirements.txt`；不得只改一处就继续实验。
-升级依赖属于"换实验条件"，要按第 5 节的分叉登记要求留痕（改了什么、为什么、影响哪些数字）。
+任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt`（`==` 钉死，不写区间）。
+不一致时以实际环境为准，立即回改另两处。
 
 ## 4. 一个容易踩的坑
 
-`metr-la.h5`、`pems-bay.h5` 由 pandas 0.15 时代写出，**不能用 `pandas.read_hdf` 读**（现代 pandas 会抛
-`TypeError: a bytes-like object is required, not 'str'`）。`src/qe/io.py` 已按 HDF5 固定格式
-（`axis0` / `axis1` / `block0_values`）直读。不要通过降级 pandas 或安装 `tables` 来"修复"它。
+`metr-la.h5`、`pems-bay.h5` 由 pandas 0.15 时代写出，**不能用 `pandas.read_hdf` 读**；
+`src/qe/io.py` 已按 HDF5 固定格式（`axis0` / `axis1` / `block0_values`）直读。
+不要降级 pandas 或安装 `tables` 来"修复"。
 
-## 5. 项目进度门闸
+## 5. 项目进度与门闸
 
-- **第一阶段（截至 11-15）交付已完成**：可运行基线代码、第一组实验结果、数据协议与复现说明均已落盘；
-  正式结果在 `deliverables/stage1/`；测试 49 passed + 2 skipped（两个 v1 对照测试跳过）。
-- 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），**不得**写成"高阶互补不存在"；
-  严格验证与池规模/τ 敏感性属第二阶段（11/16 起）。
-- 接下来的工作按第二阶段计划：定量分析三节点及以上组合效用 → 经典高阶效用模型 →
-  4–6 比特 PQC V1 → 纠缠/非纠缠与容量匹配经典对照。
-  **以上均为第二阶段/后续内容，不纳入 11-15 第一阶段交付，也不作为当前验收条件。**
-- 执行顺序以该规划为准：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步，不要一次性把后面几步都做完。
-- 早先越界的 11.13 尝试归档在 `scratch/11.13_attempt/`，其中的代码与数字**未经批准不得恢复或引用**。
-- 涉及数据协议 / 重建器 / 选择策略的每个选择，都要在文档里登记成"可回滚的分叉"（备选、当前、证据、回滚命令）。
+- 第一阶段交付已完成：可运行基线、第一组结果、数据协议、复现说明；
+  正式结果在 `deliverables/stage1/`，测试 49 passed + 2 skipped。
+- 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
+  **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
+- 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
+  纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
+- 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
+- 早先越界的 11.13 尝试在 `scratch/11.13_attempt/`，其代码与数字**不得恢复或引用**。
+- 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
+
+### 5.1 什么改动需要重跑（避免无谓等待）
+
+| 改动 | 需要重跑 |
+| --- | --- |
+| `configs/metr_la_v2.yaml`（数据协议） | `02` → `03` → `04` → `06` |
+| `configs/experiment_la_v2.yaml`（重建器/选择） | `03` → `04` → `06`（`04` 会先因哈希不一致拒绝） |
+| `configs/combination.yaml` | 只重跑 `05` |
+| `src/qe/` 的 recon / select / metrics | 受影响的步骤 |
+| 文档、索引、README | **不需要** |
+
+全量耗时：`03` ≈ 24 min，`04` ≈ 13 min，`05` 全量 ≈ 52 min。仅改文档时不要动它们。
 
 ## 6. 运行报告约定
 
-每次运行脚本后，在回复里报告该步骤的**耗时**与关键中间量，让用户能判断"正常慢"还是"卡住"：
+每次运行脚本后，报告耗时与关键中间量：
 
-- 单条命令：给出实测秒数（脚本自带计时，或 PowerShell `Measure-Command`）；
-- 整批实验：给出总耗时、单次平均、最慢的一档；
-- 某步比历史慢一倍以上时，先查线程数/环境，再继续，不要静默等待。
+- 单条命令：实测秒数；
+- 整批实验：总耗时、单次平均、最慢一档；
+- 比历史慢一倍以上时，先查环境与负载，再继续。
 
-## 7. 分叉优先：两种方案都说得通时，先并行试，再选
+## 7. 分叉优先
 
-不要在没有证据时二选一。遇到真正含糊的选择（评价口径、标准化、时间先验、贪心权重、输出策略等）：
+真正含糊的选择（评价口径、标准化、时间先验、贪心权重、输出策略）先并行试两条分支：
+配置加开关 → 同数据同评价各跑一遍 → 写差异表 → 证据定主线 → 另一条登记进 `docs/03` 作消融。
+如果差异小于噪声，就写"当前数据无法区分"，不要假装选出更优。
 
-1. 在配置里加开关，让两条分支都能跑；
-2. 用**同一份数据、同一套评价、同一预算**各跑一遍；
-3. 把差异写成可比较的表（不只看均值，也看最差档、稳定性、成本）；
-4. 用证据定主线，另一条保留为消融/对照，并登记进 `docs/03`；
-5. 如果两条差异小于噪声（例如小于种子标准差），就写"当前数据无法区分"，不要假装选出了更优。
-
-只有在"差异可能改变结论"时才开分叉，纯实现细节不必。
+> 注意：阶段收尾时**已删除**探性的变异性分支（`raw` / `interval_normalized`）与 `04b` 脚本，
+> 因为问题定义未登记它们。新增分支前先确认用户与问题定义允许。
 
 ## 8. GitHub 工程结构
-
-上传前按下面的结构与取舍执行；**不要**把原始数据或大体积产物提交进仓库。
 
 ### 8.1 需要提交
 
 ```text
 DES_QE/
-├─ README.md               # 项目定位、进度、快速开始、边界声明
-├─ AGENTS.md               # 本文件：环境、依赖、门闸、仓库结构
-├─ requirements.txt        # 精确钉死的依赖版本
-├─ pytest.ini              # testpaths = tests，避免误收集归档
-├─ .gitignore
-├─ configs/                # 5 个 YAML + README（主协议/主实验/分析/v1 对照）
-├─ docs/                   # 索引、协议、决策、台账、结果、报告、阅读路线
+├─ README.md  AGENTS.md  requirements.txt  pytest.ini  .gitignore
+├─ configs/                # 5 个 YAML + README
+├─ docs/                   # 8 篇：00 01 02 03 09 15 20 21
 ├─ reports/                # 当前结果（JSON/CSV）+ README
 ├─ scripts/                # 实验主链 01–06
-├─ tools/                  # md_to_docx.py 等辅助工具
-├─ src/qe/                 # 库代码（io/graph/splits/recon/select/metrics/registry…）
+├─ tools/                  # md_to_docx.py
+├─ src/qe/                 # 库代码
 ├─ tests/                  # 51 个测试
-└─ deliverables/stage1/    # 最终 DOCX + PDF + MANIFEST
+├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
+└─ data_processed/README.md + metr_la_v2 数组/元数据 + 主线运行（约 44 MB）
 ```
-
-`data_processed/metr_la_v2/` 的数组、元数据、`runs/recon_fit/{params.json,climatology.npy}`
-与主线运行 `runs/baselines/full_06eab3e7_af8e4319_2cdfd115/` **随仓库提交**（合计约 44 MB），
-保证下载后装好环境即可直接跑 `06`、`05 --smoke` 与测试；只有 v1 对照、旧运行与消融轨迹不提交。
 
 ### 8.2 不提交
 
-| 路径 | 原因 | 处理 |
-| --- | --- | --- |
-| `data/*.h5`、`data/sensor_graph/*.pkl`、`*.csv` | 原始数据 ~192 MB，外部公开可下载 | 已在 `.gitignore` |
-| `data_processed/metr_la/**`（v1 对照） | 旧协议，体积大 | 忽略 |
-| `scratch/` | 已废弃的越界尝试，仅供本地审计 | 忽略；如需公开，先确认不含误引用 |
-| `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/` | 缓存 | 已忽略 |
-| `.idea/`、`tmp/` | IDE 配置与临时目录 | 忽略 |
+| 路径 | 原因 |
+| --- | --- |
+| `data/*.h5`、`data/sensor_graph/*` | 原始数据 ~192 MB |
+| `data_processed/metr_la/**`（v1 对照） | 旧协议，体积大 |
+| `scratch/` | 越界尝试留档 |
+| `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/`、`tmp/` | 缓存与临时 |
+| `.idea/` | IDE 配置 |
 
-### 8.3 首次上传检查清单
+### 8.3 上传检查清单
 
-1. `git status` 中**不出现** `data/*.h5`、`data/sensor_graph/*`、v1 对照、旧运行/消融轨迹、`scratch/`、缓存；
-2. `README.md` 的快速开始用固定 conda 环境（`conda activate <你的环境名>` 或 `conda run -n <你的环境名> python`）；
-3. `docs/00-索引.md` 与 `docs/` 实际文件一致；
-4. `reports/README.md` 标明哪些结果是当前、哪些是 legacy/superseded；
-5. `pytest -q -p no:cacheprovider`：49 passed + 2 skipped；
-6. 提交前确认文档中没有硬编码的本机绝对路径（统一用 `conda run -n <你的环境名> python`）；
+1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
+2. `docs/00-索引.md` 与 `docs/` 实际 8 篇一致；
+3. `pytest -q -p no:cacheprovider` 为 49 passed + 2 skipped；
+4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
-### 8.4 建议命令
+### 8.4 推送
 
-仓库已初始化并推送到 `https://github.com/chen2001-cxy/QES_QE`（默认分支 `main`）。
-后续更新：
+仓库已推送到 `https://github.com/chen2001-cxy/QES_QE`（`main`）。
+本机沙箱内 `git push` 会因 ssh 管道被拦而失败（`couldn't create signal pipe`），
+需在普通 PowerShell 中执行，或让 agent 以完整权限运行。
 
-```powershell
-git add -A
-git commit -m "描述这次改动"
-git push
-```
+## 9. 本机沙箱与工具约束（2026-11-13 记录）
 
-首次推送时若遇到 `couldn't create signal pipe`，说明当前 shell 被沙箱限制，需在普通 PowerShell 中执行。
-原始 h5 与 v1 对照不随仓库发布；需要重建数据时自行下载 METR-LA 放入 `data/`。
+- **workspace-write 依赖固定临时目录**：`C:\Users\cxy\AppData\Local\Temp\dsh-5hp7tK`。
+  该目录被清理后，沙箱后端会报 `--temp is not an existing directory`，所有命令只能走完整权限。
+  处理：重新创建该目录即可；DSH 重启后若换了新名字，按报错路径创建。
+- **LibreOffice 导出/渲染**需要写临时目录，在 workspace-write 下可能 `EPERM`，
+  必要时用完整权限执行 `node <libreoffice-kit cli> convert/render`。
+- **`tools/md_to_docx.py`** 必须显式给 `--src` 与 `--dst`（默认值已移除）。
+  公式以 Cambria Math 文本呈现：尝试生成 OMML 原生公式时 LibreOffice 渲染为空白，
+  因此改用文本公式；若必须原生公式对象，在 Word 中手动插入 Equation 或安装 pandoc。
+- **报告排版约定**：表格设 `cantSplit` + 首行重复 + 单元格 keep-with-next；
+  列表用手动编号（每节从 1 开始）；不在第一阶段报告里安排后续阶段路线。
+
+## 10. 文档与交付物维护
+
+- `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
+  需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
+- `docs/15` 是一页速览，`docs/20` 是全项目导读，`docs/21` 是代码阅读路线，三者与代码同步更新。
+- `reports/README.md` 只列当前结果；不要再建 `archive/`。
+- 交付物只放 `deliverables/stage1/`，不要把 README、AGENTS、requirements 复制进去。
