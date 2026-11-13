@@ -15,5 +15,6 @@
 | `09_set_cache_full_*.npz` | `09_build_set_cache.py` | 方案 C 集合效用缓存（float64） |
 | `10_sets_c2_*.json` | `10_train_sets.py` | 方案 C 修正后训练与选择指标 |
 | `10_sets_c2_prefix_*.json` | （git 恢复） | 修正前记录，仅作对照 |
+| `10b` | `10b_ridge_recompute.py` | 更新写回 `10_sets_c2_*.json`：二阶系数、逐日/配对汇总 |
 
 不再有 `archive/` 目录与消融分支结果；所有方法按问题定义登记。

@@ -20,7 +20,9 @@ import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
 from qe import io as qe_io  # noqa: E402
+from qe.set_ridge import fit_ridge, predict as ridge_predict, set_features  # noqa: E402
 from qe.sets_model import AdditiveSet, DeepSets  # noqa: E402
+from qe.sets_scaling import fit_label_scale, from_scaled, to_scaled  # noqa: E402
 
 
 def load_cache(path: Path) -> dict:
@@ -46,29 +48,6 @@ def standardize(train: np.ndarray, others: list[np.ndarray]):
     std = train.std(axis=0, keepdims=True)
     std[std < 1e-8] = 1.0
     return [(x - mean) / std for x in [train] + others]
-
-
-def set_features(z: np.ndarray, masks: np.ndarray, ctx: np.ndarray) -> np.ndarray:
-    """每个集合一行：sum z_i、sum_{i<j}(z_i+z_j)、sum_{i<j}|z_i-z_j|，外加 ctx。"""
-    n_sets, n_nodes, f = masks.shape[0], masks.shape[1], z.shape[1]
-    out = np.zeros((n_sets, 3 * f + ctx.size), dtype=np.float64)
-    zi = z[None, :, :] * masks[:, :, None]
-    out[:, :f] = zi.sum(axis=1)
-    for i in range(n_nodes):
-        for j in range(i + 1, n_nodes):
-            pair = masks[:, i] & masks[:, j]
-            if not pair.any():
-                continue
-            out[pair, f:2 * f] += z[i] + z[j]
-            out[pair, 2 * f:3 * f] += np.abs(z[i] - z[j])
-    out[:, 3 * f:] = ctx
-    return out - out[0:1]  # 相对空集的差分，保证 Δf(∅)=0
-
-
-def ridge_fit(X: np.ndarray, y: np.ndarray, alpha: float) -> np.ndarray:
-    n, d = X.shape
-    A = X.T @ X + alpha * np.eye(d)
-    return np.linalg.solve(A, X.T @ y)
 
 
 def metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
@@ -122,7 +101,7 @@ def main(argv=None) -> int:
     z_std = z[tr].std(axis=(0, 1), keepdims=True)
     z_std[z_std < 1e-8] = 1.0
     zs = (z - z_mean) / z_std
-    label_scale = labels[tr].std() + 1e-8
+    label_scale = fit_label_scale(labels[tr])
 
     seeds = args.seed or [0, 1, 2]
     results = {"models": {}, "split": {"train": int(tr.sum()), "val": int(va.sum()), "eval": int(te.sum())},
@@ -134,7 +113,7 @@ def main(argv=None) -> int:
                    "script": qe_io.sha256_file(Path(__file__)),
                    "sets_model": qe_io.sha256_file(ROOT / "src/qe/sets_model.py"),
                },
-               "weights": {}}
+               "weights": {}, "ridge_model": {}}
     t0 = time.time()
 
     for model_name in ("deepset", "additive", "ridge2"):
@@ -154,7 +133,7 @@ def main(argv=None) -> int:
                         idx = perm[start:start + args.batch_contexts]
                         zz = torch.tensor(zs[idx], dtype=torch.float32, device=args.device)
                         mm = torch.tensor(masks[idx], dtype=torch.bool, device=args.device)
-                        yy = torch.tensor(labels[idx] / label_scale, dtype=torch.float32, device=args.device)
+                        yy = torch.tensor(to_scaled(labels[idx], label_scale), dtype=torch.float32, device=args.device)
                         b, s = len(idx), labels.shape[1]
                         zf = zz.repeat_interleave(s, dim=0)
                         mf = mm.reshape(b * s, -1)
@@ -169,7 +148,7 @@ def main(argv=None) -> int:
                         pred = model(zz.repeat_interleave(labels.shape[1], 0),
                                      zz.mean(dim=1).repeat_interleave(labels.shape[1], 0),
                                      mm.reshape(-1, z.shape[1])).reshape(len(idx), -1).cpu().numpy()
-                    val_mae = float(np.abs(pred * label_scale - labels[idx]).mean())
+                    val_mae = float(np.abs(from_scaled(pred, label_scale) - labels[idx]).mean())
                     if val_mae < best["mae"]:
                         best = {"mae": val_mae, "state": {k: v.clone() for k, v in model.state_dict().items()}}
                 model.load_state_dict(best["state"])
@@ -181,19 +160,15 @@ def main(argv=None) -> int:
                     pred = model(zz.repeat_interleave(labels.shape[1], 0),
                                  zz.mean(dim=1).repeat_interleave(labels.shape[1], 0),
                                  mm.reshape(-1, z.shape[1])).reshape(len(idx), -1).cpu().numpy()
-                pred = pred * label_scale
+                pred = from_scaled(pred, label_scale)
                 weights_snapshot = {k: v.detach().cpu().numpy().tolist()
                                     for k, v in model.state_dict().items()}
                 del model
             else:
                 Xtr = np.stack([set_features(zs[i], masks[i], ctx[i]) for i in np.where(tr)[0]])
                 Xte = np.stack([set_features(zs[i], masks[i], ctx[i]) for i in np.where(te)[0]])
-                x_mean = Xtr.reshape(-1, Xtr.shape[-1]).mean(axis=0, keepdims=True)
-                x_std = Xtr.reshape(-1, Xtr.shape[-1]).std(axis=0, keepdims=True)
-                x_std[x_std < 1e-8] = 1.0
-                w = ridge_fit((Xtr.reshape(-1, Xtr.shape[-1]) - x_mean) / x_std,
-                              labels[tr].reshape(-1), alpha=1.0)
-                pred = (((Xte.reshape(-1, Xte.shape[-1]) - x_mean) / x_std) @ w).reshape(len(np.where(te)[0]), -1)
+                ridge_model = fit_ridge(Xtr.reshape(-1, Xtr.shape[-1]), labels[tr].reshape(-1), alpha=1.0)
+                pred = ridge_predict(Xte.reshape(-1, Xte.shape[-1]), ridge_model).reshape(len(np.where(te)[0]), -1)
 
             te_idx = np.where(te)[0]
             m = metrics(labels[te_idx].ravel(), pred.ravel())
@@ -206,6 +181,10 @@ def main(argv=None) -> int:
             results["models"][model_name].append(m)
             if model_name != "ridge2":
                 results["weights"][f"{model_name}_seed{seed}"] = weights_snapshot
+            else:
+                results["ridge_model"] = {"alpha": ridge_model["alpha"],
+                                          "scale": ridge_model["scale"].tolist(),
+                                          "w": ridge_model["w"].tolist()}
             print(f"{model_name:<9} seed={seed} MAE={m['mae']:.4f} RMSE={m['rmse']:.4f}")
 
     results["seconds"] = round(time.time() - t0, 1)

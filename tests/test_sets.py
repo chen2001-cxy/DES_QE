@@ -90,16 +90,17 @@ def test_empty_set_zero_after_label_scaling() -> None:
     """标签只除以尺度、不减均值：空集经模型与还原后仍严格为 0。"""
     torch = pytest.importorskip("torch")
     from qe.sets_model import AdditiveSet, DeepSets
+    from qe.sets_scaling import fit_label_scale, from_scaled
 
     torch.manual_seed(0)
     z = torch.randn(1, 10, 16)
     ctx = torch.randn(1, 3)
     empty = torch.zeros(1, 10)
-    scale = 0.37
+    scale = fit_label_scale((torch.randn(40) * 0.3 + 0.5).numpy())
     for model in (DeepSets(16, 3, 32), AdditiveSet(16, 3, 32)):
         model.eval()
         with torch.no_grad():
-            out = model(z, ctx, empty) * scale
+            out = from_scaled(model(z, ctx, empty), scale)
             assert torch.allclose(out, torch.zeros_like(out), atol=1e-6)
 
 
@@ -119,25 +120,50 @@ def test_additive_is_sum_of_node_contributions() -> None:
         assert torch.allclose(total, parts, atol=1e-5)
 
 
-def test_ridge_recovers_known_first_and_second_order() -> None:
-    """已知一阶/二阶系数的合成效用：Δf 回归应能恢复（容差 1e-8）。"""
-    rng = np.random.default_rng(0)
-    z = rng.normal(size=(10, 3))
-    # 构造 20 个集合的特征：sum z_i 与 sum_{i<j}(z_i+z_j) 的真实系数
-    w_true = np.array([0.5, -0.2, 0.1, 0.3, -0.4, 0.2])
-    rows, targets = [], []
-    for _ in range(50):
-        idx = rng.choice(10, size=rng.integers(1, 4), replace=False)
-        m = np.zeros(10); m[idx] = 1
-        f = np.zeros(6)
-        f[:3] = (z * m[:, None]).sum(axis=0)
-        for i in idx:
-            for j in idx:
-                if i < j:
-                    f[3:] += z[i] + z[j]
-        rows.append(f); targets.append(f @ w_true)
-    X = np.array(rows); y = np.array(targets)
-    # 差分特征（空集为 0）
-    dX = X - X[0:1] * 0
-    w = np.linalg.solve(dX.T @ dX + 1e-10 * np.eye(6), dX.T @ y)
-    assert np.allclose(w, w_true, atol=1e-6)
+def test_ridge_pipeline_empty_zero_and_recovery() -> None:
+    """走生产流程：特征构造→缩放→拟合→预测；空集为 0，且能恢复非零均值效用。"""
+    from qe.set_ridge import fit_ridge, predict, set_features
+
+    rng = np.random.default_rng(2)
+    n, f = 8, 4
+    z = rng.normal(size=(n, f))
+    nodes = np.array([
+        [1, 0, 0, 0, 0, 0, 0, 0],
+        [0, 1, 0, 0, 0, 0, 0, 0],
+        [1, 1, 0, 0, 0, 0, 0, 0],
+        [0, 0, 1, 1, 0, 0, 0, 0],
+        [1, 1, 1, 0, 0, 0, 0, 0],
+        [1, 0, 1, 1, 0, 0, 0, 0],
+    ], dtype=bool)
+    masks = np.vstack([np.zeros((1, n), dtype=bool), nodes])  # 第 0 行为空集
+    ctx = np.array([0.3, -0.2, 1.1])
+    X = set_features(z, masks, ctx)
+
+    w_true = rng.normal(scale=0.1, size=X.shape[1])
+    y = 0.4 + X @ w_true           # 标签均值非零
+    model = fit_ridge(X, y, alpha=1e-10)
+    pred = predict(X, model)
+
+    assert abs(float(pred[0])) < 1e-8
+    assert np.allclose(pred[1:], y[1:], atol=1e-6)
+    assert abs(float(y.mean()) - 0.4) > 1e-3
+
+
+def test_deepset_end_to_end_scaling_keeps_empty_zero() -> None:
+    """接通生产缩放接口：to_scaled → 模型 → from_scaled，空集仍为 0。"""
+    torch = pytest.importorskip("torch")
+    from qe.sets_model import AdditiveSet, DeepSets
+    from qe.sets_scaling import fit_label_scale, from_scaled, to_scaled
+
+    torch.manual_seed(0)
+    y = torch.randn(50) * 0.3 + 0.4
+    scale = fit_label_scale(y.numpy())
+    z = torch.randn(1, 10, 16)
+    c = torch.randn(1, 3)
+    empty = torch.zeros(1, 10)
+    for model in (DeepSets(16, 3, 32), AdditiveSet(16, 3, 32)):
+        model.eval()
+        with torch.no_grad():
+            out = from_scaled(model(z, c, empty), scale)
+            assert abs(float(out)) < 1e-6
+    assert abs(float(to_scaled(y, scale).mean())) > 0.1
