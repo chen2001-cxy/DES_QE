@@ -1,7 +1,7 @@
 {
   "posthoc_for": "08_shared_history_full_f0603f42_cd5bfabf_o3_t12_h2030.json",
   "posthoc_for_sha256": "2d5a5c929ea52d3bb5bca47d4eaedf63a84938cdfe7c1355279015ce4268eac5",
-  "associated_commit": "5470a35b0ac345b318358940325b3a36a4bdca55",
-  "note": "事后关联：该产物运行时未记录 script_sha256/code_identity，本记录用于补充代码身份，不代表原始运行元数据。",
+  "associated_commit": "5470a35",
+  "note": "事后关联：关联对象为提交 5470a35 中的该路径，不是当前工作区同名文件（同名路径已被带身份的新产物替换）。本记录仅用于补充代码身份，不代表原始运行元数据。",
   "script_sha256": "5e952ceb63ecfd451d7d80577a794f2479333131de7cc713cab10a592094f92b"
 }

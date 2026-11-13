@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from qe.combine import day_block_bootstrap, decomposition_table, marginal, mobius  # noqa: E402
+from qe.combine import day_block_bootstrap, decomposition_table, interaction_conclusion, marginal, mobius  # noqa: E402
 
 NODES = [0, 1, 2, 3]
 A = {i: 0.5 + 0.1 * i for i in NODES}
@@ -95,3 +95,12 @@ def test_day_block_bootstrap_matches_bruteforce() -> None:
         pick = rng2.integers(0, len(unique), size=len(unique))
         brute.append(float(np.concatenate([buckets[i] for i in pick]).mean()))
     assert np.allclose(fast, brute)
+
+
+def test_interaction_conclusion_uses_counts_not_ratios() -> None:
+    # 1/3000 超阈 → 弱；比例为 0.00033，若用比例×总数反推可能舍入为 0
+    label = interaction_conclusion([1], [3000], 0.001, [])
+    assert "1/3000" in label
+    assert interaction_conclusion([0], [3000], 0.001, []) .startswith("在最小阈值")
+    assert "不存在" not in interaction_conclusion([0], [3000], 0.001, [])
+    assert interaction_conclusion([10], [100], 0.001, ["a", "b"]) == "多个池中方向稳定，具备后续实验依据（仍需新数据确认）"

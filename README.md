@@ -40,7 +40,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 python scripts/06_bootstrap_stats.py          # 读现成主线结果，<1 s
 python scripts/05_combination_utility.py --smoke
-python -m pytest -q -p no:cacheprovider       # 61 passed + 2 skipped（v1 对照不随仓库发布）
+python -m pytest -q -p no:cacheprovider       # 62 passed + 2 skipped（v1 对照不随仓库发布）
 ```
 
 ### 从原始数据重建（需要 `data/` 中的 h5）

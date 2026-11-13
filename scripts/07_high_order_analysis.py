@@ -259,6 +259,8 @@ def main(argv=None) -> int:
                 "max_abs": float(np.abs(i3_flat).max()),
                 "ci95": ci,
                 "share_over": share,
+                "over_counts": {str(t): int((abs_i3 > t).sum()) for t in thresholds},
+                "n": int(i3_flat.size),
                 "relative_share": rel_share,
                 "by_state": by_state,
             },
@@ -282,23 +284,18 @@ def main(argv=None) -> int:
     # 结论分类
     # 结论规则：用实际超阈计数决定措辞，不把结论写死
     min_tau = min(float(t) for t in cfg.get("thresholds", [0.001]))
-    over = sum(int(r["i3"]["share_over"].get(str(min_tau), 0) * r["i3"]["n"]) for r in results.values())
+    over = sum(int(r["i3"]["over_counts"].get(str(min_tau), 0)) for r in results.values())
     total = sum(int(r["i3"]["n"]) for r in results.values())
     significant = [
         n for n, r in results.items()
         if abs(r["i3"]["mean"]) >= min_tau and not (r["i3"]["ci95"][0] <= 0 <= r["i3"]["ci95"][1])
     ]
-    if over == 0:
-        label = f"在最小阈值 {min_tau} 下未检出超阈三阶交互"
-    elif over / max(total, 1) < 1e-2:
-        label = (f"多数三阶交互幅度很小；在最小阈值 {min_tau} 下仅 {over}/{total} 个样本超阈，"
-                 "尚未建立稳定性、可预测性或收益证据")
-    elif not significant:
-        label = "存在超阈样本，但未检测到稳定的三阶互补证据"
-    elif len(significant) < len(results) / 2:
-        label = "存在局部或状态条件化的候选高阶效应"
-    else:
-        label = "多个池中方向稳定，具备后续实验依据（仍需新数据确认）"
+    label = combine.interaction_conclusion(
+        [int(r["i3"]["over_counts"].get(str(min_tau), 0)) for r in results.values()],
+        [int(r["i3"]["n"]) for r in results.values()],
+        min_tau,
+        significant,
+    )
 
     payload = {
         "stage": "第一阶段补充分析（方案 A/B）",

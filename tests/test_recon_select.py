@@ -255,12 +255,25 @@ def test_cholesky_cache_evicts_beyond_capacity() -> None:
     lap = np.eye(n) * 2.0 - np.eye(n, k=1) - np.eye(n, k=-1)
     recon = LaplacianReconstructor(lap, ReconConfig(prior="blend", alpha=0.1, beta=0.5))
     rng = np.random.default_rng(3)
-    for _ in range(40):
-        observed = rng.random(n) > 0.5
+    masks = []
+    for value in range(40):
+        observed = np.array([(value >> bit) & 1 for bit in range(n)], dtype=bool)
+        masks.append(observed)
         recon._solve(observed, rng.normal(size=n), rng.normal(size=n))
-    assert len(recon._factor_cache) <= 32
-    assert recon.cache_misses >= 1
-
+    keys = [np.packbits(m).tobytes() for m in masks]
+    assert len(set(k for k in keys)) == 40
+    assert len(recon._factor_cache) == 32
+    # 最早且未再访问的 8 个已被淘汰，后 32 个仍在
+    assert all(k not in recon._factor_cache for k in keys[:8])
+    assert all(k in recon._factor_cache for k in keys[8:])
+    # 重新访问被淘汰项 → 增加一次 miss
+    misses_before = recon.cache_misses
+    recon._solve(masks[0], rng.normal(size=n), rng.normal(size=n))
+    assert recon.cache_misses == misses_before + 1
+    # 命中会刷新最近使用顺序：访问 keys[8] 后，最早项变为 keys[9]
+    recon._solve(masks[8], rng.normal(size=n), rng.normal(size=n))
+    recon._solve(masks[1], rng.normal(size=n), rng.normal(size=n))  # 新掩码，触发淘汰
+    assert keys[8] in recon._factor_cache
 
 def test_selective_eval_with_invalid_steps_and_empty_set() -> None:
     import numpy as np
