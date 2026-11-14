@@ -279,3 +279,19 @@ def test_config_hash_ignores_line_endings() -> None:
     finally:
         lf.unlink(missing_ok=True)
         crlf.unlink(missing_ok=True)
+
+
+def test_artifact_hash_uses_normalized_text() -> None:
+    """文本产物按换行归一化哈希；写入端与校验端必须使用同一函数。"""
+    from qe.io import sha256_artifact, sha256_file, sha256_file_normalized
+
+    root = Path(__file__).resolve().parents[1]
+    tmp = root / "tmp"
+    tmp.mkdir(exist_ok=True)
+    target = tmp / "_artifact_lf.json"
+    try:
+        target.write_bytes(b'{"a": 1}\n')
+        assert sha256_artifact(target) == sha256_file_normalized(target)
+        assert sha256_artifact(target) != sha256_file(target)
+    finally:
+        target.unlink(missing_ok=True)

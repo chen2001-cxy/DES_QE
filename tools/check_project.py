@@ -20,7 +20,7 @@ ROOT_FILES = {
 }
 REQUIRED_DIRS = ["configs", "docs", "reports", "scripts", "src", "tests", "tools", "deliverables/stage1"]
 DOCS_ROOT = {"00-索引.md", "01-数据核验报告.md", "02-预处理与交接说明.md", "03-分叉决策登记表.md", "09-状态台账.md", "STRUCTURE.md"}
-DOCS_GUIDES = {"20-项目导读.md", "21-代码阅读路线.md", "22-环境统一与迁移记录.md"}
+DOCS_GUIDES = {"20-项目导读.md", "21-代码阅读路线.md", "22-环境统一与迁移记录.md", "23-统一环境全量复跑核验.md"}
 DOCS_STAGE1 = {"29-第一阶段整体实验报告.md"}
 FORBIDDEN_TRACKED = [
     re.compile(r"^data/.*\.(h5|pkl|csv|txt)$"),

@@ -21,7 +21,7 @@
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
-| 测试 | **71 passed + 2 skipped**（统一环境 `des_qe_ds`；v1 对照无数据跳过） |
+| 测试 | **72 passed + 2 skipped**（统一环境 `des_qe_ds`；v1 对照无数据跳过） |
 | 文档 | 根目录 6 篇（含索引与结构说明）、`guides/` 2 篇、`stage1/` 1 篇（29 号整体报告）、`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -105,7 +105,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
 ## 5. 项目进度与门闸
 
 - 第一阶段交付已完成：可运行基线、第一组结果、数据协议、复现说明；
-  正式结果在 `deliverables/stage1/`，测试 71 passed + 2 skipped。
+  正式结果在 `deliverables/stage1/`，测试 72 passed + 2 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
@@ -210,7 +210,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 71 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 72 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
@@ -238,7 +238,7 @@ DES_QE/
 
 - `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
   需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
-- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22 环境迁移记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
+- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22/23 环境记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
 - `reports/README.md` 只列当前结果；不要再建 `archive/`。
 - 总流程图 PNG 位于 `docs/assets/stage1/DES_QE_项目总流程.png`，与项目导读中的总流程对应；流程调整时同步图片与 Mermaid 源。
 - 第一阶段交付物只放 `deliverables/stage1/`，不要把根 README、AGENTS、requirements 复制进去；该目录自己的 MANIFEST 是交付清单，应保留。

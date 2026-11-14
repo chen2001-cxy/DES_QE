@@ -60,7 +60,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 71 passed + 2 skipped
+python -m pytest -q -p no:cacheprovider              # 72 passed + 2 skipped
 ```
 
 全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
@@ -123,6 +123,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 状态台账：`docs/09-状态台账.md`
 - 项目导读 / 代码阅读路线：`docs/guides/20-项目导读.md`、`docs/guides/21-代码阅读路线.md`
 - 环境迁移：`docs/guides/22-环境统一与迁移记录.md`
+- 全量复跑核验：`docs/guides/23-统一环境全量复跑核验.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
 
 ## 7. 常见问题

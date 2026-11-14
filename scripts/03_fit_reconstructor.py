@@ -96,7 +96,7 @@ def archive_previous(fit_dir: Path, config_path: Path, runs_root: Path) -> dict 
         files.append({
             "name": name,
             "bytes": int((dest / name).stat().st_size),
-            "sha256": qe_io.sha256_file(dest / name),
+            "sha256": qe_io.sha256_artifact(dest / name),
         })
 
     copy_into("params.json", params)

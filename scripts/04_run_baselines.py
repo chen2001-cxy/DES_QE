@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
         "per_run_files": [
             {
                 "file": name,
-                "sha256": qe_io.sha256_file(out_dir / name),
+                "sha256": qe_io.sha256_artifact(out_dir / name),
                 "bytes": int((out_dir / name).stat().st_size),
             }
             for name in sorted(
