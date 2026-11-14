@@ -238,7 +238,7 @@ DES_QE/
 
 - `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
   需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
-- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22/23 环境记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
+- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22/23/24 环境与交接记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
 - `reports/README.md` 只列当前结果；不要再建 `archive/`。
 - 总流程图 PNG 位于 `docs/assets/stage1/DES_QE_项目总流程.png`，与项目导读中的总流程对应；流程调整时同步图片与 Mermaid 源。
 - 第一阶段交付物只放 `deliverables/stage1/`，不要把根 README、AGENTS、requirements 复制进去；该目录自己的 MANIFEST 是交付清单，应保留。

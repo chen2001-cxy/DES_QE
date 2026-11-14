@@ -124,6 +124,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 项目导读 / 代码阅读路线：`docs/guides/20-项目导读.md`、`docs/guides/21-代码阅读路线.md`
 - 环境迁移：`docs/guides/22-环境统一与迁移记录.md`
 - 全量复跑核验：`docs/guides/23-统一环境全量复跑核验.md`
+- 第二阶段交接：`docs/guides/24-第二阶段交接.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
 
 ## 7. 常见问题
