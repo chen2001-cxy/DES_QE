@@ -32,3 +32,6 @@ tmp_*
 # IDE
 .idea/
 docs/_local/
+
+# 第二阶段尝试区：输出不入库，脚本与说明可入库
+stage2/out/
