@@ -11,6 +11,7 @@ venv/
 
 # 原始数据不纳入版本管理（体积大、来自外部发布）
 data/*.h5
+data/intel_lab/
 data/sensor_graph/*.pkl
 data/sensor_graph/*.csv
 data/sensor_graph/*.txt

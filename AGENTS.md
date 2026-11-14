@@ -20,6 +20,7 @@
 | 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；分组见 `scripts/README.md` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
+| 第二数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；未解压、未清洗、未参与实验；登记见 `docs/stage2/` |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
 | 测试 | **72 passed + 2 skipped**（统一环境 `des_qe_ds`；v1 对照无数据跳过） |
@@ -205,6 +206,7 @@ DES_QE/
 | 路径 | 原因 |
 | --- | --- |
 | `data/*.h5`、`data/sensor_graph/*` | 原始数据 ~192 MB |
+| `data/intel_lab/` | 外部原始数据 34 MB；已加入 `.gitignore`，不得手工加入提交 |
 | `data_processed/metr_la/**`（v1 对照） | 旧协议，体积大 |
 | `scratch/` | 越界尝试留档 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/`、`tmp/` | 缓存与临时 |
