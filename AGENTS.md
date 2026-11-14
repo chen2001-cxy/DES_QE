@@ -220,11 +220,38 @@ DES_QE/
 ### 8.4 推送
 
 仓库已推送到 `https://github.com/chen2001-cxy/DES_QE`（`main`）。
-本机沙箱内 `git push` 会因 ssh 管道被拦而失败（`couldn't create signal pipe`），
-需在普通 PowerShell 中执行，或让 agent 以完整权限运行。
+本机沙箱内 `git push` / `git fetch` 走 SSH 会因命名管道被拦而失败（`couldn't create signal pipe`），
+原因、处理顺序与四种通道见 §9.1。
 **推送前必须先看第 11 节：默认只本地提交，上传需用户明确授权。**
 
 ## 9. 本机沙箱与工具约束（2026-11-13 记录）
+
+### 9.1 ssh 推送被沙箱拦截（2026-11-14 复核）
+
+现象（`git push`、`git fetch`、`git ls-remote` 走 SSH 时都会立刻失败）：
+
+```text
+ssh.exe: *** fatal error - couldn't create signal pipe, Win32 error 5
+fatal: Could not read from remote repository.
+```
+
+原因：Windows OpenSSH 启动时需要创建命名管道（signal pipe），而 workspace-write / read-only 沙箱禁止
+`CreateNamedPipe`；与密钥、网络、仓库权限无关。**只读的 `ls-remote` 同样失败**，可用它把这类故障与鉴权失败区分开。
+
+处理顺序（默认只用前两条，按最小授权原则）：
+
+1. **单条命令提权**：把这一条 `git push` 以完整权限重跑，随后在同一权限下 `git ls-remote origin main`
+   核对哈希。审批可见、作用范围最小，是 agent 场景的默认做法。
+2. **用户在普通 PowerShell 执行**：`git push origin main`。零权限变换，最稳。
+3. **改走 HTTPS + 个人访问令牌**（2026-11-14 核对：本机未装 GCM、无 `gh`、无 `GITHUB_TOKEN`/`GH_TOKEN`）：
+   `git push https://<token>@github.com/chen2001-cxy/DES_QE.git main`。令牌只从环境变量读取，
+   不写进 `.git/config`、不写进仓库、不贴进对话。
+4. **离线备份**（不需要网络）：`git bundle create des_qe_backup.bundle --all`，
+   需要时 `git clone des_qe_backup.bundle`。
+
+铁律：失败一次就停，不重试、不 `--force`、不在脚本里自动 ssh；推送后必须用 `git ls-remote` 核对远端哈希。
+
+### 9.2 其他约束
 
 - **workspace-write 依赖固定临时目录**：`C:\Users\cxy\AppData\Local\Temp\dsh-5hp7tK`。
   该目录被清理后，沙箱后端会报 `--temp is not an existing directory`，所有命令只能走完整权限。
