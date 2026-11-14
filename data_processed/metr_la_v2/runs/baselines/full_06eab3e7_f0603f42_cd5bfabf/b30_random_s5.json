@@ -20,7 +20,7 @@
     "full_outage_rate": 0.096354,
     "switch_rate": 0.419499,
     "replacement_ratio": 0.700293,
-    "seconds": 2.67,
+    "seconds": 2.9,
     "selection_seconds": 0.05,
     "prior_only_mae": 4.568655,
     "improvement": 0.288742
