@@ -11,11 +11,12 @@
 - 只有用户在当次任务中**明确要求 Codex 直接修改代码**时，Codex 才可写入代码文件；该授权仅适用于当次明确指定的范围，不能沿用到后续任务。
 - 在 DS 尚未完成或仍在编辑代码时，Codex 应暂停正式审核，避免基于中间版本形成失效结论或与 DS 发生并行写入冲突。
 
-## 0. 当前状态（2026-11-13）
+## 0. 当前状态（2026-11-14）
 
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
+| 第二阶段 | **准备中（检查点 A）**：协议与工程准备草稿在 `docs/stage2/`；未启动实验、未装新依赖；原四步顺序仅作历史计划 |
 | 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；分组见 `scripts/README.md` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
@@ -108,8 +109,10 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
   正式结果在 `deliverables/stage1/`，测试 72 passed + 2 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
-- 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
+- 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
+- 第二阶段**当前获准范围**仅为检查点 A（准备）：协议与工程准备见 `docs/stage2/`；
+  实验启动、时间预算、数据范围与是否启动 PQC 由用户确定后再执行。
 - 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
 - 早先越界的 11.13 尝试在 `scratch/11.13_attempt/`，其代码与数字**不得恢复或引用**。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
@@ -185,9 +188,9 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
 ```text
 DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
-├─ configs/                # 7 个 YAML（5 个当前配置、2 个 v1 对照）+ README
-├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、assets/
-├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README
+├─ configs/                # 7 个 YAML（5 个当前配置、2 个 v1 对照）+ README；stage2/ 待建
+├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、stage2/、assets/
+├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；stage2/ 待建
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
@@ -263,6 +266,7 @@ DES_QE/
 | 长期协议与台账 | `docs/` 根目录 | 保留 00 索引、01 核验、02 交接、03 决策、09 台账及 STRUCTURE；不要将每次回复都新增到此层 |
 | 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21；同主题优先维护原文档，避免另造重复入口 |
 | 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
+| 第二阶段协议与准备记录 | `docs/stage2/` | 草稿用 `主题_草稿_YYYY-MM-DD.md`；定稿去掉草稿后缀并同步索引；不把新阶段材料塞进 `stage1/` |
 | 正式 Word/PDF 等交付文件 | `deliverables/stage1/` | 只保留整体报告与 MANIFEST；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
 | 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
