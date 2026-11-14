@@ -21,7 +21,7 @@
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 12 个主对比 Holm 后 p ≤ 7e−4；`06` 自校验通过 |
-| 测试 | 主环境 **67 passed + 6 skipped**；GPU 环境 **71 passed + 2 skipped**（v1 对照因无数据跳过） |
+| 测试 | **71 passed + 2 skipped**（统一环境 `des_qe_ds`；v1 对照无数据跳过） |
 | 文档 | 根目录 6 篇（含索引与结构说明）、`guides/` 2 篇、`stage1/` 1 篇（29 号整体报告）、`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -32,37 +32,35 @@
 
 | 项目 | 值 |
 | --- | --- |
-| conda 环境 | 任意名（作者本机为 `des_qe314`）；装 `requirements.txt` 即可 |
-| Python | 3.14.10 |
-| 计算设备 | 主链 **纯 CPU**；方案 C 用独立 GPU 环境 `des_qe_ds`（见 §3.2） |
-| GPU | 主链用不到（矩阵仅 207×207）；方案 C 才用 GPU |
+| conda 环境 | **统一使用 `des_qe_ds`**（含 PyTorch）；历史环境 `des_qe314` 仅归档，不再维护 |
+| Python | 3.14.7 |
+| 计算设备 | 默认 CPU；方案 C 训练/推理按 `--device cuda` 启用 GPU，其余 NumPy/SciPy 计算仍在 CPU |
+| GPU | RTX 5060 Laptop，8151 MiB，sm_120；torch 2.15.0+cu132 |
+| 依赖清单 | 核心 `requirements.txt`；含 torch 的完整清单 `requirements-ds.txt` |
 
 ```powershell
-# 方式 A：不激活，直接指定环境
-conda run -n <你的环境名> python scripts/01_check_data.py --dataset metr-la
-
-# 方式 B：激活后运行
-conda activate <你的环境名>
+conda activate des_qe_ds
 $env:PYTHONIOENCODING = 'utf-8'
-python scripts/02_build_dataset.py --force
+python scripts/06_bootstrap_stats.py        # 例：直接跑主链脚本
 ```
 
 ⚠️ Windows 上未激活环境时不要用裸 `python`：PATH 里的 `python.exe` 可能是 Microsoft Store 占位符。
+不激活时可用 `D:\anaconda3\envs\des_qe_ds\python.exe` 显式指定。
 
 ## 2. 依赖管理（硬规则）
 
 **动笔写新代码之前，先判断它是否需要当前环境没有的包。如果需要，停下来告诉用户，不要自己装。**
 
 提需求时一次性说明四件事：包名与用途、为什么现有依赖不够、安装命令、不装的替代方案。
-用户装好并确认后，再继续写代码 / 跑实验，并把新依赖补进 `requirements.txt`。
+用户装好并确认后，再继续写代码 / 跑实验，并把新依赖补进 `requirements.txt` 与 `requirements-ds.txt`。
 
 **禁止**：自行 `pip install` / `conda install` / `conda create`；脚本里自动装包；
 静默换实现；为绕开缺包而降低实验口径。
 
-**主环境 `des_qe314` 明确不需要**：torch、CUDA、qiskit、tables/PyTables、matplotlib、networkx。
-方案 C 的 GPU 依赖装在同机独立环境 `des_qe_ds`（见 §3.2），不与主环境混装。
+**统一环境 `des_qe_ds` 已包含**：numpy、pandas、scipy、h5py、PyYAML、pytest、torch。
+不要再新建第二个环境来"保护"实验；隔离需求用分支/产物命名解决，不靠环境。
 
-## 3. 当前已装依赖（2026-11-11 核对）
+## 3. 当前依赖（2026-11-14 核对，环境 `des_qe_ds`）
 
 | 包 | 版本 | 用途 |
 | --- | --- | --- |
@@ -71,48 +69,32 @@ python scripts/02_build_dataset.py --force
 | h5py | 3.16.0 | 读 `data/metr-la.h5`、`pems-bay.h5` |
 | scipy | 1.18.1 | 稀疏矩阵、连通分量 |
 | PyYAML | 6.0.3 | 读 `configs/*.yaml` |
-| pytest | 9.1.1 | 测试 |
+| pytest | 9.2.0 | 测试 |
+| torch | 2.15.0+cu132 | 方案 C（Deep Sets），CPU/GPU 均可 |
 
 校验：
 
 ```powershell
-conda run -n <你的环境名> python -c "import numpy,pandas,h5py,scipy,yaml,pytest;print(numpy.__version__,pandas.__version__,h5py.__version__,scipy.__version__,yaml.__version__,pytest.__version__)"
+D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,pytest,torch;print(numpy.__version__,pandas.__version__,h5py.__version__,scipy.__version__,yaml.__version__,pytest.__version__,torch.__version__)"
 ```
 
 ### 3.1 三方同步规则（硬规则）
 
-任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt`（`==` 钉死，不写区间）。
+任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt` 与 `requirements-ds.txt`（`==` 钉死，不写区间）。
 不一致时以实际环境为准，立即回改另两处。
 
-### 3.2 GPU 环境 `des_qe_ds`（方案 C 专用）
+### 3.2 历史环境与统一记录
 
-| 项 | 值 |
-| --- | --- |
-| 路径 | `D:\anaconda3\envs\des_qe_ds` |
-| Python | 3.14.7 |
-| torch | 2.15.0+cu132（CUDA 13.2 构建） |
-| GPU | RTX 5060 Laptop，8151 MiB，capability (12, 0) = sm_120 |
-| 驱动 | 621.01 |
-| numpy / pandas | 2.5.4 / 3.1.0（与主环境一致） |
-| scipy / PyYAML / pytest | 1.18.1 / 6.0.3 / 9.2.0 |
-| h5py | 3.16.0 |
-| 依赖清单 | `requirements-ds.txt` |
-| 实测 | `torch.cuda.is_available()=True`；项目测试 71 passed + 2 skipped |
+| 项 | 历史 `des_qe314` | 当前 `des_qe_ds` |
+| --- | --- | --- |
+| Python | 3.14.10 | 3.14.7 |
+| numpy / pandas / scipy / h5py / PyYAML | 2.5.4 / 3.1.0 / 1.18.1 / 3.16.0 / 6.0.3 | 完全一致 |
+| pytest | 9.1.1 | 9.2.0 |
+| torch | 无 | 2.15.0+cu132 |
 
-**隔离规则（硬规则）**：
-
-1. 主链 `01–08`、冻结结果、正式统计只在 `des_qe314` 运行；
-2. `des_qe_ds` 只用于方案 C（Deep Sets）的训练与推理，只读 `data_processed/`，不回写主链产物；
-3. 两个环境不混装：`des_qe314` 不装 torch，`des_qe_ds` 不升级主链依赖；
-4. 任一环境版本变化，必须同步 `requirements.txt` / `requirements-ds.txt` 与本表。
-
-验证命令：
-
-```powershell
-D:\anaconda3\envs\des_qe_ds\python.exe -c "import torch;print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_capability(0))"
-```
-
-期望输出包含 `2.15.0+cu132`、`13.2`、`True`、`(12, 0)`。
+- 第一阶段历史结果由 `des_qe314` 实际运行，**该事实不修改**；版本清单见 `docs/assets/env/des_qe314_conda_export.txt`；
+- 迁移验证（测试 + 冒烟数值对照）与迁移清单见 `docs/guides/22-环境统一与迁移记录.md`；
+- `des_qe314` 保留但不维护，确认无其他项目依赖后再由用户决定删除。
 
 ## 4. 一个容易踩的坑
 
@@ -123,7 +105,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import torch;print(torch.__version__,
 ## 5. 项目进度与门闸
 
 - 第一阶段交付已完成：可运行基线、第一组结果、数据协议、复现说明；
-  正式结果在 `deliverables/stage1/`，测试主环境 67 passed + 6 skipped。
+  正式结果在 `deliverables/stage1/`，测试 71 passed + 2 skipped。
 - 组合效用只作**初步证据**（9 个局部池、0–3 个被选节点、τ=0.1），
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段计划：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
@@ -228,7 +210,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为主环境 67 passed + 6 skipped（GPU 环境 71 passed + 2 skipped）；
+3. `pytest -q -p no:cacheprovider` 为 71 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
@@ -256,7 +238,7 @@ DES_QE/
 
 - `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
   需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
-- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
+- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22 环境迁移记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
 - `reports/README.md` 只列当前结果；不要再建 `archive/`。
 - 总流程图 PNG 位于 `docs/assets/stage1/DES_QE_项目总流程.png`，与项目导读中的总流程对应；流程调整时同步图片与 Mermaid 源。
 - 第一阶段交付物只放 `deliverables/stage1/`，不要把根 README、AGENTS、requirements 复制进去；该目录自己的 MANIFEST 是交付清单，应保留。
@@ -302,7 +284,7 @@ DES_QE/
 
 - **本地已启用硬检查**：`tools/check_project.py` + `.git/hooks/pre-commit`。提交前自动检查根目录散落文件、docs 分组、Markdown 链接、scripts 登记、MANIFEST、禁止提交路径；失败则阻止提交。
   - 手动运行：`python tools/check_project.py`；
-  - 解释器可用环境变量 `DES_QE_PYTHON` 指定；钩子默认尝试本机 `des_qe314`。
+  - 解释器可用环境变量 `DES_QE_PYTHON` 指定；钩子默认尝试本机 `des_qe_ds`，回退 `des_qe314`。
   - 注意：DSH 沙箱内 git 钩子可能因 `sh` 管道被拦而无法启动；此时用 `git commit --no-verify` 提交，并在普通终端手动跑一次检查，不能跳过检查本身。
 - 新建前：查看当前目录、`git status`、相关 README 和目标同名文件，确认没有覆盖用户文件或其他人的修改。
 - 文档变更：同步 `docs/00-索引.md`；指南、分析与正式报告按 10.1 分开；历史检查点状态不要冒充当前验收状态。

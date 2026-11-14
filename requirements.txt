@@ -1,10 +1,10 @@
-# 运行环境：conda 环境 des_qe314 / Python 3.14.10（见 AGENTS.md 第 1 节）
+# 统一运行环境：conda 环境 des_qe_ds / Python 3.14.7（见 AGENTS.md 第 1 节）
 #
 # 本文件、AGENTS.md 第 3 节表格、实际环境三方必须一致；变更时三处同步
 # （规则见 AGENTS.md 第 3.1 节）。版本一律用 == 钉死，不写区间。
 #
-# 截至第二批验收（2026-11-12），数据/重建器/基线/Bootstrap/组合效用
-# 全部只依赖下列包，没有再引入新的第三方库。
+# 这里是主链（NumPy/SciPy 重建与选点）所需的核心依赖；
+# 需要 PyTorch（方案 C）时改用 requirements-ds.txt。
 
 numpy==2.5.4
 pandas==3.1.0
@@ -13,4 +13,4 @@ scipy==1.18.1
 PyYAML==6.0.3
 
 # 测试
-pytest==9.1.1
+pytest==9.2.0

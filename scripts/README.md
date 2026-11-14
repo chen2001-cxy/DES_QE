@@ -13,7 +13,7 @@
 | C 局部重算 | `10b_ridge_recompute.py` | 复用神经结果，仅重算二阶及汇总 |
 | 池内规则对照 | `11_pool_baselines.py` | 同池、同预算下的规则策略比较 |
 
-以上箭头表示依赖关系，不是要求每次全部执行。01–08 使用主环境，09–11 的具体环境按 [协作约定](../AGENTS.md) 和现有脚本依赖执行。
+以上箭头表示依赖关系，不是要求每次全部执行。01–11 统一使用 `des_qe_ds` 环境；需要 GPU 的脚本显式加 `--device cuda`。
 
 - 当前结果：[reports 索引](../reports/README.md)。
 - 配置：[configs 索引](../configs/README.md)。

@@ -1,12 +1,13 @@
-# 方案 C（Deep Sets）GPU 环境依赖
-# 用法：conda create -n des_qe_ds python=3.14 -y 后 pip install -r requirements-ds.txt
-# 注意：torch 必须来自 cu132/cu128 源，才能支持 RTX 5060（sm_120）
+# 统一环境 des_qe_ds 的完整依赖（核心 + PyTorch）
+# 用法：conda create -n des_qe_ds python=3.14 -y
+#       pip install torch --index-url https://download.pytorch.org/whl/cu132
+#       pip install -r requirements-ds.txt
+# 注意：torch 必须支持 sm_120（RTX 5060），cu132/cu128 构建均可。
 
 torch==2.15.0+cu132
-torchvision==0.29.2+cu132
 numpy==2.5.4
 pandas==3.1.0
 scipy==1.18.1
 PyYAML==6.0.3
+h5py==3.16.0
 pytest==9.2.0
-# h5py 由 conda 提供（3.16.0），pip 环境如缺失请补：h5py==3.16.0

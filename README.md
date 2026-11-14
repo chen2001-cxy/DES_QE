@@ -15,29 +15,19 @@
 
 ## 1. 环境
 
-项目使用**两个隔离环境**：主链纯 CPU，方案 C 用 GPU。
-
-### 主链（01–08，纯 CPU）
-
-```powershell
-conda create -n des_qe python=3.14 -y
-conda activate des_qe
-pip install -r requirements.txt        # numpy / pandas / h5py / scipy / PyYAML / pytest
-```
-
-不激活时可用 `conda run -n des_qe python ...` 代替 `python ...`。
-
-### 方案 C（Deep Sets，GPU）
+项目统一使用 **`des_qe_ds`** 环境（含 PyTorch）。CPU/GPU 由命令参数决定，不是两个环境。
 
 ```powershell
 conda create -n des_qe_ds python=3.14 -y
 conda activate des_qe_ds
-pip install -r requirements-ds.txt      # torch cu132 + 与主环境一致的 numpy/pandas
+pip install torch --index-url https://download.pytorch.org/whl/cu132
+pip install -r requirements-ds.txt      # 含 numpy / pandas / scipy / h5py / PyYAML / pytest
 ```
 
+- 只跑主链（01–08）时也可以只装 `requirements.txt`，但日常统一用 `des_qe_ds`；
 - 需要支持 sm_120（RTX 5060）的 torch 构建（cu132/cu128）；
-- 版本与验证命令见 `AGENTS.md` §3.2；
-- **两个环境不要混装**：主链结果只在 CPU 环境产生，GPU 环境只用于方案 C。
+- 版本与迁移说明见 `AGENTS.md` §1–§3 与 `docs/guides/22-环境统一与迁移记录.md`；
+- 历史环境 `des_qe314` 仅归档，不再维护。
 
 ## 2. 数据
 
@@ -70,16 +60,16 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 67 passed + 6 skipped（主环境；GPU 环境 71 passed + 2 skipped）
+python -m pytest -q -p no:cacheprovider              # 71 passed + 2 skipped
 ```
 
 全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
 
-方案 C（需 `des_qe_ds`）：
+方案 C（同一环境，显式开 GPU 时加 `--device cuda`）：
 
 ```powershell
-D:\anaconda3\envs\des_qe_ds\python.exe scripts\09_build_set_cache.py --force   # 约 40 s
-D:\anaconda3\envs\des_qe_ds\python.exe scripts\10_train_sets.py --epochs 60 --force
+python scripts/09_build_set_cache.py --force   # 约 40 s
+python scripts/10_train_sets.py --epochs 60 --force
 ```
 
 ### 从原始数据重建（需要 `data/` 中的 h5）
@@ -132,6 +122,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 决策登记：`docs/03-分叉决策登记表.md`
 - 状态台账：`docs/09-状态台账.md`
 - 项目导读 / 代码阅读路线：`docs/guides/20-项目导读.md`、`docs/guides/21-代码阅读路线.md`
+- 环境迁移：`docs/guides/22-环境统一与迁移记录.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
 
 ## 7. 常见问题
