@@ -2,12 +2,12 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成，结果见下方链接；等价选点降成本暂停在 E-1。
+资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成；等价选点降成本暂停在 E-1；**量子模块暂停，计划 11-23 之后先做文献、电路与信息保存方式调研**。
 
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
-- **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[PEMS-BAY 首轮结果（草稿）](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
-- **看第二阶段结果**：[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)；两数据集报告见 [Markdown](docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md) / [Word](deliverables/stage2/两数据集整体实验报告_2026-11-16.docx)。
+- **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
+- **看第二阶段结果**：[PEMS-BAY 首轮基线](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS-BAY 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)、[当前进展简报](docs/stage2/当前进展简报_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)；两数据集报告见 [Markdown](docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md) / [Word](deliverables/stage2/两数据集整体实验报告_2026-11-16.docx)。
 - **试用区**：[stage2/README.md](stage2/README.md)（只读第一阶段数据与代码，输出不入库）。
 - **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
 - **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。
@@ -54,7 +54,7 @@ data/
 
 ## 3. 复现命令（需要复现时使用）
 
-阶段已收尾，日常阅读直接使用已有结果，不需执行以下命令。含 `--force` 的历史复现命令会覆盖产物，执行前应另存结果或确认覆盖范围。
+第一阶段已收尾；第二阶段主要实验已完成，日常阅读直接使用已有结果，不需执行以下命令。含 `--force` 的复现命令会覆盖产物，执行前应另存结果或确认覆盖范围。
 
 ### 直接运行（仓库已带数据，推荐）
 
@@ -63,13 +63,24 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 python scripts/06_bootstrap_stats.py                 # 读现成主线结果，<1 s
 python scripts/05_combination_utility.py --smoke     # 组合效用小规模，约 10 s
-python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
+python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
 python -m pytest -q -p no:cacheprovider              # 117 passed + 2 skipped
 ```
 
-全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
+全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
+
+PEMS-BAY 的对应入口（需显式给数据集配置）：
+
+```powershell
+python scripts/07_high_order_analysis.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --high-order configs/high_order_bay_v2.yaml
+python scripts/08_shared_history.py --experiment configs/experiment_bay_v2.yaml --order 3 --timesteps 12 --history-seed 2030
+python scripts/09_build_set_cache.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
+python scripts/10_train_sets.py --dataset pems-bay --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --epochs 60 --device cuda
+python scripts/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_<...>.json --dataset pems-bay --sets-config configs/sets_bay_v2.yaml
+python scripts/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
+```
 
 方案 C（同一环境，显式开 GPU 时加 `--device cuda`）：
 
@@ -91,14 +102,16 @@ python scripts/04_run_baselines.py            # ~13 min
 
 | 路径 | 内容 |
 | --- | --- |
-| `configs/` | 数据协议 / 实验配置 / 组合与高阶分析参数（见 `configs/README.md`） |
+| `configs/` | 12 个 YAML：数据协议、实验配置、组合/高阶/集合参数（见 `configs/README.md`） |
 | `src/qe/` | 数据、重建、选择、指标、交互分析与集合模型的公共模块 |
-| `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11 |
+| `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11；可加性核验 12 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
 | `tests/` | 117 个测试 |
-| `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/` 为本阶段分析和报告源码 |
-| `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；路径固定 |
-| `deliverables/stage1/` | 第一阶段交付物：实验报告、第一组结果、补充分析报告（DOCX + PDF）+ MANIFEST |
+| `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/`、`stage2/` 为两阶段分析与报告源码 |
+| `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；METR-LA 与 PEMS-BAY 结果平铺、按前缀区分 |
+| `stage2/` | 第二阶段尝试区（`probes/`、`out/`；`out/` 不入库） |
+| `deliverables/stage1/` | 第一阶段交付物：报告 DOCX + PDF + MANIFEST |
+| `deliverables/stage2/` | 两数据集整体报告 DOCX + README（PDF 由用户转换） |
 | `data/`、`data_processed/` | 原始数据、处理后数据与运行轨迹；保持现有路径 |
 
 ## 5. 评价指标
@@ -132,6 +145,8 @@ python scripts/04_run_baselines.py            # ~13 min
 - 全量复跑核验：`docs/guides/23-统一环境全量复跑核验.md`
 - 第二阶段交接：`docs/guides/24-第二阶段交接.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
+- 第二阶段结果文档：`docs/stage2/`（首轮基线、可加性核验、高阶与集合学习结果、当前进展简报、两数据集报告）
+- 第二阶段交付物：`deliverables/stage2/两数据集整体实验报告_2026-11-16.docx`（PDF 由用户转换）
 
 ## 7. 常见问题
 

@@ -182,7 +182,8 @@ def main(argv=None) -> int:
     payload["revision"] = {
         "parent_result_sha256": parent_sha,
         "recompute_script_sha256": qe_io.sha256_file(Path(__file__)),
-        "recomputed": ["models.ridge2", "ridge_model", "per_day", "paired_regret_diff"],
+        "recomputed": ["models.ridge2", "ridge_model", "per_day", "paired_regret_diff",
+                       "per_day_regret_by_seed", "per_day_paired_regret"],
         "inherited": ["models.deepset", "models.additive", "weights", "label_scale"],
         "effective": {"alpha": model["alpha"], "features": "differenced set features",
                       "scaling": "X/x_std, no centering", "label_rule": "divide by train std only"},

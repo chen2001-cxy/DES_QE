@@ -16359,7 +16359,7 @@
     "sets_model": "6a147340af32c074e152b6556780b9d6f53164174dc94e3fccefefca79a4b9f8",
     "set_ridge": "d2cba49db6ed05a7f89e580c6f7d2c1d0800c2f72cfa841259166883814a75ec",
     "sets_scaling": "f17f41fcae68e0f6c7c0e8be48df5e4daa5033bba94e7b4f94a69ba1573ad096",
-    "recompute_script": "f3c31fe96f3b5484612886e638089f5399dff4ce1b4ba765958c332a838b33ba"
+    "recompute_script": "4788368f617b225ab77f4f113b9ff6eae21f1c61780da5f188533ac0d5733ab2"
   },
   "seconds": 32.4,
   "ridge_model": {
@@ -16611,12 +16611,14 @@
   "day_index_note": "day10-12 为一基日期，对应缓存中的零基 9-11",
   "revision": {
     "parent_result_sha256": "1bd08c233c04418b07b4fa8cf4eabdb4c0b13072243afd7d7ab6e401785df8e6",
-    "recompute_script_sha256": "f3c31fe96f3b5484612886e638089f5399dff4ce1b4ba765958c332a838b33ba",
+    "recompute_script_sha256": "4788368f617b225ab77f4f113b9ff6eae21f1c61780da5f188533ac0d5733ab2",
     "recomputed": [
       "models.ridge2",
       "ridge_model",
       "per_day",
-      "paired_regret_diff"
+      "paired_regret_diff",
+      "per_day_regret_by_seed",
+      "per_day_paired_regret"
     ],
     "inherited": [
       "models.deepset",
@@ -16633,7 +16635,7 @@
     "note": "sets_scaling 未参与旧神经模型的原始训练，属当前实现"
   },
   "identity": {
-    "recompute_script": "f3c31fe96f3b5484612886e638089f5399dff4ce1b4ba765958c332a838b33ba"
+    "recompute_script": "4788368f617b225ab77f4f113b9ff6eae21f1c61780da5f188533ac0d5733ab2"
   },
   "per_day_regret_by_seed": {
     "deepset": {

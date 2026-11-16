@@ -19690,7 +19690,7 @@
     "data": "724576f42edc7669db341c9d2f55c026311d6b21cf276ac86acacb6898032b16",
     "sets_config": "7966de5a9d43edaf3b72b44dabfc5a9112b1962fde0089fdf88b1ada6b76e126",
     "script": "1748b5ecb1a79bcc1ece443ff24cfa9c28ecd9f29b141a081a0573c93abfd2b4",
-    "recompute_script": "f3c31fe96f3b5484612886e638089f5399dff4ce1b4ba765958c332a838b33ba"
+    "recompute_script": "4788368f617b225ab77f4f113b9ff6eae21f1c61780da5f188533ac0d5733ab2"
   },
   "per_day_note": "per_day 为逐日预测 MAE；逐日选择遗憾见 10b",
   "label_scale": 0.02497683091294589,
@@ -19711,7 +19711,7 @@
     "script": "1748b5ecb1a79bcc1ece443ff24cfa9c28ecd9f29b141a081a0573c93abfd2b4",
     "sets_model": "6a147340af32c074e152b6556780b9d6f53164174dc94e3fccefefca79a4b9f8",
     "set_ridge": "d2cba49db6ed05a7f89e580c6f7d2c1d0800c2f72cfa841259166883814a75ec",
-    "recompute_script": "f3c31fe96f3b5484612886e638089f5399dff4ce1b4ba765958c332a838b33ba"
+    "recompute_script": "4788368f617b225ab77f4f113b9ff6eae21f1c61780da5f188533ac0d5733ab2"
   },
   "ridge_model": {
     "alpha": 1.0,
@@ -20261,12 +20261,14 @@
   "day_index_note": "day10-12 为一基日期，对应缓存中的零基 9-11",
   "revision": {
     "parent_result_sha256": "10ff482e0c8a7c00aaeb8b0123cba61798d9e617e642d4f4fafd4bd8bc90138c",
-    "recompute_script_sha256": "f3c31fe96f3b5484612886e638089f5399dff4ce1b4ba765958c332a838b33ba",
+    "recompute_script_sha256": "4788368f617b225ab77f4f113b9ff6eae21f1c61780da5f188533ac0d5733ab2",
     "recomputed": [
       "models.ridge2",
       "ridge_model",
       "per_day",
-      "paired_regret_diff"
+      "paired_regret_diff",
+      "per_day_regret_by_seed",
+      "per_day_paired_regret"
     ],
     "inherited": [
       "models.deepset",
