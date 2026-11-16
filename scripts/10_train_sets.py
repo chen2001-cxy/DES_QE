@@ -109,7 +109,7 @@ def main(argv=None) -> int:
         cache_path = candidates[-1]
     data = load_cache(cache_path)
     cache_dataset = str(data.get("dataset", "metr-la"))
-    if cache_dataset != args.dataset:
+    if cache_dataset.replace("-", "") != dataset_tag:
         print(f"缓存数据集为 {cache_dataset}，与 --dataset {args.dataset} 不一致；拒绝运行", file=sys.stderr)
         return 1
     labels, losses, masks, z, ctx = data["labels"], data["losses"], data["masks"], data["z"], data["ctx"]
@@ -194,6 +194,17 @@ def main(argv=None) -> int:
             m = metrics(labels[te_idx].ravel(), pred.ravel())
             sizes = masks.sum(axis=2).astype(int)
             m["per_k_mae"] = per_k_mae(labels[te_idx], pred, sizes[te_idx])
+            days_te = ctx[te_idx, 0].astype(int)
+            sizes_te = sizes[te_idx]
+            m["per_day"] = {}
+            for day in sorted(set(days_te.tolist())):
+                rows = np.flatnonzero(days_te == day)
+                block = {}
+                for k in (1, 2, 3):
+                    mask_k = sizes_te[rows] == k
+                    diff = np.abs(pred[rows] - labels[te_idx][rows])[mask_k]
+                    block[f"K={k}"] = float(diff.mean())
+                m["per_day"][f"day{day}"] = block
             m["selection"] = {str(i): selection_metrics(labels[i], losses[i], masks[i], pred[n])
                               for n, i in enumerate(te_idx)}
             m["seed"] = seed
@@ -206,6 +217,16 @@ def main(argv=None) -> int:
                                           "scale": ridge_model["scale"].tolist(),
                                           "w": ridge_model["w"].tolist()}
             print(f"{model_name:<9} seed={seed} MAE={m['mae']:.4f} RMSE={m['rmse']:.4f}")
+
+    per_day = {}
+    for name, entries in results["models"].items():
+        days = sorted({d for e in entries for d in e.get("per_day", {})})
+        per_day[name] = {
+            day: {k: float(np.mean([e["per_day"][day][k] for e in entries]))
+                  for k in ("K=1", "K=2", "K=3")}
+            for day in days
+        }
+    results["per_day"] = per_day
 
     results["seconds"] = round(time.time() - t0, 1)
     tag = qe_io.sha256_file(cache_path)[:8]

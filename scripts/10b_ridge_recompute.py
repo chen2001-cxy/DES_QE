@@ -71,7 +71,7 @@ def main(argv=None) -> int:
         print(f"{dst.name} 已存在；覆盖需显式 --force（建议用 --out 另存）", file=sys.stderr)
         return 1
 
-    cfg = yaml.safe_load((ROOT / "configs/sets_c.yaml").read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / (args.sets_config or "configs/sets_c.yaml")).read_text(encoding="utf-8"))
     data = np.load(cache_path, allow_pickle=True)
     labels = data["labels"].astype(np.float64)
     losses = data["losses"].astype(np.float64)
@@ -154,6 +154,8 @@ def main(argv=None) -> int:
     payload["code_identity"]["set_ridge"] = qe_io.sha256_file(ROOT / "src/qe/set_ridge.py")
     payload["code_identity"]["recompute_script"] = qe_io.sha256_file(Path(__file__))
 
+    if args.out:
+        payload.pop("weights", None)  # 另存件不需要 Deep Sets 权重（11 读原 10 结果）
     dst.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     empty = float(predict(np.zeros((1, Xte.shape[-1])), model)[0])
     print(f"ridge2 MAE {m['mae']:.4f} | empty pred {empty:.1e} | paired "

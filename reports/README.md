@@ -56,6 +56,17 @@
 | --- | --- | --- |
 | `12_additivity_check_alpha0_*.json` | 12 | α=0 共同历史当步效用的加性核验（残差 ~1e−16，PASS） |
 
+## PEMS-BAY 高阶与集合学习（F-2 ~ F-5）
+
+| 文件 | 来源 | 用途 |
+| --- | --- | --- |
+| `07_pemsbay_high_order_full_*.json/.npz` | 07 | PEMS 9 池高阶分析（I2/I3、状态分层、孤立节点记录） |
+| `07b_derived_pemsbay_*.json` | 07b | 阈值敏感性、相对尺度与派生统计 |
+| `08_pemsbay_shared_history_full_*_o3_t12_h2030.json` | 08 | PEMS 共同历史（K=32） |
+| `09_set_cache_pemsbay_full_*.npz` | 09 | PEMS 集合缓存（432 上下文 × 176 集合） |
+| `10_sets_c2_9f714a54.json` / `10b_pemsbay_ridge.json` | 10 / 10b | PEMS Deep Sets、加性、岭回归训练与配对差 |
+| `11_pemsbay_pool_baselines.json` | 11 | PEMS 池内随机/Top-K/静态对照 |
+
 ## 保存规则
 
 - JSON/CSV/NPZ 按来源命名；不要手工改数字、重命名冻结文件或拆散配对产物。
