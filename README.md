@@ -7,7 +7,7 @@
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
 - **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[PEMS-BAY 首轮结果（草稿）](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
-- **看第二阶段结果**：[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)。
+- **看第二阶段结果**：[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)；两数据集报告见 [Markdown](docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md) / [Word](deliverables/stage2/两数据集整体实验报告_2026-11-16.docx)。
 - **试用区**：[stage2/README.md](stage2/README.md)（只读第一阶段数据与代码，输出不入库）。
 - **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
 - **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。

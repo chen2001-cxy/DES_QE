@@ -16,7 +16,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 第二阶段 | **F-2~F-5 完成、F-6 修正后待复核（2026-11-16）**：PEMS 高阶（float64）、共同历史、集合缓存、Deep Sets/池内对照已跑完；三种子遗憾与规则对照已分表，07b 相对尺度改为同池同 K 随机遗憾；结果见 `docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md`，两数据集报告草稿见 `docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md`。E 暂停于 E-1 |
+| 第二阶段 | **F-2~F-5 完成、F-6 修正后待复核（2026-11-16）**：PEMS-BAY 高阶（float64）、共同历史、集合缓存、Deep Sets/池内对照已跑完；三种子遗憾与规则对照已分表，07b 相对尺度改为同池同 K 随机遗憾；两数据集整体报告已生成 Word：`deliverables/stage2/两数据集整体实验报告_2026-11-16.docx`。E 暂停于 E-1 |
 | 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；分组见 `scripts/README.md` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
@@ -197,6 +197,7 @@ DES_QE/
 ├─ tests/                  # 117 个测试
 ├─ stage2/                 # 第二阶段尝试区（probes/ + out/，out 已忽略）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
+├─ deliverables/stage2/    # 两数据集整体报告 DOCX + README（PDF 由用户转换）
 └─ data_processed/README.md + metr_la_v2 数组/元数据 + 主线运行（约 44 MB）
 ```
 
@@ -298,7 +299,7 @@ fatal: Could not read from remote repository.
 | 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
 | 第二阶段协议与准备记录 | `docs/stage2/` | 草稿用 `主题_草稿_YYYY-MM-DD.md`；定稿去掉草稿后缀并同步索引；不把新阶段材料塞进 `stage1/` |
 | 第二阶段尝试代码与试用输出 | `stage2/`（`probes/`、`out/`） | 只读第一阶段数据与代码；`out/` 不入库；正式实施时按本节归位到 `scripts/`、`configs/stage2/`、`reports/stage2/` |
-| 正式 Word/PDF 等交付文件 | `deliverables/stage1/` | 只保留整体报告与 MANIFEST；不混入缓存、审核对话和工具脚本 |
+| 正式 Word/PDF 等交付文件 | `deliverables/stage1/`、`deliverables/stage2/` | 各阶段只保留报告与清单；stage2 的 DOCX 由 Markdown 生成，PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
 | 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
 | 既有历史尝试 | `scratch/` | 本地留档，不恢复为当前主线，不引用其中作废结果；也不作为新文件的默认收纳处 |
