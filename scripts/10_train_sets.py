@@ -20,6 +20,7 @@ import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
 from qe import io as qe_io  # noqa: E402
+from qe import registry  # noqa: E402
 from qe.set_ridge import fit_ridge, predict as ridge_predict, set_features  # noqa: E402
 from qe.sets_model import AdditiveSet, DeepSets  # noqa: E402
 from qe.sets_scaling import fit_label_scale, from_scaled, to_scaled  # noqa: E402
@@ -84,6 +85,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", default=None)
     parser.add_argument("--dataset", default="metr-la")
+    parser.add_argument("--experiment", default="configs/experiment_la_v2.yaml")
     parser.add_argument("--sets-config", default="configs/sets_c.yaml")
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch-contexts", type=int, default=8)
@@ -93,6 +95,21 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     import torch
+
+    exp_path = ROOT / args.experiment
+    exp = yaml.safe_load(exp_path.read_text(encoding="utf-8"))
+    fit_dir = ROOT / exp["output_root"] / "recon_fit"
+    params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
+    ok, message = registry.verify_config_hash(params.get("config_sha256"), exp_path)
+    if not ok:
+        print(message, file=sys.stderr)
+        return 1
+    ok, message, data_fp = registry.verify_data_fingerprint(
+        params.get("data_fingerprint"), ROOT / exp["processed_dir"]
+    )
+    if not ok:
+        print(f"数据一致性校验失败：{message}", file=sys.stderr)
+        return 1
 
     cfg = yaml.safe_load((ROOT / args.sets_config).read_text(encoding="utf-8"))
     dataset_tag = str(args.dataset).replace("-", "")
@@ -126,6 +143,14 @@ def main(argv=None) -> int:
                "cache": cache_path.name, "cache_sha256": qe_io.sha256_file(cache_path),
                "dataset": args.dataset,
                "sets_config": qe_io.sha256_file_normalized(ROOT / args.sets_config),
+               "identity": {
+                   "experiment_config": qe_io.sha256_file_normalized(exp_path),
+                   "params": qe_io.sha256_file(fit_dir / "params.json"),
+                   "data": data_fp,
+                   "sets_config": qe_io.sha256_file_normalized(ROOT / args.sets_config),
+                   "script": qe_io.sha256_file(Path(__file__)),
+               },
+               "per_day_note": "per_day 为逐日预测 MAE；逐日选择遗憾见 10b",
                "label_scale": float(label_scale), "label_scale_rule": "只除以训练段标准差，不减均值",
                "training": {"epochs": args.epochs, "batch_contexts": args.batch_contexts,
                             "lr": 1e-3, "hidden": 32, "seeds": seeds, "device": args.device},
@@ -230,7 +255,7 @@ def main(argv=None) -> int:
 
     results["seconds"] = round(time.time() - t0, 1)
     tag = qe_io.sha256_file(cache_path)[:8]
-    dst = ROOT / "reports" / f"10_sets_c2_{tag}.json"
+    dst = ROOT / "reports" / f"10_{dataset_tag}_sets_c2_{tag}.json"
     if dst.exists() and not args.force:
         print(f"已存在 {dst.name}；加 --force 覆盖", file=sys.stderr); return 1
     dst.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")

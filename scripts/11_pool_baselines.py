@@ -85,7 +85,7 @@ def main(argv=None) -> int:
             print(f"找不到 {exp['dataset']} 的集合缓存；请显式给 --cache", file=sys.stderr)
             return 1
         cache_path = candidates[-1]
-    res_path = Path(args.results) if args.results else sorted((ROOT / "reports").glob("10_sets_c2_*.json"))[-1]
+    res_path = Path(args.results) if args.results else sorted((ROOT / "reports").glob("10_*sets_c2_*.json"))[-1]
     payload = json.loads(res_path.read_text(encoding="utf-8"))
     if payload.get("dataset", "metr-la") != exp["dataset"]:
         print(f"10 的结果数据集为 {payload.get('dataset')}，与实验配置不一致", file=sys.stderr)

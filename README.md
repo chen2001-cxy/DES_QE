@@ -2,11 +2,12 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段处于准备阶段（检查点 A），未启动实验**。
+资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成，结果见下方链接；等价选点降成本暂停在 E-1。
 
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
 - **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[PEMS-BAY 首轮结果（草稿）](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
+- **看第二阶段结果**：[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)。
 - **试用区**：[stage2/README.md](stage2/README.md)（只读第一阶段数据与代码，输出不入库）。
 - **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
 - **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。
@@ -65,7 +66,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 72 passed + 2 skipped
+python -m pytest -q -p no:cacheprovider              # 117 passed + 2 skipped
 ```
 
 全量补充分析：`07` 约 12 分钟（只求解抽样时刻），`08` 约 35 秒。
@@ -94,7 +95,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | `src/qe/` | 数据、重建、选择、指标、交互分析与集合模型的公共模块 |
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
-| `tests/` | 73 个测试 |
+| `tests/` | 117 个测试 |
 | `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/` 为本阶段分析和报告源码 |
 | `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；路径固定 |
 | `deliverables/stage1/` | 第一阶段交付物：实验报告、第一组结果、补充分析报告（DOCX + PDF）+ MANIFEST |

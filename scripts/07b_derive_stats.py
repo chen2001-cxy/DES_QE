@@ -102,9 +102,9 @@ def main(argv=None) -> int:
         "pairing_verified": recorded_npz is not None and recorded_npz == sha256(npz_path),
         "parent_npz_sha256": sha256(npz_path),
         "script_sha256": sha256(Path(__file__)),
-        "analysis_version": "07b-v2",
+        "analysis_version": "07b-v3",
         "effective": effective,
-        "note": "U/I3 以 float32 保存；派生统计受该精度限制，不宣称恢复 float64 精度",
+        "note": "U/I3 以 float64 保存；相对尺度改用同池同 K 的平均随机选择遗憾（K=2/3）",
         "results": {},
     }
 
@@ -130,12 +130,17 @@ def main(argv=None) -> int:
             "over_abs": {f"{t}": {"count": int((abs_flat > t).sum()), "ratio": float((abs_flat > t).mean())} for t in thresholds},
         }
         u_at_s = U[[index[s] for s in subsets if len(s) == 3]]
-        rel = abs_flat.reshape(I3.shape) / np.maximum(np.abs(u_at_s), 1e-9)
-        rel_flat = rel.ravel()
-        i3_stats["over_rel"] = {
-            f"{t}": {"count": int((rel_flat > t).sum()), "ratio": float((rel_flat > t).mean())}
-            for t in rel_thresholds
-        }
+        pairs_all = [s for s in subsets if len(s) == 2]
+        triples_all = [s for s in subsets if len(s) == 3]
+        U2 = U[[index[s] for s in pairs_all]]
+        U3 = U[[index[s] for s in triples_all]]
+        # 同池同 K 的平均随机选择遗憾（对候选子集均匀取平均）
+        scale2_mean = float((U2.max(axis=0) - U2).mean())
+        scale3_mean = float((U3.max(axis=0) - U3).mean())
+        i3_stats["random_regret_k3"] = scale3_mean
+        i3_stats["mean_abs_over_random_regret_k3"] = (
+            float(abs_flat.mean() / scale3_mean) if scale3_mean > 1e-9 else None
+        )
 
         pairs = [s for s in subsets if len(s) == 2]
         I2 = np.stack([
@@ -149,6 +154,10 @@ def main(argv=None) -> int:
             "positive": int((I2 > 0).sum()),
             "negative": int((I2 < 0).sum()),
             "over_abs": {f"{t}": int((np.abs(I2) > t).sum()) for t in thresholds},
+            "random_regret_k2": scale2_mean,
+            "mean_abs_over_random_regret_k2": (
+                float(np.abs(I2).mean() / scale2_mean) if scale2_mean > 1e-9 else None
+            ),
         }
 
         diffs = []

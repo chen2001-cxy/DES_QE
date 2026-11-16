@@ -125,7 +125,8 @@ def main(argv=None) -> int:
         f"{qe_io.sha256_file_normalized(exp_path)[:8]}_"
         f"{qe_io.sha256_file_normalized(combo_path)[:8]}_"
         f"{qe_io.sha256_file_normalized(ho_path)[:8]}_"
-        f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}.json"
+        f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}_"
+        f"{qe_io.sha256_file(Path(__file__))[:8]}.json"
     )
     out_npz = out_json.with_suffix(".npz")
     if out_json.exists() and not args.force:
@@ -285,8 +286,8 @@ def main(argv=None) -> int:
             "marginals": margin_stats,
         }
         arrays[name] = {
-            "U": U.astype(np.float32),
-            "I3": i3_mat.astype(np.float32),
+            "U": U.astype(np.float64),
+            "I3": i3_mat.astype(np.float64),
             "steps": steps_k,
             "days": days,
             "labels": np.array(labels),

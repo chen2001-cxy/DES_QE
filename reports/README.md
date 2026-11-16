@@ -60,12 +60,13 @@
 
 | 文件 | 来源 | 用途 |
 | --- | --- | --- |
-| `07_pemsbay_high_order_full_*.json/.npz` | 07 | PEMS 9 池高阶分析（I2/I3、状态分层、孤立节点记录） |
-| `07b_derived_pemsbay_*.json` | 07b | 阈值敏感性、相对尺度与派生统计 |
+| `07_pemsbay_high_order_full_*_ff72423d.json/.npz` | 07 | PEMS 9 池高阶分析（**float64 缓存**，含脚本哈希；旧的无脚本后缀文件为 float32，仅溯源） |
+| `07b_derived_pemsbay_*_ff72423d_*.json` | 07b | 阈值敏感性、随机遗憾相对尺度与派生统计 |
 | `08_pemsbay_shared_history_full_*_o3_t12_h2030.json` | 08 | PEMS 共同历史（K=32） |
 | `09_set_cache_pemsbay_full_*.npz` | 09 | PEMS 集合缓存（432 上下文 × 176 集合） |
-| `10_sets_c2_9f714a54.json` / `10b_pemsbay_ridge.json` | 10 / 10b | PEMS Deep Sets、加性、岭回归训练与配对差 |
-| `11_pemsbay_pool_baselines.json` | 11 | PEMS 池内随机/Top-K/静态对照 |
+| `10_pemsbay_sets_c2_*.json` / `10b_pemsbay_ridge.json` | 10 / 10b | PEMS 三种子训练、逐日遗憾与配对差 |
+| `10b_metrla_ridge.json` | 10b | METR-LA 三种子逐日遗憾（由既有 10 结果派生，不重训） |
+| `11_pemsbay_pool_baselines.json` | 11 | PEMS 池内规则对照（seed=0） |
 
 ## 保存规则
 

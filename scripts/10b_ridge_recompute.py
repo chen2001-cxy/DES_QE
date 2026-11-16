@@ -44,12 +44,16 @@ def main(argv=None) -> int:
     if args.input:
         res_path = Path(args.input)
     else:
-        res_path = sorted((ROOT / "reports").glob("10_sets_c2_*.json"))
+        res_path = sorted((ROOT / "reports").glob("10_*sets_c2_*.json"))
         res_path = [p for p in res_path if "prefix" not in p.name][-1]
     if not res_path.is_file():
         print(f"找不到结果文件 {res_path}", file=sys.stderr)
         return 1
     payload = json.loads(res_path.read_text(encoding="utf-8"))
+    payload["identity"] = dict(
+        payload.get("identity", {}),
+        recompute_script=qe_io.sha256_file(Path(__file__)),
+    )
     if args.dataset and payload.get("dataset", "metr-la") != args.dataset:
         print(f"父结果数据集为 {payload.get('dataset')}，与 --dataset {args.dataset} 不一致", file=sys.stderr)
         return 1
@@ -139,6 +143,39 @@ def main(argv=None) -> int:
             }
     payload["per_day"] = per_day
     payload["paired_regret_diff"] = pairs
+
+    # 逐日 × 逐种子的遗憾，以及逐日配对差（用于种子稳定性）
+    per_day_seed = {}
+    for name, runs in payload["models"].items():
+        per_day_seed[name] = {}
+        for d in sorted(set(days.tolist())):
+            cells = [c for c, dd in enumerate(days) if dd == d]
+            per_day_seed[name][f"day{int(d) + 1}"] = {
+                f"K={k}": [
+                    float(np.mean([r["selection"][str(te_idx[c])][f"K={k}"]["regret"] for c in cells]))
+                    for r in runs
+                ]
+                for k in (1, 2, 3)
+            }
+    day_pairs = {}
+    for other in ("additive", "ridge2"):
+        base = {r["seed"]: r for r in payload["models"]["deepset"]}
+        cmp_ = {r["seed"]: r for r in payload["models"][other]}
+        day_pairs[f"deepset_minus_{other}"] = {}
+        for day in per_day_seed["deepset"]:
+            day_pairs[f"deepset_minus_{other}"][day] = {}
+            for k in (1, 2, 3):
+                diffs = []
+                for seed in sorted(set(base) & set(cmp_)):
+                    per_run = per_day_seed["deepset"][day][f"K={k}"][
+                        sorted(base).index(seed)
+                    ] - per_day_seed[other][day][f"K={k}"][sorted(cmp_).index(seed)]
+                    diffs.append(float(per_run))
+                day_pairs[f"deepset_minus_{other}"][day][f"K={k}"] = {
+                    "mean": float(np.mean(diffs)), "per_seed": diffs,
+                }
+    payload["per_day_regret_by_seed"] = per_day_seed
+    payload["per_day_paired_regret"] = day_pairs
     payload["day_index_note"] = "day10-12 为一基日期，对应缓存中的零基 9-11"
 
     parent_sha = qe_io.sha256_file(res_path)

@@ -27,7 +27,7 @@
     }
   },
   "cache": "09_set_cache_pemsbay_full_7966de5a_a3d02d45.npz",
-  "results": "10_sets_c2_9f714a54.json",
+  "results": "10_pemsbay_sets_c2_9f714a54.json",
   "dataset": "pems-bay",
   "reconstructor": {
     "alpha": 0.0,
@@ -38,7 +38,7 @@
     "sets_config": "7966de5a9d43edaf3b72b44dabfc5a9112b1962fde0089fdf88b1ada6b76e126",
     "params": "a3d02d457308a164b896bf2e42b128ac9ad9233c7e4cb68ee515fd0a823c567f",
     "data": "724576f42edc7669db341c9d2f55c026311d6b21cf276ac86acacb6898032b16",
-    "script": "e1566ee70410c459077de6f7f180cae5c27564ef87cee01608d6152db244efec"
+    "script": "bcbd83160ec3c6b31f44ad44fead99d6b2f1b65619ac4544fa72957a379eac6e"
   },
   "note": "池内同预算；Random 为 50 次抽样均值；Greedy-static 使用该数据集冻结的 α/β"
 }
