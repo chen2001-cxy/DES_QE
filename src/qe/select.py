@@ -97,6 +97,97 @@ def select_topk(scores: np.ndarray, k: int, n_steps: int) -> SelectionResult:
     )
 
 
+def select_greedy_ranking(
+    laplacian: np.ndarray,
+    alpha: float,
+    beta: float,
+    k: int,
+    values: np.ndarray,
+    valid: np.ndarray,
+    variability: np.ndarray,
+    gamma: float = 0.9,
+    rho: float = 0.9,
+    mode: str = "staleness",
+    record_timings: bool = False,
+) -> SelectionResult:
+    """α = 0 时 ``select_greedy_online`` 的等价直接排序实现（检查点 E-1）。
+
+    数学上，α=0 使先验协方差为 β⁻¹I，K 步 A-最优增益退化为同一正系数乘以
+    ``weights = 变异性 × (1 − γ^min(age,1000))``，因此每步只需按 weights 降序取前 K。
+    本函数保留与旧实现相同的状态语义（并列取最小索引、全零回退、缺失观测不重置 age）。
+
+    注意：这是**实现层面的等价**，是否逐位一致必须由全轨迹掩码核验（E-2）判定，
+    不能由数学推导直接假定。
+    """
+    for name, value in (("alpha", alpha), ("beta", beta), ("gamma", gamma)):
+        if not np.isfinite(value):
+            raise ValueError(f"{name} 必须是有限值，收到 {value!r}")
+    if alpha != 0:
+        raise ValueError(f"select_greedy_ranking 只适用于 α=0，收到 α={alpha}")
+    if not (0.0 < beta < 1.0):
+        raise ValueError(f"β 必须满足 0 < β < 1，收到 β={beta}")
+    if not (0.0 < gamma < 1.0):
+        raise ValueError(f"γ 必须满足 0 < γ < 1，收到 γ={gamma}")
+    if mode != "staleness":
+        raise ValueError(f"本轮只支持 staleness 模式，收到 mode={mode!r}")
+
+    values = np.asarray(values, dtype=np.float64)
+    valid = np.asarray(valid, dtype=bool)
+    variability = np.asarray(variability, dtype=np.float64)
+    if values.ndim != 2 or valid.shape != values.shape:
+        raise ValueError("values / valid 必须是同一形状的二维数组")
+    steps, n_nodes = values.shape
+    if np.asarray(laplacian).shape != (n_nodes, n_nodes):
+        raise ValueError("laplacian 形状与节点数不一致")
+    if variability.shape != (n_nodes,):
+        raise ValueError("variability 长度必须等于节点数")
+    if not np.all(np.isfinite(variability)):
+        raise ValueError("variability 必须全部有限")
+    if (variability < 0).any():
+        raise ValueError("variability 不能为负")
+    if not isinstance(k, (int, np.integer)) or not (1 <= k <= n_nodes):
+        raise ValueError(f"K 必须是 [1, {n_nodes}] 内的整数，收到 {k!r}")
+
+    masks = np.zeros((steps, n_nodes), dtype=bool)
+    per_step = np.zeros(steps, dtype=np.float64) if record_timings else None
+    age = np.full(n_nodes, 1000.0, dtype=np.float64)
+
+    # 复现旧实现的初始化与增益表达式：α=0 时先验为 βI，逆为 β⁻¹I；
+    # 这里保留同一次求逆，使 diag / diag² 的浮点值与旧实现完全一致。
+    base = np.linalg.inv(beta * np.eye(n_nodes))
+    base_diag = np.diag(base).copy()
+    base_diag_sq = base_diag**2
+    observation_weight = 1.0 - beta
+    gain_denom = 1.0 + observation_weight * base_diag
+
+    for t in range(steps):
+        t_step = time.perf_counter() if record_timings else 0.0
+        weights = variability * (1.0 - gamma ** np.minimum(age, 1000.0))
+        if weights.sum() <= 0:
+            weights = np.ones(n_nodes)
+        # 按旧实现的增益排序（而不是原始 weights）：近并列值在浮点上可能与旧实现一致。
+        gain = observation_weight * (base_diag_sq * weights) / gain_denom
+        # 稳定降序：并列时保持原索引升序，对应旧实现 argmax 取首个最大。
+        order = np.argsort(-gain, kind="stable")[:k]
+        masks[t, order] = True
+        m = masks[t] & valid[t]
+        age = np.where(m, 0.0, age + 1.0)
+        if record_timings:
+            per_step[t] = time.perf_counter() - t_step
+
+    meta = {
+        "k": int(k),
+        "mode": mode,
+        "gamma": gamma,
+        "rho": rho,
+        "equivalent_to": "greedy_online",
+        "basis": "alpha=0 direct ranking",
+    }
+    if record_timings:
+        meta["per_step_seconds"] = per_step.tolist()
+    return SelectionResult(name="greedy_ranking", masks=masks, meta=meta)
+
+
 # --------------------------------------------------------------------- Greedy
 def _greedy_pick(
     sigma: np.ndarray,

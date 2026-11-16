@@ -16,14 +16,14 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 第二阶段 | **C 已完成、D 已通过（2026-11-16）**：PEMS-BAY 四档基线与统计见 `docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md`；α=0 可加性核验 PASS，见 `docs/stage2/alpha0效用可加性核验_2026-11-16.md`；待 Codex 复核后再对外表述 |
+| 第二阶段 | **C 完成、D 通过、E-0 已修订、E-1 通过（2026-11-16）**：等价选点协议见 `docs/stage2/等价选点降成本协议_草稿_2026-11-16.md`；`qe.select.select_greedy_ranking` 与 24 个单测已就绪，待 E-2 四档全轨迹核验 |
 | 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；分组见 `scripts/README.md` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第二数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；未解压、未清洗、未参与实验；登记见 `docs/stage2/` |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/stage2/日块Bootstrap勘误_2026-11-16.md`）；`06` 自校验通过 |
-| 测试 | **88 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样与可加性测试） |
+| 测试 | **112 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性与等价排序测试） |
 | 文档 | 根目录 6 篇（含索引与结构说明）、`guides/` 2 篇、`stage1/` 1 篇（29 号整体报告）、`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -194,7 +194,7 @@ DES_QE/
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 88 个测试
+├─ tests/                  # 112 个测试
 ├─ stage2/                 # 第二阶段尝试区（probes/ + out/，out 已忽略）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 └─ data_processed/README.md + metr_la_v2 数组/元数据 + 主线运行（约 44 MB）
@@ -216,7 +216,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 88 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 112 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
