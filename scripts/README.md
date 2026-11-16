@@ -12,6 +12,7 @@
 | 方案 C | `09_build_set_cache.py` → `10_train_sets.py` | 集合缓存与学习模型 |
 | C 局部重算 | `10b_ridge_recompute.py` | 复用神经结果，仅重算二阶及汇总 |
 | 池内规则对照 | `11_pool_baselines.py` | 同池、同预算下的规则策略比较 |
+| 可加性核验 | `12_additivity_check.py` | α=0 时共同历史当步效用的加性检查（检查点 D，非高阶实验） |
 
 以上箭头表示依赖关系，不是要求每次全部执行。01–11 统一使用 `des_qe_ds` 环境；需要 GPU 的脚本显式加 `--device cuda`。
 

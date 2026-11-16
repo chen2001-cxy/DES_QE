@@ -1,0 +1,171 @@
+{
+  "checkpoint": "D",
+  "dataset": "pems-bay",
+  "protocol": "common history, single-step set change, fixed denominator task MAE",
+  "reconstructor": {
+    "alpha": 0.0,
+    "beta": 0.4,
+    "prior": "blend",
+    "ewma_rho": 0.9,
+    "blend_gamma": 0.9
+  },
+  "tolerance": 1e-09,
+  "tolerance_note": "仅用于数值实现验证，不对应业务阈值",
+  "contexts": [
+    823,
+    3110
+  ],
+  "histories": [
+    0,
+    8,
+    32
+  ],
+  "history_seeds": [
+    0
+  ],
+  "pool_size": 5,
+  "subsets_per_context": 32,
+  "batches": 6,
+  "set_evaluations": 192,
+  "base_evaluations": 6,
+  "max_additivity_residual": 8.881784197001252e-16,
+  "max_abs_i2": 8.881784197001252e-16,
+  "max_abs_i3": 1.7763568394002505e-15,
+  "passed": true,
+  "records": [
+    {
+      "t": 823,
+      "timestamp": "2017-05-09 20:35:00",
+      "history_k": 0,
+      "history_seed": 0,
+      "pool": [
+        0,
+        7,
+        146,
+        292,
+        174
+      ],
+      "pool_missing_at_t": [
+        7,
+        292
+      ],
+      "subsets": 32,
+      "base_mae": 1.789785,
+      "max_additivity_residual": 6.661338147750939e-16,
+      "max_abs_i2": 6.661338147750939e-16,
+      "max_abs_i3": 8.881784197001252e-16
+    },
+    {
+      "t": 823,
+      "timestamp": "2017-05-09 20:35:00",
+      "history_k": 8,
+      "history_seed": 0,
+      "pool": [
+        0,
+        7,
+        146,
+        292,
+        174
+      ],
+      "pool_missing_at_t": [
+        7,
+        292
+      ],
+      "subsets": 32,
+      "base_mae": 1.739878,
+      "max_additivity_residual": 4.440892098500626e-16,
+      "max_abs_i2": 4.440892098500626e-16,
+      "max_abs_i3": 6.661338147750939e-16
+    },
+    {
+      "t": 823,
+      "timestamp": "2017-05-09 20:35:00",
+      "history_k": 32,
+      "history_seed": 0,
+      "pool": [
+        0,
+        7,
+        146,
+        292,
+        174
+      ],
+      "pool_missing_at_t": [
+        7,
+        292
+      ],
+      "subsets": 32,
+      "base_mae": 1.647033,
+      "max_additivity_residual": 2.220446049250313e-16,
+      "max_abs_i2": 2.220446049250313e-16,
+      "max_abs_i3": 2.220446049250313e-16
+    },
+    {
+      "t": 3110,
+      "timestamp": "2017-05-17 19:10:00",
+      "history_k": 0,
+      "history_seed": 0,
+      "pool": [
+        0,
+        146,
+        292,
+        174,
+        133
+      ],
+      "pool_missing_at_t": [],
+      "subsets": 32,
+      "base_mae": 4.807848,
+      "max_additivity_residual": 8.881784197001252e-16,
+      "max_abs_i2": 0.0,
+      "max_abs_i3": 8.881784197001252e-16
+    },
+    {
+      "t": 3110,
+      "timestamp": "2017-05-17 19:10:00",
+      "history_k": 8,
+      "history_seed": 0,
+      "pool": [
+        0,
+        146,
+        292,
+        174,
+        133
+      ],
+      "pool_missing_at_t": [],
+      "subsets": 32,
+      "base_mae": 4.756603,
+      "max_additivity_residual": 8.881784197001252e-16,
+      "max_abs_i2": 8.881784197001252e-16,
+      "max_abs_i3": 8.881784197001252e-16
+    },
+    {
+      "t": 3110,
+      "timestamp": "2017-05-17 19:10:00",
+      "history_k": 32,
+      "history_seed": 0,
+      "pool": [
+        0,
+        146,
+        292,
+        174,
+        133
+      ],
+      "pool_missing_at_t": [],
+      "subsets": 32,
+      "base_mae": 4.414018,
+      "max_additivity_residual": 8.881784197001252e-16,
+      "max_abs_i2": 8.881784197001252e-16,
+      "max_abs_i3": 1.7763568394002505e-15
+    }
+  ],
+  "seconds": 1.93,
+  "fingerprints": {
+    "config": "29e7bee137a32548125a41c7df68c557efd91e81aeb7f12a881461441f99ade1",
+    "params": "a3d02d457308a164b896bf2e42b128ac9ad9233c7e4cb68ee515fd0a823c567f",
+    "data": "724576f42edc7669db341c9d2f55c026311d6b21cf276ac86acacb6898032b16",
+    "script": "850ac21c6f65ba58dcdf090133d0b217e060edb3cc64d3e81ef5e2e7d3546f8c"
+  },
+  "identity_checks": {
+    "config_hash_verified": true,
+    "data_fingerprint_verified": true
+  }
+}

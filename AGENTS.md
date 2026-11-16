@@ -16,14 +16,14 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 第二阶段 | **检查点 C 已完成（2026-11-16）**：PEMS-BAY 四档经典基线 + 统计已跑完，结果在 `docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md`；待 Codex 复核后再对外表述 |
-| 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；分组见 `scripts/README.md` |
+| 第二阶段 | **C 已完成、D 已通过（2026-11-16）**：PEMS-BAY 四档基线与统计见 `docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md`；α=0 可加性核验 PASS，见 `docs/stage2/alpha0效用可加性核验_2026-11-16.md`；待 Codex 复核后再对外表述 |
+| 代码 | `src/qe/` 公共模块；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；分组见 `scripts/README.md` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第二数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；未解压、未清洗、未参与实验；登记见 `docs/stage2/` |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/stage2/日块Bootstrap勘误_2026-11-16.md`）；`06` 自校验通过 |
-| 测试 | **86 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护与日块重采样测试） |
+| 测试 | **88 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样与可加性测试） |
 | 文档 | 根目录 6 篇（含索引与结构说明）、`guides/` 2 篇、`stage1/` 1 篇（29 号整体报告）、`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -112,7 +112,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- 第二阶段**当前范围**：检查点 A（协议）通过、B（小样本）与 C（四档完整基线）已完成（2026-11-16）；结果见 `docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md`，待 Codex 复核。
+- 第二阶段**当前范围**：A（协议）、B（小样本）、C（四档完整基线）与 D（α=0 可加性核验）已完成（2026-11-16）；结果分别见 `docs/stage2/` 下对应文档，待 Codex 复核。
 - 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
 - 早先越界的 11.13 尝试在 `scratch/11.13_attempt/`，其代码与数字**不得恢复或引用**。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
@@ -191,10 +191,10 @@ DES_QE/
 ├─ configs/                # 9 个 YAML（7 个当前配置、2 个 v1 对照）+ README；stage2/ 待建
 ├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、stage2/、assets/
 ├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；stage2/ 待建
-├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11
+├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 86 个测试
+├─ tests/                  # 88 个测试
 ├─ stage2/                 # 第二阶段尝试区（probes/ + out/，out 已忽略）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 └─ data_processed/README.md + metr_la_v2 数组/元数据 + 主线运行（约 44 MB）
@@ -216,7 +216,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 86 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 88 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
@@ -287,7 +287,7 @@ fatal: Could not read from remote repository.
 | 项目入口、协作规则、依赖与版本管理配置 | 项目根目录 | 只保留 README、AGENTS、requirements、pytest 与 Git 配置等入口；不放报告、图片、数据或一次性脚本 |
 | 数据协议、重建器与分析配置 | `configs/` | 当前 7 个配置、2 个 v1 对照按 `configs/README.md` 分类；保留原文件名及路径 |
 | 用户项目的可复用实现 | `src/qe/` | 按功能组织模块，不把实验启动逻辑、报告和结果放进去 |
-| 实验运行入口 | `scripts/` | 既有 01–11 及 07b/10b 保留；新增入口登记到 `scripts/README.md`，先检查是否可复用已有入口 |
+| 实验运行入口 | `scripts/` | 既有 01–12 及 07b/10b 保留；新增入口登记到 `scripts/README.md`，先检查是否可复用已有入口 |
 | 测试 | `tests/` | 使用 `test_*.py`，覆盖实际生产流程；不把测试输出放根目录 |
 | 文档生成等辅助工具 | `tools/` | 与实验入口分开；一次性调试脚本放 `tmp/`，不要混入正式工具 |
 | 原始数据 | `data/` | 保留来源与只读使用方式；原始论文、官方复现代码应放外层项目的“参考文献/”，不放本仓库 |
