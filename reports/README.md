@@ -67,7 +67,6 @@
 | `10_pemsbay_sets_c2_*.json` / `10b_pemsbay_ridge.json` | 10 / 10b | PEMS 三种子训练、逐日遗憾与配对差 |
 | `10b_metrla_ridge.json` | 10b | METR-LA 三种子逐日遗憾（由既有 10 结果派生，不重训） |
 | `04_baselines_intel_lab_partial_b10_summary.json/.csv` | 04 | Intel Lab G-2 10% 单档 trial 冒烟汇总（不作正式结论） |
-| `04_intel_smoke_audit.json` | 04 | 选中成功率、选中缺测、无记录节点选择次数、>50/>100 误差贡献 |
 | `11_pemsbay_pool_baselines.json` | 11 | PEMS 池内规则对照（seed=0） |
 
 ## 保存规则

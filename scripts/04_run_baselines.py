@@ -232,9 +232,16 @@ def main(argv: list[str] | None = None) -> int:
             sel_total = int(sel.sum())
             sel_valid = int((sel & valid).sum())
             sel_missing = sel_total - sel_valid
-            err_total = float(err[valid].sum())
-            err_gt50 = float(err[valid & (raw > 50)].sum())
-            err_gt100 = float(err[valid & (raw > 100)].sum())
+            # 固定分母任务误差：已观测的有效单元误差记 0，只累计未观测的有效单元。
+            miss = valid & ~sel
+            task_error = np.where(miss, err, 0.0)
+            task_total = float(task_error.sum())
+            task_gt50 = float(task_error[valid & (raw > 50)].sum())
+            task_gt100 = float(task_error[valid & (raw > 100)].sum())
+            zero_idx = np.flatnonzero(~valid.any(axis=0))
+            zero_sel = int(sel[:, zero_idx].sum())
+            consistency_delta = abs(task_total / max(int(valid.sum()), 1) - metrics.network_fixed_mae)
+            assert consistency_delta < 1e-5, f"任务误差与固定分母 MAE 不一致：{consistency_delta}"
             tag = f"{human(fraction)}_{method}" + (f"_s{seed}" if seed >= 0 else "")
             t_save = time.perf_counter()
             np.savez_compressed(
@@ -246,13 +253,13 @@ def main(argv: list[str] | None = None) -> int:
                 per_node_cells=metrics.per_node_cells.astype(np.int32),
                 per_step_network_fixed_mae=metrics.per_step_network_fixed_mae.astype(np.float32),
                 per_step_valid_cells=metrics.per_step_valid_cells.astype(np.int32),
-                abs_error=np.where(valid, err, 0.0).astype(np.float32),
+                task_abs_error=task_error.astype(np.float32),
                 selection_total=np.array([sel_total], dtype=np.int64),
                 selection_valid=np.array([sel_valid], dtype=np.int64),
                 selection_missing=np.array([sel_missing], dtype=np.int64),
-                error_total=np.array([err_total], dtype=np.float64),
-                error_gt50=np.array([err_gt50], dtype=np.float64),
-                error_gt100=np.array([err_gt100], dtype=np.float64),
+                task_error_total=np.array([task_total], dtype=np.float64),
+                task_error_gt50=np.array([task_gt50], dtype=np.float64),
+                task_error_gt100=np.array([task_gt100], dtype=np.float64),
             )
             save_seconds = time.perf_counter() - t_save
             row = {
@@ -287,6 +294,16 @@ def main(argv: list[str] | None = None) -> int:
                 ),
                 "prior_only_mae": prior_metrics["mae"],
                 "improvement": round(1.0 - metrics.mae / prior_metrics["mae"], 6),
+                "selected_total": sel_total,
+                "selected_valid": sel_valid,
+                "selected_missing": sel_missing,
+                "observation_success_rate": round(sel_valid / sel_total, 6) if sel_total else None,
+                "zero_eval_node_ids": [int(ds.node_ids[i]) for i in zero_idx],
+                "zero_eval_node_selections": zero_sel,
+                "task_error_total": round(task_total, 6),
+                "task_error_gt50_share": round(task_gt50 / task_total, 6) if task_total else None,
+                "task_error_gt100_share": round(task_gt100 / task_total, 6) if task_total else None,
+                "task_error_consistency_delta": consistency_delta,
                 # 逐步选点耗时（仅 greedy 记录）；其余方法为 None，保证 CSV 列一致。
                 "per_step_ms_mean": None,
                 "per_step_ms_median": None,
@@ -362,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
         writer.writerows(rows)
 
     # 终端聚合表：random 给出种子均值±标准差。
-    unit_label = "km/h" if cfg["dataset"] == "metr-la" else "原始速度单位（待核验）"
+    unit_label = {"metr-la": "km/h", "pems-bay": "原始速度单位（待核验）", "intel-lab": "°C"}.get(cfg["dataset"], "原始速度单位（待核验）")
     print(f"\n=== 汇总（未观测节点 MAE / {unit_label}，越低越好）===")
     header = f"{'预算':<6}" + "".join(f"{m:>18}" for m in methods)
     print(header)
