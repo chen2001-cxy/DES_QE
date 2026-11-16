@@ -70,6 +70,11 @@ def load_config(path: Path) -> dict:
 def build_artifacts(cfg: dict) -> dict:
     """按配置生成所有数组与元数据，但不落盘。"""
     dataset = cfg["dataset"]
+    if dataset == "intel_lab":
+        # G 系列：文本 gzip + 官方 connectivity，产物契约与 h5 数据集一致。
+        from qe import intel_lab
+
+        return intel_lab.build_artifacts(cfg, ROOT)
     spec = datasets.get_spec(dataset)
     paths = datasets.spec_paths(spec, ROOT)
 

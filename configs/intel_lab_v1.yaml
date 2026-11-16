@@ -1,0 +1,55 @@
+# Intel Lab 实验一数据协议（G-1）
+# 冻结依据：docs/stage2/IntelLab实验一扩展协议_草稿_2026-11-16.md（G-0 通过，C′ 划分）
+# 只读原始 gzip；输出 data_processed/intel_lab_v1/
+
+dataset: intel_lab
+protocol_version: g1-v1
+
+source:
+  data: data/intel_lab/data.txt.gz
+  coords: data/intel_lab/mote_locs.txt
+  connectivity: data/intel_lab/connectivity.txt
+
+window:
+  start: "2004-02-29T00:00:00"
+  days: 23          # 02-29 .. 03-22，C′
+  steps_per_day: 288
+
+nodes:
+  exclude: [5, 28]  # 坐标与数据都有，但按既有协议排除
+
+missing:
+  rule: "empty_or_sentinel"
+  sentinel: 122.153
+  sentinel_exact: "122.153"   # 预登记的重复异常常值 / 操作性故障值，非官方缺失哨兵
+
+aggregation:
+  bin_seconds: 300
+  interval: "[t, t+300)"
+  method: median
+
+split:
+  mode: explicit_dates
+  train_steps: 3744
+  val_steps: 1152
+  test_steps: 1728
+  train_dates: ["2004-02-29", "2004-03-12"]
+  val_dates: ["2004-03-13", "2004-03-16"]
+  test_dates: ["2004-03-17", "2004-03-22"]
+
+standardization:
+  mode: hybrid
+  global_std: raw
+
+graph:
+  symmetrize: max
+  keep_self_loops: false
+  isolated_node_policy: none
+  fallback_weight: min_positive
+
+units:
+  value: "degC"
+  coordinate: "m"
+  weight: "transmission_success_probability"
+
+output_dir: data_processed/intel_lab_v1

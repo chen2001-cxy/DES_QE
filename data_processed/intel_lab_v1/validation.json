@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "check": "split_contiguous",
+      "status": "PASS",
+      "detail": "train/val/test = {'train': [0, 3744], 'val': [3744, 4896], 'test': [4896, 6624]}"
+    },
+    {
+      "check": "split_dates_aligned",
+      "status": "PASS",
+      "detail": "train 2004-02-29→2004-03-12（13 天 / 3744 步）；val 2004-03-13→2004-03-16（4 天 / 1152 步）；test 2004-03-17→2004-03-22（6 天 / 1728 步）；起点均为 00:00=True；日期连续=True；无重复覆盖=True"
+    },
+    {
+      "check": "scaler_fit_on_train_only",
+      "status": "PASS",
+      "detail": "scaler 样本数 173222 == 训练段有效单元数 173222"
+    },
+    {
+      "check": "train_centered_per_node",
+      "status": "PASS",
+      "detail": "hybrid：逐节点均值最大绝对值 4.57e-08（应≈0），sigma_global=3.6874（raw）"
+    },
+    {
+      "check": "missing_cells_zeroed",
+      "status": "PASS",
+      "detail": "缺失单元 59553 个，全部置 0 且矩阵有限"
+    },
+    {
+      "check": "adj_symmetric",
+      "status": "PASS",
+      "detail": "邻接与转置逐元素相等"
+    },
+    {
+      "check": "isolated_policy_kept",
+      "status": "PASS",
+      "detail": "policy=none：保留 0 个孤立节点（与对称化后检测结果一致）"
+    },
+    {
+      "check": "components_expected",
+      "status": "PASS",
+      "detail": "policy=none：连通分量 1 = 1 + 0 个孤立单点"
+    },
+    {
+      "check": "isolated_detected_before_fallback",
+      "status": "PASS",
+      "detail": "对称化后零度节点 无，回退补边 0 条，权重 0.0001"
+    },
+    {
+      "check": "edge_index_consistent",
+      "status": "PASS",
+      "detail": "edge_index 2382 条 == 邻接非零 2382"
+    },
+    {
+      "check": "adj_rw_rows_normalized",
+      "status": "PASS",
+      "detail": "行和 min=1.000000, max=1.000000；去自环后的孤立节点 0 个靠自环保持行和 1"
+    },
+    {
+      "check": "laplacian_valid",
+      "status": "PASS",
+      "detail": "对称=True，最大特征值 1.180554（归一化拉普拉斯应 ≤ 2）"
+    },
+    {
+      "check": "timestamps_increasing",
+      "status": "PASS",
+      "detail": "时间戳严格递增，无重复"
+    },
+    {
+      "check": "no_nan_in_raw_used_as_truth",
+      "status": "PASS",
+      "detail": "values_raw 中缺失位置全部为 NaN，不会误当真实观测"
+    }
+  ]
+}

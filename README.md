@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成；F-6 正式通过；等价选点降成本暂停在 E-1；**G 系列**：G-0 已通过（C′ 冻结），进入 G-1 构建；**量子模块暂停，计划 11-23 之后先做文献、电路与信息保存方式调研**。
+资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成；F-6 正式通过；等价选点降成本暂停在 E-1；**G 系列**：G-0 通过（C′ 冻结），G-1 数据构建完成（待审核）；**量子模块暂停，计划 11-23 之后先做文献、电路与信息保存方式调研**。
 
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
@@ -66,7 +66,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 117 passed + 2 skipped
+python -m pytest -q -p no:cacheprovider              # 123 passed + 2 skipped
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
@@ -102,11 +102,11 @@ python scripts/04_run_baselines.py            # ~13 min
 
 | 路径 | 内容 |
 | --- | --- |
-| `configs/` | 12 个 YAML：数据协议、实验配置、组合/高阶/集合参数（见 `configs/README.md`） |
-| `src/qe/` | 数据、重建、选择、指标、交互分析与集合模型的公共模块 |
+| `configs/` | 14 个 YAML：数据协议、实验配置、组合/高阶/集合参数、Intel Lab 配置（见 `configs/README.md`） |
+| `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型与 Intel Lab 解析的公共模块 |
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11；可加性核验 12 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
-| `tests/` | 117 个测试 |
+| `tests/` | 123 个测试 |
 | `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/`、`stage2/` 为两阶段分析与报告源码 |
 | `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；METR-LA 与 PEMS-BAY 结果平铺、按前缀区分 |
 | `stage2/` | 第二阶段尝试区（`probes/`、`out/`；`out/` 不入库） |
