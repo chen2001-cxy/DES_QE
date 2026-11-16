@@ -39,10 +39,11 @@ B = 10000
 RNG_SEED = 20261112
 STEPS_PER_DAY = 288
 EXPECTED_BUDGETS = (0.1, 0.2, 0.3, 0.5)
-EXPECTED_DAYS = {"metr-la": 24, "pems-bay": 37}
+EXPECTED_DAYS = {"metr-la": 24, "pems-bay": 37, "intel-lab": 6}
 SUMMARY_FILES = {
     "metr-la": "04_baselines_summary.json",
     "pems-bay": "04_baselines_pems_bay_summary.json",
+    "intel-lab": "04_baselines_intel_lab_summary.json",
 }
 BASELINES = ("random", "topk", "greedy_static")
 TARGET = "greedy"
@@ -92,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("汇总标记为 trial_params=true（试跑参数）；完整分析请先跑全网格，或加 --allow-trial")
 
     if args.dates == "auto":
-        shared_dates = args.dataset == "pems-bay"
+        shared_dates = args.dataset in ("pems-bay", "intel-lab")
     else:
         shared_dates = args.dates == "shared"
 

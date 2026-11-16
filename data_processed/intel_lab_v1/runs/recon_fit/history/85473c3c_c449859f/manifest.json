@@ -1,0 +1,48 @@
+{
+  "archived_at": "2026-11-16T09:57:31Z",
+  "old_config_sha256": "85473c3cc2d69fd6f17b0926864e8339ae899109a7a7382679ec48dcccc8fd64",
+  "current_config_sha256": "85473c3cc2d69fd6f17b0926864e8339ae899109a7a7382679ec48dcccc8fd64",
+  "old_config_snapshot_available": true,
+  "params_sha256": "c449859ff63eb1f0631e38f552334cb6ff2d3571c5a3ea6510a4e41b59cbd83a",
+  "chosen": {
+    "alpha": 0.0,
+    "beta": 0.4,
+    "prior": "last_observed",
+    "ewma_rho": 0.9,
+    "blend_gamma": 0.9,
+    "k_fit": 10,
+    "tuning_metric": "network_fixed_mae",
+    "validation_score": 0.329917,
+    "validation_mae": 0.4087915,
+    "scan_best": {
+      "prior": "last_observed",
+      "alpha": 0.0,
+      "beta": 0.4,
+      "score": 0.33091066666666663,
+      "mae": 0.409487
+    }
+  },
+  "files": [
+    {
+      "name": "params.json",
+      "bytes": 18394,
+      "sha256": "c449859ff63eb1f0631e38f552334cb6ff2d3571c5a3ea6510a4e41b59cbd83a"
+    },
+    {
+      "name": "climatology.npy",
+      "bytes": 10112,
+      "sha256": "12a9949ea12d967b45d89ff27bbf058c270dd4fdd5fcb49dc0445ba06de69926"
+    },
+    {
+      "name": "experiment_config.yaml",
+      "bytes": 958,
+      "sha256": "85473c3cc2d69fd6f17b0926864e8339ae899109a7a7382679ec48dcccc8fd64"
+    }
+  ],
+  "baseline_runs": [
+    {
+      "run": "smoke_g2",
+      "matched_by": "fingerprints.recon_params_sha256"
+    }
+  ]
+}

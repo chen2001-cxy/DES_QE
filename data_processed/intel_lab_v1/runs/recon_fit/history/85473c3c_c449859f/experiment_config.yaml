@@ -1,0 +1,29 @@
+# Intel Lab 实验一（G 系列）实验配置
+# 与 METR-LA / PEMS-BAY 保持相同先验族、α/β 网格、种子与精化流程；
+# 最终参数在 Intel Lab 训练/验证段独立拟合（G-3 才运行）。
+
+dataset: intel-lab
+processed_dir: data_processed/intel_lab_v1
+
+reconstructor:
+  type: laplacian_regularized
+  prior_modes: [last_observed, ewma, persistence, climatology, blend]
+  ewma_rho: 0.9
+  blend_gamma: 0.9
+  alpha_grid: [0.0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8]
+  beta_grid: [0.4, 0.6, 0.8, 0.9]
+  fit_budget_fraction: 0.2
+  fit_seeds: [0, 1, 2]
+  refine_top: 5
+  refine_seeds: [3, 4]
+  tuning_metric: network_fixed_mae
+
+selection:
+  budgets: [0.1, 0.2, 0.3, 0.5]
+  random_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  methods: [random, topk, greedy_static, greedy]
+  greedy_weighting: staleness
+  topk_score: train_mean_abs_diff
+  activity_rho: 0.9
+
+output_root: data_processed/intel_lab_v1/runs
