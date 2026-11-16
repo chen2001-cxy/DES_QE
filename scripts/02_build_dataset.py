@@ -324,7 +324,7 @@ def validate(art: dict) -> list[dict]:
         "adj_rw_rows_normalized",
         bool(np.allclose(row_sum, 1.0, atol=1e-6)),
         f"行和 min={row_sum.min():.6f}, max={row_sum.max():.6f}；"
-        f"去自环后的孤立节点 {isolated_noloop} 个靠自环保持行和 1",
+        f"去自环后的孤立节点 {isolated_noloop} 个（无自环时要求所有节点均有非零邻边）",
     )
 
     # 8. 拉普拉斯对称且半正定（抽样检查特征值上界）
@@ -385,14 +385,14 @@ def save(art: dict, out_dir: Path, config_path: Path) -> dict:
     }
     write_json(out_dir / "split.json", split_payload)
 
-    write_json(
-        out_dir / "stats.json",
-        {
-            "scaler": scaler,
-            "missing_by_split": missing_summary(art["values_raw"], art["valid_mask"], split),
-            "per_node": per_node_stats(art["values_raw"], art["valid_mask"]),
-        },
-    )
+    stats_payload = {
+        "scaler": scaler,
+        "missing_by_split": missing_summary(art["values_raw"], art["valid_mask"], split),
+        "per_node": per_node_stats(art["values_raw"], art["valid_mask"]),
+    }
+    if "intel_lab_extremes" in art:
+        stats_payload["extreme_temperature"] = art["intel_lab_extremes"]
+    write_json(out_dir / "stats.json", stats_payload)
 
     graph_payload = {
         "symmetrize": art["config"]["graph"]["symmetrize"],
@@ -440,6 +440,8 @@ def save(art: dict, out_dir: Path, config_path: Path) -> dict:
         "shape": [int(art["values"].shape[0]), int(art["values"].shape[1])],
         "node_ids": art["node_ids"],
         "valid_mask_rule": art["config"]["missing"]["rule"],
+        **({"source_identity": art["source_identity"]} if "source_identity" in art else {}),
+        **({"intel_lab_audit": art["intel_lab_audit"]} if "intel_lab_audit" in art else {}),
         "split": split_payload,
         "artifacts": artifacts,
     }

@@ -53,7 +53,7 @@
     {
       "check": "adj_rw_rows_normalized",
       "status": "PASS",
-      "detail": "行和 min=1.000000, max=1.000000；去自环后的孤立节点 0 个靠自环保持行和 1"
+      "detail": "行和 min=1.000000, max=1.000000；去自环后的孤立节点 0 个（无自环时要求所有节点均有非零邻边）"
     },
     {
       "check": "laplacian_valid",

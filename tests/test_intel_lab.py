@@ -74,6 +74,25 @@ def test_build_values_median_sentinel_and_empty_bins(workdir: Path):
     assert audit["sentinel_dropped"] == 1
 
 
+def test_empty_fields_and_crlf(workdir: Path):
+    path = workdir / "data.txt.gz"
+    lines = [
+        "2004-02-29 00:00:01.000000 1 1 10.0 30  2.5",
+        "2004-02-29 00:00:02.000000 2 1 16.0   2.5",
+        "2004-02-29 00:06:00.000000 3 1  30 40 2.5",
+        "2004-02-29 00:06:01.000000 4 1 20.0 30 40 2.5",
+    ]
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as handle:
+        for line in lines[:-1]:
+            handle.write(line + "\n")
+        handle.write(lines[-1] + "\r\n")
+    values, valid, audit = intel_lab.build_values(path, [1], START, steps=2)
+    # light 为空、voltage 存在：温度仍可读；温度为空的行被丢弃；连续空字段仍是 8 列
+    assert values[0, 0] == pytest.approx(13.0)
+    assert values[1, 0] == pytest.approx(20.0)
+    assert audit["empty_or_bad_dropped"] == 1
+
+
 def test_bin_boundary_is_left_closed(workdir: Path):
     lines = [
         "2004-02-29 00:04:59.999999 1 1 10.0 30 40 2.5",
@@ -108,6 +127,7 @@ def test_built_dataset_contract_if_present():
     assert data["values"].shape == (6624, 52)
     assert data["valid_mask"].shape == (6624, 52)
     assert data["node_ids"].shape == (52,)
+    assert list(data["node_ids"]) == [n for n in range(1, 55) if n not in (5, 28)]
     assert np.isfinite(data["values"]).all()
     assert np.isnan(data["values_raw"][~data["valid_mask"]]).all()
     allowed = np.load(ROOT / "data_processed/intel_lab_v1/node_allowed_for_combination.npy")

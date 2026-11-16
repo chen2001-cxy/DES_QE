@@ -16,6 +16,7 @@ G-0 协议：`docs/stage2/IntelLab实验一扩展协议_草稿_2026-11-16.md`。
 from __future__ import annotations
 
 import gzip
+import hashlib
 import math
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -64,6 +65,39 @@ def load_connectivity(path: Path) -> tuple[list[tuple[int, int, float]], int]:
     return edges, bad
 
 
+def verify_source_hashes(cfg: dict, root: Path) -> dict:
+    """02 运行前校验三个原始文件；不一致立即拒绝。"""
+    expected = cfg["source"]["sha256"]
+    mapping = {"data": "data", "coords": "coords", "connectivity": "connectivity"}
+    identity = {}
+    for key, path_key in mapping.items():
+        path = root / cfg["source"][path_key]
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != expected[key]:
+            raise ValueError(f"原始文件哈希不一致：{path} 期望 {expected[key]}，实际 {actual}")
+        identity[key] = {"path": str(path.relative_to(root)).replace("\\", "/"), "expected": expected[key], "actual": actual}
+    return identity
+
+
+def extreme_summary(values_raw: np.ndarray, valid: np.ndarray, split, node_ids: list[int]) -> dict:
+    """按划分与节点统计聚合后的极端温度；供 G-3 核验误差分子贡献。"""
+    thresholds = {"gt_100": 100.0, "gt_50": 50.0, "lt_0": 0.0, "lt_minus_20": -20.0}
+    by_split = {}
+    for name in ("train", "val", "test"):
+        part = split.get(name)
+        block = values_raw[part]
+        mask = valid[part]
+        total = int(mask.sum())
+        counts = {key: int(((block > thr) & mask).sum()) if key.startswith("gt") else int(((block < thr) & mask).sum()) for key, thr in thresholds.items()}
+        by_split[name] = {"thresholds": counts, "valid_cells": total, "share": {key: (counts[key] / total if total else 0.0) for key in counts}}
+    by_node = {}
+    for i, node in enumerate(node_ids):
+        column = values_raw[:, i]
+        mask = valid[:, i]
+        by_node[str(node)] = {key: int(((column > thr) & mask).sum()) if key.startswith("gt") else int(((column < thr) & mask).sum()) for key, thr in thresholds.items()}
+    return {"by_split": by_split, "by_node": by_node}
+
+
 def build_values(
     data_path: Path,
     node_ids: list[int],
@@ -87,7 +121,7 @@ def build_values(
     with gzip.open(data_path, "rt", encoding="utf-8", errors="replace") as handle:
         for line in handle:
             audit["rows"] += 1
-            parts = line.rstrip("\n").split(" ")
+            parts = line.rstrip("\r\n").split(" ")
             if len(parts) != 8:
                 audit["bad_field_count"] += 1
                 continue
@@ -131,6 +165,7 @@ def build_values(
 
 def build_artifacts(cfg: dict, root: Path) -> dict:
     source = cfg["source"]
+    source_identity = verify_source_hashes(cfg, root)
     coords = load_coords(root / source["coords"])
     edges, bad_edges = load_connectivity(root / source["connectivity"])
 
@@ -145,7 +180,7 @@ def build_artifacts(cfg: dict, root: Path) -> dict:
     seen: set[int] = set()
     with gzip.open(root / source["data"], "rt", encoding="utf-8", errors="replace") as handle:
         for line in handle:
-            parts = line.rstrip("\n").split(" ")
+            parts = line.rstrip("\r\n").split(" ")
             if len(parts) != 8 or parts[3] == "" or parts[4] == "":
                 continue
             try:
@@ -198,6 +233,7 @@ def build_artifacts(cfg: dict, root: Path) -> dict:
 
     timestamps = pd.DatetimeIndex([start + timedelta(seconds=300 * i) for i in range(STEPS)])
 
+    extremes = extreme_summary(values_raw, valid, split, node_ids)
     return {
         "dataset": cfg["dataset"],
         "node_ids": node_ids,
@@ -224,4 +260,6 @@ def build_artifacts(cfg: dict, root: Path) -> dict:
         "config": cfg,
         "config_path": Path(cfg["_config_path"]),
         "intel_lab_audit": {**audit, "connectivity_bad_rows": bad_edges},
+        "source_identity": source_identity,
+        "intel_lab_extremes": extremes,
     }

@@ -23,7 +23,7 @@
 | 第二数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步），未跑 03/04 |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/stage2/日块Bootstrap勘误_2026-11-16.md`）；`06` 自校验通过 |
-| 测试 | **123 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
+| 测试 | **124 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
 | 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇、`stage2/` 14 篇（含 G-0 协议与 G-1 核验）、`assets/` 说明；`deliverables/stage2/` 2 个文件 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -194,7 +194,7 @@ DES_QE/
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 123 个测试
+├─ tests/                  # 124 个测试
 ├─ stage2/                 # 第二阶段尝试区（probes/ + out/，out 已忽略）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/stage2/    # 两数据集整体报告 DOCX + README（PDF 由用户转换）
@@ -217,7 +217,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 123 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 124 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送

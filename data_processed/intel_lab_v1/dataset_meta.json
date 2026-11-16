@@ -4,7 +4,7 @@
   "split_mode": "explicit_dates",
   "scaler_mode": "hybrid",
   "excluded_from_combination": [],
-  "created_at_utc": "2026-11-16T09:14:21+00:00",
+  "created_at_utc": "2026-11-16T09:19:33+00:00",
   "generated_by": "scripts/02_build_dataset.py",
   "config": {
     "dataset": "intel_lab",
@@ -12,7 +12,12 @@
     "source": {
       "data": "data/intel_lab/data.txt.gz",
       "coords": "data/intel_lab/mote_locs.txt",
-      "connectivity": "data/intel_lab/connectivity.txt"
+      "connectivity": "data/intel_lab/connectivity.txt",
+      "sha256": {
+        "data": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225",
+        "coords": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04",
+        "connectivity": "267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8"
+      }
     },
     "window": {
       "start": "2004-02-29T00:00:00",
@@ -71,7 +76,7 @@
     "output_dir": "data_processed/intel_lab_v1"
   },
   "config_path": "configs\\intel_lab_v1.yaml",
-  "config_sha256": "b36ad8889d6b04cc75d101c1172fa3558e490ece0dd86ca72b19167b0c4f44f4",
+  "config_sha256": "82d7dd21ca88ad9aee178c9c18b7c95219838841d21ab3c923875b007f4e55b8",
   "environment": {
     "python": "3.14.7",
     "numpy": "2.5.4",
@@ -137,6 +142,36 @@
     54
   ],
   "valid_mask_rule": "empty_or_sentinel",
+  "source_identity": {
+    "data": {
+      "path": "data/intel_lab/data.txt.gz",
+      "expected": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225",
+      "actual": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225"
+    },
+    "coords": {
+      "path": "data/intel_lab/mote_locs.txt",
+      "expected": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04",
+      "actual": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04"
+    },
+    "connectivity": {
+      "path": "data/intel_lab/connectivity.txt",
+      "expected": "267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8",
+      "actual": "267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8"
+    }
+  },
+  "intel_lab_audit": {
+    "rows": 2313682,
+    "bad_field_count": 0,
+    "sentinel_dropped": 370196,
+    "empty_or_bad_dropped": 901,
+    "outside_window": 151328,
+    "unknown_node": 49621,
+    "used_records": 1741636,
+    "bins": 284895,
+    "node_bin_pairs": 284895,
+    "max_records_per_bin": 121,
+    "connectivity_bad_rows": 1
+  },
   "split": {
     "n_steps": 6624,
     "ratios": [
@@ -232,8 +267,8 @@
     },
     {
       "path": "stats.json",
-      "size_bytes": 13236,
-      "sha256": "fb96685aae35f9099a694729d34cda06feb4130bfe4a1845750b64ed13d038f0"
+      "size_bytes": 20411,
+      "sha256": "8829e84a10ec0769ca93e6c0f6f5e4a8bd3faf6ae69b42e13a8039bb605a34bc"
     }
   ]
 }
