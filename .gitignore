@@ -30,6 +30,9 @@ scratch/
 tmp/
 tmp_*
 
+# PEMS-BAY 处理产物（第二阶段试跑）；单独目录，暂不入库
+data_processed/pems_bay_v2/**
+
 # IDE
 .idea/
 docs/_local/

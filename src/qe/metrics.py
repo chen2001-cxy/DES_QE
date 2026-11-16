@@ -10,7 +10,7 @@
 
 阅读提示
 --------
-- 误差必须在原始单位（km/h）上算：先 `denormalize`，再进 MAE/RMSE。
+- 误差必须在原始速度单位上算（单位待核验；第一阶段内部按 km/h 标注）：先 `denormalize`，再进 MAE/RMSE。
 - `fixed_domain_task_mae` 是主指标：分母是"原始有效单元总数"，与选谁无关；
   已观测单元的误差记 0，但仍保留在分母里 —— 这样不同方法才可比。
 - `fixed_domain_mae` 不把已观测记 0，用于次指标或固定局部域。
@@ -68,7 +68,7 @@ class TrajectoryMetrics:
 
 
 def denormalize(estimates: np.ndarray, scaler: dict) -> np.ndarray:
-    """标准化空间 → 原始速度（km/h），支持 global / hybrid 两种口径。"""
+    """标准化空间 → 原始速度值（单位待核验），支持 global / hybrid 两种口径。"""
     estimates = np.asarray(estimates, dtype=np.float64)
     if scaler.get("mode") == "hybrid":
         node_mean = np.asarray(scaler["node_mean"], dtype=np.float64)

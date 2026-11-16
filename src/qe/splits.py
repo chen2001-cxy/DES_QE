@@ -120,6 +120,46 @@ def make_day_aligned_split(
     return split
 
 
+def make_split_from_dates(
+    timestamps,
+    train_end: str,
+    val_end: str,
+) -> TimeSplit:
+    """按**显式日期边界**做顺序划分（用于存在夏令时缺口的数据集）。
+
+    参数
+    ----
+    timestamps : 时间戳序列（可转成 numpy datetime64[ns]）
+    train_end  : 训练段最后一天的日期，包含（"YYYY-MM-DD"）
+    val_end    : 验证段最后一天的日期，包含
+
+    与 :func:`make_day_aligned_split` 的区别：本函数不对"每天固定 288 步"做假设，
+    边界取"该日期最后一个时间步之后"的位置，因此 2017-03-12 只有 276 步也不会错位。
+    边界必须落在 00:00（由调用方校验）。
+    """
+    ts = np.asarray(timestamps).astype("datetime64[ns]")
+    days = ts.astype("datetime64[D]")
+    n = int(days.size)
+    if n < 3:
+        raise ValueError(f"时间步太少，无法三段划分：n={n}")
+    train_stop = int(np.searchsorted(days, np.datetime64(train_end), side="right"))
+    val_stop = int(np.searchsorted(days, np.datetime64(val_end), side="right"))
+    if not (0 < train_stop < val_stop < n):
+        raise ValueError(
+            f"日期边界非法：train_end={train_end}, val_end={val_end}, "
+            f"train_stop={train_stop}, val_stop={val_stop}, n={n}"
+        )
+    split = TimeSplit(
+        n=n,
+        ratios=(train_stop / n, (val_stop - train_stop) / n, (n - val_stop) / n),
+        train=slice(0, train_stop),
+        val=slice(train_stop, val_stop),
+        test=slice(val_stop, n),
+    )
+    split.check()
+    return split
+
+
 def original_valid_mask(values: np.ndarray, sentinel: float = 0.0) -> np.ndarray:
     """原始有效值掩码：有限且不等于哨兵值（METR-LA 中 0 表示缺失）。"""
     values = np.asarray(values, dtype=np.float64)
@@ -215,7 +255,7 @@ def apply_scaler(values: np.ndarray, valid: np.ndarray, scaler: dict) -> np.ndar
 
 
 def inverse_scaler(values: np.ndarray, scaler: dict) -> np.ndarray:
-    """还原到原始速度单位（km/h）。"""
+    """还原到原始速度值（单位待核验）。"""
     values = np.asarray(values, dtype=np.float64)
     if scaler.get("mode") == "hybrid":
         node_mean = np.asarray(scaler["node_mean"], dtype=np.float64)

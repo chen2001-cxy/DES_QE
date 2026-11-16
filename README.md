@@ -6,7 +6,7 @@
 
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
-- **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
+- **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[PEMS-BAY 首轮结果（草稿）](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
 - **试用区**：[stage2/README.md](stage2/README.md)（只读第一阶段数据与代码，输出不入库）。
 - **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
 - **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。
@@ -37,6 +37,8 @@ pip install -r requirements-ds.txt      # 含 numpy / pandas / scipy / h5py / Py
 **仓库已自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）
 与主线运行结果（`runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），
 装好环境即可直接跑第 3 节的“直接运行”。
+
+三个数据集的原始文件说明（来源、结构、缺失、编号对应）见 [data/README.md](data/README.md)。
 
 若要**从原始数据重建**（`01`→`03`），把 METR-LA 原始文件放到：
 

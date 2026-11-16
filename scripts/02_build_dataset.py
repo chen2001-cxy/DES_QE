@@ -38,6 +38,7 @@ from qe.splits import (  # noqa: E402
     apply_scaler,
     fit_scaler,
     make_day_aligned_split,
+    make_split_from_dates,
     make_time_split,
     missing_summary,
     original_valid_mask,
@@ -93,8 +94,13 @@ def build_artifacts(cfg: dict) -> dict:
         )
     elif split_mode == "fractional":
         split = make_time_split(len(frame.timestamps), tuple(split_cfg["ratios"]))
+    elif split_mode == "explicit_dates":
+        # 用于每天步数不恒定的数据集（PEMS-BAY 的 2017-03-12 只有 276 步）。
+        split = make_split_from_dates(
+            frame.timestamps, str(split_cfg["train_end"]), str(split_cfg["val_end"])
+        )
     else:
-        raise ValueError(f"未知划分方式 {split_mode!r}，可选 fractional / day_aligned")
+        raise ValueError(f"未知划分方式 {split_mode!r}，可选 fractional / day_aligned / explicit_dates")
 
     # 标准化参数只由训练段有效值估计；这是防泄漏的关键一步。
     train_valid = np.zeros_like(valid)
@@ -190,9 +196,9 @@ def validate(art: dict) -> list[dict]:
     except AssertionError as exc:
         record("split_contiguous", False, str(exc))
 
+    ts = art["timestamps"]
     if art.get("split_mode") == "day_aligned":
         spd = int(art["config"]["split"]["steps_per_day"])
-        ts = art["timestamps"]
         starts_ok = all(str(ts[split.get(name).start].time()) == "00:00:00" for name in SPLIT_NAMES)
         lens_ok = (
             (split.train.stop - split.train.start) % spd == 0
@@ -202,6 +208,26 @@ def validate(art: dict) -> list[dict]:
             "split_day_aligned",
             starts_ok and lens_ok,
             f"三段起点均为 00:00={starts_ok}，train/val 长度为 {spd} 步的整数倍={lens_ok}",
+        )
+    elif art.get("split_mode") == "explicit_dates":
+        # 每天步数不恒定时（PEMS-BAY 的 2017-03-12 只有 276 步），
+        # 不能用“长度是 steps_per_day 的整数倍”作为判据；改为检查日期边界与连续覆盖。
+        starts_ok = all(str(ts[split.get(name).start].time()) == "00:00:00" for name in SPLIT_NAMES)
+        days = ts.normalize()
+        parts = []
+        contiguous = True
+        for name in SPLIT_NAMES:
+            part = split.get(name)
+            uniq = pd.unique(days[part])
+            contiguous = contiguous and bool(
+                np.all(np.diff(uniq).astype("timedelta64[D]").astype(int) == 1)
+            )
+            parts.append(f"{name} {uniq[0].date()}→{uniq[-1].date()}（{len(uniq)} 天 / {part.stop - part.start} 步）")
+        covered = len(pd.unique(days)) == sum(len(pd.unique(days[split.get(name)])) for name in SPLIT_NAMES)
+        record(
+            "split_dates_aligned",
+            starts_ok and contiguous and covered,
+            "；".join(parts) + f"；起点均为 00:00={starts_ok}；日期连续={contiguous}；无重复覆盖={covered}",
         )
 
     # 2. 标准化只用了训练段
@@ -248,12 +274,26 @@ def validate(art: dict) -> list[dict]:
     # 5. 图对称、无零度节点、连通
     record("adj_symmetric", bool(np.allclose(adj, adj.T)), "邻接与转置逐元素相等")
     deg = adj_noloop.sum(axis=1)
-    record("no_isolated_nodes", bool(np.all(deg > 0)), f"去自环最小度 {deg.min():.1f}")
-    record(
-        "graph_connected",
-        art["n_components"] == 1,
-        f"连通分量 {art['n_components']}，分量大小前几位 {sorted(np.bincount(art['component_labels']).tolist(), reverse=True)[:5]}",
-    )
+    policy = art["config"]["graph"]["isolated_node_policy"]
+    if policy == "none":
+        iso = np.flatnonzero(deg <= 0)
+        record(
+            "isolated_policy_kept",
+            bool(np.array_equal(iso, art["isolated_before"])),
+            f"policy=none：保留 {iso.size} 个孤立节点（与对称化后检测结果一致）",
+        )
+        record(
+            "components_expected",
+            art["n_components"] == 1 + int(iso.size),
+            f"policy=none：连通分量 {art['n_components']} = 1 + {iso.size} 个孤立单点",
+        )
+    else:
+        record("no_isolated_nodes", bool(np.all(deg > 0)), f"去自环最小度 {deg.min():.1f}")
+        record(
+            "graph_connected",
+            art["n_components"] == 1,
+            f"连通分量 {art['n_components']}，分量大小前几位 {sorted(np.bincount(art['component_labels']).tolist(), reverse=True)[:5]}",
+        )
     pre_deg = art["adj_sym_noloop"].sum(axis=1)
     pre_isolated = [art["node_ids"][i] for i in np.flatnonzero(pre_deg <= 0)]
     record(
@@ -272,12 +312,14 @@ def validate(art: dict) -> list[dict]:
         f"edge_index {ei.shape[1]} 条 == 邻接非零 {nnz}",
     )
 
-    # 7. 行归一化
+    # 7. 行归一化：adj_rw 由**含自环**的邻接归一化而来，孤立节点靠自环保持行和 1。
     row_sum = art["adj_rw"].sum(axis=1)
+    isolated_noloop = int((adj_noloop.sum(axis=1) <= 0).sum())
     record(
         "adj_rw_rows_normalized",
         bool(np.allclose(row_sum, 1.0, atol=1e-6)),
-        f"行和 min={row_sum.min():.6f}, max={row_sum.max():.6f}",
+        f"行和 min={row_sum.min():.6f}, max={row_sum.max():.6f}；"
+        f"去自环后的孤立节点 {isolated_noloop} 个靠自环保持行和 1",
     )
 
     # 8. 拉普拉斯对称且半正定（抽样检查特征值上界）

@@ -47,6 +47,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="选择并冻结重建器超参数")
     parser.add_argument("--config", default="configs/experiment_la_v2.yaml")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--grid-limit",
+        type=int,
+        default=0,
+        help="只扫网格的前 N 组（检查点 B 试跑用；0 表示不限制）",
+    )
     return parser.parse_args(argv)
 
 
@@ -159,12 +165,16 @@ def main(argv: list[str] | None = None) -> int:
     if archived:
         print(f"已归档旧参数：{archived['dir']}")
 
+    t_prep = time.time()
     ds = load_dataset(cfg["dataset"], root=ROOT, processed_dir=str(ROOT / cfg["processed_dir"]))
+    load_seconds = time.time() - t_prep
+    t_init = time.time()
     climo_table = build_climatology(ds.values, ds.valid_mask, ds.timestamps, ds.split_range("train"))
     cache = {"val": {
         "climatology": climatology_series(climo_table, ds.timestamps[ds.split.val]),
         "initial_last": last_valid_before(ds, ds.split.val.start),
     }}
+    init_seconds = time.time() - t_init
 
     val_steps = ds.split.val.stop - ds.split.val.start
     k = budget_size(rc["fit_budget_fraction"], ds.n_nodes)
@@ -184,27 +194,39 @@ def main(argv: list[str] | None = None) -> int:
     grid = []
     combo_seconds = []
     t_scan = time.time()
-    for prior, alpha, beta in itertools.product(rc["prior_modes"], rc["alpha_grid"], rc["beta_grid"]):
+    all_combos = list(itertools.product(rc["prior_modes"], rc["alpha_grid"], rc["beta_grid"]))
+    combos = all_combos[: args.grid_limit] if args.grid_limit > 0 else all_combos
+    # 调参指标：METR-LA 历史上用未观测 MAE；PEMS-BAY 主线按协议用固定分母网络 MAE。
+    tuning_metric = str(rc.get("tuning_metric", "mae"))
+    if tuning_metric not in ("mae", "network_fixed_mae"):
+        raise SystemExit(f"未知调参指标 {tuning_metric!r}，可选 mae / network_fixed_mae")
+    for prior, alpha, beta in combos:
         t_combo = time.time()
         config = build(prior, alpha, beta)
-        mae, rmse = [], []
+        scores, maes, nfmaes, rmses = [], [], [], []
         for seed in scan_seeds:
             metrics = evaluate(ds, "val", config, masks[seed], cache)
-            mae.append(metrics["mae"])
-            rmse.append(metrics["rmse"])
+            scores.append(metrics[tuning_metric])
+            maes.append(metrics["mae"])
+            nfmaes.append(metrics["network_fixed_mae"])
+            rmses.append(metrics["rmse"])
         grid.append({
             "prior": prior, "alpha": float(alpha), "beta": float(beta),
-            "mae_per_seed": [round(v, 6) for v in mae],
-            "rmse_per_seed": [round(v, 6) for v in rmse],
-            "mae_mean": float(np.mean(mae)), "mae_std": float(np.std(mae)),
-            "rmse_mean": float(np.mean(rmse)),
+            "score_per_seed": [round(v, 6) for v in scores],
+            "score_mean": float(np.mean(scores)), "score_std": float(np.std(scores)),
+            "mae_per_seed": [round(v, 6) for v in maes],
+            "mae_mean": float(np.mean(maes)), "mae_std": float(np.std(maes)),
+            "network_fixed_mae_per_seed": [round(v, 6) for v in nfmaes],
+            "network_fixed_mae_mean": float(np.mean(nfmaes)),
+            "rmse_mean": float(np.mean(rmses)),
         })
         combo_seconds.append((time.time() - t_combo, prior, float(alpha), float(beta)))
 
     scan_seconds = time.time() - t_scan
-    grid.sort(key=lambda row: row["mae_mean"])
+    grid.sort(key=lambda row: row["score_mean"])
     slowest = max(combo_seconds, key=lambda item: item[0])
-    print(f"全网格 {len(grid)} 组 × {len(scan_seeds)} 种子，用时 {scan_seconds:.1f}s")
+    print(f"全网格 {len(grid)} 组 × {len(scan_seeds)} 种子，用时 {scan_seconds:.1f}s；"
+          f"调参指标 {tuning_metric}")
 
     # Top-5 精化：用额外独立种子
     refined = []
@@ -212,35 +234,46 @@ def main(argv: list[str] | None = None) -> int:
     if refine_seeds and refine_top > 0:
         for row in grid[:refine_top]:
             config = build(row["prior"], row["alpha"], row["beta"])
-            scores = [evaluate(ds, "val", config, masks[seed], cache)["mae"] for seed in refine_seeds]
-            refined.append({**row, "refine_mae_per_seed": [round(v, 6) for v in scores],
-                            "refine_mae_mean": float(np.mean(scores)), "refine_mae_std": float(np.std(scores))})
-        refined.sort(key=lambda row: row["refine_mae_mean"])
+            metrics_list = [evaluate(ds, "val", config, masks[seed], cache) for seed in refine_seeds]
+            scores = [m[tuning_metric] for m in metrics_list]
+            refined.append({
+                **row,
+                "refine_score_per_seed": [round(v, 6) for v in scores],
+                "refine_score_mean": float(np.mean(scores)), "refine_score_std": float(np.std(scores)),
+                "refine_mae_mean": float(np.mean([m["mae"] for m in metrics_list])),
+                "refine_network_fixed_mae_mean": float(np.mean([m["network_fixed_mae"] for m in metrics_list])),
+            })
+        refined.sort(key=lambda row: row["refine_score_mean"])
     refine_seconds = time.time() - t_refine
 
     scan_best = grid[0]
     final = refined[0] if refined else scan_best
     chosen = build(final["prior"], final["alpha"], final["beta"])
-    final_metric = final.get("refine_mae_mean", final["mae_mean"])
+    final_score = final.get("refine_score_mean", final["score_mean"])
     print(f"扫描最优：prior={scan_best['prior']} α={scan_best['alpha']} β={scan_best['beta']} "
-          f"MAE={scan_best['mae_mean']:.4f}")
+          f"{tuning_metric}={scan_best['score_mean']:.4f}")
     if refined:
         print(f"精化最优：prior={final['prior']} α={final['alpha']} β={final['beta']} "
-              f"MAE={final['refine_mae_mean']:.4f}（种子 {refine_seeds}）")
-    print(f"冻结参数：prior={chosen.prior} α={chosen.alpha} β={chosen.beta}，验证 MAE={final_metric:.4f}")
+              f"{tuning_metric}={final['refine_score_mean']:.4f}（种子 {refine_seeds}）")
+    print(f"冻结参数：prior={chosen.prior} α={chosen.alpha} β={chosen.beta}，"
+          f"验证 {tuning_metric}={final_score:.4f}")
 
     # α 敏感性：每个 α 下最优的 prior/β（用扫描的 3 种子均值）
     sensitivity = []
     for alpha in sorted({float(a) for a in rc["alpha_grid"]}):
         cand = [r for r in grid if r["alpha"] == alpha]
-        top = min(cand, key=lambda r: r["mae_mean"])
+        if not cand:  # 检查点 B 可能只扫部分网格（--grid-limit），跳过未出现的 α
+            continue
+        top = min(cand, key=lambda r: r["score_mean"])
         sensitivity.append({"alpha": alpha, "best_prior": top["prior"], "best_beta": top["beta"],
-                            "mae_mean": top["mae_mean"], "mae_std": top["mae_std"], "rmse_mean": top["rmse_mean"]})
+                            "score_mean": top["score_mean"], "mae_mean": top["mae_mean"],
+                            "network_fixed_mae_mean": top["network_fixed_mae_mean"],
+                            "mae_std": top["mae_std"], "rmse_mean": top["rmse_mean"]})
     print("\nα 敏感性（每行取该 α 下最优 prior/β）：")
-    print(f"  {'alpha':>7} {'prior':<14} {'beta':>5} {'val MAE':>9} {'val RMSE':>9}")
+    print(f"  {'alpha':>7} {'prior':<14} {'beta':>5} {tuning_metric:>20} {'val MAE':>9} {'val RMSE':>9}")
     for row in sensitivity:
         print(f"  {row['alpha']:>7g} {row['best_prior']:<14} {row['best_beta']:>5} "
-              f"{row['mae_mean']:>9.4f} {row['rmse_mean']:>9.4f}")
+              f"{row['score_mean']:>20.4f} {row['mae_mean']:>9.4f} {row['rmse_mean']:>9.4f}")
 
     budgets = [float(b) for b in cfg["selection"]["budgets"]]
     sanity = {}
@@ -265,13 +298,22 @@ def main(argv: list[str] | None = None) -> int:
         "dataset": cfg["dataset"],
         "protocol": {
             "grid_size": len(grid),
+            "grid_full_size": len(all_combos),
+            "grid_complete": bool(len(grid) == len(all_combos)),
+            "grid_limit": int(args.grid_limit),
+            "trial": bool(args.grid_limit > 0),
+            "tuning_metric": tuning_metric,
             "scan_seeds": scan_seeds,
             "refine_seeds": refine_seeds,
             "refine_top": refine_top,
         },
-        "chosen": {**chosen.as_dict(), "k_fit": k, "validation_mae": final_metric,
+        "chosen": {**chosen.as_dict(), "k_fit": k,
+                   "tuning_metric": tuning_metric,
+                   "validation_score": final_score,
+                   "validation_mae": final.get("refine_mae_mean", final["mae_mean"]),
                    "scan_best": {"prior": scan_best["prior"], "alpha": scan_best["alpha"],
-                                 "beta": scan_best["beta"], "mae": scan_best["mae_mean"]}},
+                                 "beta": scan_best["beta"], "score": scan_best["score_mean"],
+                                 "mae": scan_best["mae_mean"]}},
         "alpha_sensitivity": sensitivity,
         "grid_full": grid,
         "grid_top20": grid[:20],
@@ -282,7 +324,12 @@ def main(argv: list[str] | None = None) -> int:
             "sanity_seconds": round(sanity_seconds, 1),
             "overall_seconds": round(time.time() - t_overall, 1),
             "combos": len(grid),
+            "grid_limit": int(args.grid_limit),
             "mean_seconds_per_combo": round(scan_seconds / len(grid), 2),
+            "one_off_prep": {
+                "data_load_seconds": round(load_seconds, 3),
+                "climatology_and_initial_state_seconds": round(init_seconds, 3),
+            },
             "slowest_combo": {"seconds": round(slowest[0], 2), "prior": slowest[1],
                               "alpha": slowest[2], "beta": slowest[3]},
         },

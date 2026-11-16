@@ -1,0 +1,43 @@
+# PEMS-BAY 实验配置（第二阶段首项实验）
+#
+# 与 experiment_la_v2.yaml 的最大化复用：
+#   - 选择策略、动态权重、预算比例与取整函数、重建器搜索空间与调参流程完全一致；
+#   - 最终重建参数在 PEMS-BAY 验证段独立拟合，不默认沿用 METR-LA 的 0.05/0.6。
+#
+# 依据：docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md
+
+dataset: pems-bay
+processed_dir: data_processed/pems_bay_v2
+
+reconstructor:
+  type: laplacian_regularized
+  # 调参指标：PEMS-BAY 主线按协议用固定分母网络 MAE（METR-LA 历史配置仍用 mae）。
+  tuning_metric: network_fixed_mae
+  prior_modes: [last_observed, ewma, persistence, climatology, blend]
+  ewma_rho: 0.9
+  blend_gamma: 0.9
+  alpha_grid: [0.0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.8]
+  beta_grid: [0.4, 0.6, 0.8, 0.9]
+  fit_budget_fraction: 0.2
+  fit_seeds: [0, 1, 2]
+  refine_top: 5
+  refine_seeds: [3, 4]
+
+selection:
+  budgets: [0.1, 0.2, 0.3, 0.5]
+  random_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  methods: [random, topk, greedy_static, greedy]
+  greedy_weighting: staleness
+  topk_score: train_mean_abs_diff
+  activity_rho: 0.9
+
+combination:
+  # 首轮不跑高阶分析；保留字段以兼容配置校验。
+  pool_size: 10
+  evaluate_ring: true
+  timesteps: 200
+  seed: 2026
+  ridge: 0.001
+  exclude_nodes: []
+
+output_root: data_processed/pems_bay_v2/runs

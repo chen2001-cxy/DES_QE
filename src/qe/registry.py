@@ -39,6 +39,18 @@ def verify_config_hash(recorded: str | None, config_path: Path) -> tuple[bool, s
     return True, f"配置哈希一致：{current[:12]}…"
 
 
+def params_are_trial(params: dict) -> bool:
+    """冻结参数是否来自试跑（网格不完整）。
+
+    兼容旧参数：缺少 `protocol` 字段时按“非试跑”处理；
+    有 `protocol` 时，`trial=True` 或 `grid_complete=False` 都视为试跑。
+    """
+    protocol = params.get("protocol") or {}
+    if not isinstance(protocol, dict):
+        return True
+    return bool(protocol.get("trial", False)) or not bool(protocol.get("grid_complete", True))
+
+
 def summary_tag(budgets, configured_budgets) -> str:
     """完整四档返回空串；部分预算返回 `_partial_b20_b30` 形式的后缀。"""
     chosen = sorted({round(float(b), 4) for b in budgets})

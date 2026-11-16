@@ -7,6 +7,11 @@
 - 点估计与主汇总程序化比对，不一致拒绝写结果；
 - 结果按 run_id 版本化，默认拒绝覆盖。
 
+2026-11-16 勘误：日块重采样此前用 `indices @ daily`，把日期编号当成抽中次数；
+现改为按索引取每日分子/分母再求和（`qe.stats.resample_day_blocks`），并加手算测试。
+旧结果（`06_bootstrap_stats_*`、`06_bootstrap_stats_pems_bay_*` 无 `_bootstrap_fixed` 后缀者）
+的 CI 与 p 值不再代表正确口径，保留作溯源，不覆盖。
+
 阅读提示
 --------
 输入 reports/04 汇总与 runs 里的逐次产物 → 输出版本化 reports/06_*_<run_id>.json。
@@ -28,25 +33,20 @@ sys.path.insert(0, str(ROOT / "src"))
 import numpy as np  # noqa: E402
 
 from qe.io import sha256_file  # noqa: E402
+from qe.stats import holm, resample_day_blocks  # noqa: E402
 
 B = 10000
 RNG_SEED = 20261112
 STEPS_PER_DAY = 288
 EXPECTED_BUDGETS = (0.1, 0.2, 0.3, 0.5)
+EXPECTED_DAYS = {"metr-la": 24, "pems-bay": 37}
+SUMMARY_FILES = {
+    "metr-la": "04_baselines_summary.json",
+    "pems-bay": "04_baselines_pems_bay_summary.json",
+}
 BASELINES = ("random", "topk", "greedy_static")
 TARGET = "greedy"
 TOL = 1e-6
-
-
-def holm(p_values: list[float]) -> list[float]:
-    m = len(p_values)
-    order = np.argsort(p_values)
-    adjusted = np.empty(m, dtype=float)
-    running = 0.0
-    for rank, idx in enumerate(order):
-        running = max(running, (m - rank) * p_values[idx])
-        adjusted[idx] = min(1.0, running)
-    return adjusted.tolist()
 
 
 def check_manifest(summary: dict, run_dir: Path) -> dict:
@@ -66,13 +66,37 @@ def check_manifest(summary: dict, run_dir: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="配对日块 Bootstrap")
+    parser.add_argument("--dataset", default="metr-la", choices=sorted(SUMMARY_FILES))
+    parser.add_argument(
+        "--dates",
+        default="auto",
+        choices=("auto", "per-budget", "shared"),
+        help="重采样日期是否跨预算共享；auto：METR-LA 保持历史行为（逐预算），PEMS-BAY 共享",
+    )
+    parser.add_argument(
+        "--allow-trial",
+        action="store_true",
+        help="允许对试跑（trial_params=true）结果做统计；仅用于流程验证",
+    )
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--summary", default=None, help="覆盖输入汇总路径（测试用）")
+    parser.add_argument("--out", default=None, help="覆盖输出路径（测试用）")
     args = parser.parse_args(argv)
 
-    summary_path = ROOT / "reports" / "04_baselines_summary.json"
+    summary_path = Path(args.summary) if args.summary else ROOT / "reports" / SUMMARY_FILES[args.dataset]
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     run_dir = Path(summary["run_dir"])
     rows = summary["rows"]
+
+    if summary.get("trial_params") and not args.allow_trial:
+        raise SystemExit("汇总标记为 trial_params=true（试跑参数）；完整分析请先跑全网格，或加 --allow-trial")
+
+    if args.dates == "auto":
+        shared_dates = args.dataset == "pems-bay"
+    else:
+        shared_dates = args.dates == "shared"
+
+    expected_days = EXPECTED_DAYS[args.dataset]
 
     manifest = check_manifest(summary, run_dir)
 
@@ -102,8 +126,10 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"{entry['run_file']} 的 mae / cells 形状不一致")
         if mae.size % STEPS_PER_DAY != 0:
             raise SystemExit(f"数组长度 {mae.size} 不能被 {STEPS_PER_DAY} 整除，拒绝截断")
-        if mae.size // STEPS_PER_DAY != 24:
-            raise SystemExit(f"自然日数为 {mae.size // STEPS_PER_DAY}，期望 24")
+        if mae.size // STEPS_PER_DAY != expected_days:
+            raise SystemExit(
+                f"自然日数为 {mae.size // STEPS_PER_DAY}，期望 {expected_days}（dataset={args.dataset}）"
+            )
         outage = cells == 0
         if not np.all(~np.isfinite(mae[outage])):
             raise SystemExit(f"{entry['run_file']} 中掉线时刻的 MAE 不是缺失值")
@@ -112,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     rng = np.random.default_rng(RNG_SEED)
     out_budgets = []
     self_check = {"tolerance": TOL, "items": []}
+    shared_weights = None
+    all_contrasts: list[tuple[dict, float]] = []
 
     for budget in EXPECTED_BUDGETS:
         methods = grouped[budget]
@@ -148,8 +176,15 @@ def main(argv: list[str] | None = None) -> int:
         day_den = {name: day_blocks(*arrays[name])[1] for name in arrays}
         n_days = day_num[TARGET].size
 
-        weights = rng.integers(0, n_days, size=(B, n_days))
-        resampled = {name: (weights @ day_num[name]) / (weights @ day_den[name]) for name in arrays}
+        if shared_dates:
+            if shared_weights is None:
+                shared_weights = rng.integers(0, n_days, size=(B, n_days))
+            weights = shared_weights
+        else:
+            weights = rng.integers(0, n_days, size=(B, n_days))
+        resampled = {
+            name: resample_day_blocks(day_num[name], day_den[name], weights) for name in arrays
+        }
         point = {name: float(day_num[name].sum() / day_den[name].sum()) for name in arrays}
 
         # 自校验：与主汇总比对
@@ -177,14 +212,16 @@ def main(argv: list[str] | None = None) -> int:
                 "ci95": [float(lo), float(hi)],
                 "p_raw": float(p_raw),
             })
-        adjusted = holm([c["p_raw"] for c in contrasts])
-        for contrast, p_adj in zip(contrasts, adjusted):
+        raw_p_values = [c["p_raw"] for c in contrasts]
+        adjusted = holm(raw_p_values)
+        for contrast, p_adj, p_raw in zip(contrasts, adjusted, raw_p_values):
             contrast["p_holm"] = p_adj
             contrast["significant_after_holm"] = bool(p_adj < 0.05)
             contrast["point_diff"] = round(contrast["point_diff"], 6)
             contrast["ci95"] = [round(v, 6) for v in contrast["ci95"]]
-            contrast["p_raw"] = round(contrast["p_raw"], 8)
+            contrast["p_raw"] = round(p_raw, 8)
             contrast["p_holm"] = round(contrast["p_holm"], 8)
+            all_contrasts.append((contrast, float(p_raw)))
 
         out_budgets.append({
             "budget": budget,
@@ -198,15 +235,24 @@ def main(argv: list[str] | None = None) -> int:
                   f"CI95=[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}] "
                   f"p_holm={c['p_holm']:.2e} {'*' if c['significant_after_holm'] else ''}")
 
+    # 合并族：四档 × 3 比较 = 12 个比较，统一 Holm（协议预登记的次要族）
+    combined_p = holm([p for _, p in all_contrasts])
+    for (contrast, _), p_adj in zip(all_contrasts, combined_p):
+        contrast["p_holm_12"] = round(float(p_adj), 8)
+        contrast["significant_after_holm_12"] = bool(p_adj < 0.05)
+
     run_id = summary["run_id"]
-    out = ROOT / "reports" / f"06_bootstrap_stats_{run_id}.json"
+    prefix = "06_bootstrap_stats" if args.dataset == "metr-la" else f"06_bootstrap_stats_{args.dataset.replace('-', '_')}"
+    out = Path(args.out) if args.out else ROOT / "reports" / f"{prefix}_{run_id}_bootstrap_fixed.json"
     if out.exists() and not args.force:
         print(f"已存在 {out.name}；如需覆盖请加 --force", file=sys.stderr)
         return 1
 
     payload = {
         "run_id": run_id,
-        "source_summary": "reports/04_baselines_summary.json",
+        "dataset": args.dataset,
+        "stats_version": "bootstrap_fixed_2026-11-16",
+        "source_summary": f"reports/{SUMMARY_FILES[args.dataset]}",
         "source_summary_sha256": sha256_file(summary_path),
         "fingerprints": summary["fingerprints"],
         "metric": "network_fixed_mae, per-step weighted by valid cells",
@@ -214,7 +260,13 @@ def main(argv: list[str] | None = None) -> int:
         "resamples": B,
         "rng_seed": RNG_SEED,
         "steps_per_day": STEPS_PER_DAY,
+        "expected_days": expected_days,
+        "dates_shared_across_budgets": bool(shared_dates),
         "family": "per-budget, 3 contrasts, Holm on unrounded p",
+        "combined_family": {
+            "size": len(all_contrasts),
+            "method": "4 budgets x 3 contrasts, single Holm on unrounded p",
+        },
         "random_seeds": list(range(10)),
         "manifest": manifest,
         "self_check": self_check,

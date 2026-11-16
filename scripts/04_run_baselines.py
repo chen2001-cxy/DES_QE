@@ -50,6 +50,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--budgets", nargs="+", type=float, default=None)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--run-id", default=None, help="自定义运行目录名（默认由配置/参数哈希生成）")
+    parser.add_argument(
+        "--allow-trial-params",
+        action="store_true",
+        help="允许使用试跑（网格不完整）的重建参数；结果会标记 trial_params",
+    )
     return parser.parse_args(argv)
 
 
@@ -75,21 +80,34 @@ def main(argv: list[str] | None = None) -> int:
     if not ok:
         print(message, file=sys.stderr)
         return 1
+    # 试跑参数防误用：网格不完整时默认拒绝，显式放行才继续，并在结果里留标记。
+    trial_params = registry.params_are_trial(params)
+    if trial_params and not args.allow_trial_params:
+        print(
+            "重建参数来自不完整网格（试跑）；请先跑 03 全网格，"
+            "或用 --allow-trial-params 显式放行并接受 trial_params 标记。",
+            file=sys.stderr,
+        )
+        return 1
     climo_table = np.load(fit_dir / "climatology.npy")
     print(
         f"冻结重建器：prior={chosen.prior} alpha={chosen.alpha} beta={chosen.beta} "
         f"（03 号脚本在验证集选定）"
     )
 
+    t_prep = time.perf_counter()
     ds = load_dataset(cfg["dataset"], root=ROOT, processed_dir=str(ROOT / cfg["processed_dir"]))
+    load_seconds = time.perf_counter() - t_prep
     sl = ds.split.test
     test_steps = sl.stop - sl.start
     values = ds.values[sl].astype(np.float64)
     valid = ds.valid_mask[sl]
     raw = ds.values_raw[sl]
     timestamps = ds.timestamps[sl]
+    t_init = time.perf_counter()
     clim = climatology_series(climo_table, timestamps)
     initial_last = last_valid_before(ds, sl.start)
+    init_seconds = time.perf_counter() - t_init
 
     recon = LaplacianReconstructor(ds.laplacian_norm, chosen)
 
@@ -100,8 +118,9 @@ def main(argv: list[str] | None = None) -> int:
     tag = registry.summary_tag(budgets, sel_cfg["budgets"]).lstrip("_") or "full"
     suffix = "" if tag == "full" else f"_{tag}"
 
-    summary_json_path = ROOT / "reports" / f"04_baselines{suffix}_summary.json"
-    summary_csv_path = ROOT / "reports" / f"04_baselines{suffix}_summary.csv"
+    stem = "04_baselines" if cfg["dataset"] == "metr-la" else f"04_baselines_{str(cfg['dataset']).replace('-', '_')}"
+    summary_json_path = ROOT / "reports" / f"{stem}{suffix}_summary.json"
+    summary_csv_path = ROOT / "reports" / f"{stem}{suffix}_summary.csv"
     if summary_json_path.exists() and not args.force:
         print(f"已存在 {summary_json_path.name}；如需覆盖请加 --force", file=sys.stderr)
         return 1
@@ -138,11 +157,13 @@ def main(argv: list[str] | None = None) -> int:
         values, valid, np.zeros_like(valid), climatology=clim, initial_last=initial_last
     ).estimates
     prior_metrics = trajectory_metrics(prior_only, raw, valid, np.zeros_like(valid), ds.scaler).as_dict()
-    print(f"参考（不观测）MAE={prior_metrics['mae']:.3f}，用时 {time.time() - t0:.1f}s")
+    prior_seconds = time.time() - t0
+    print(f"参考（不观测）MAE={prior_metrics['mae']:.3f}，用时 {prior_seconds:.1f}s")
 
     greedy_opts = registry.greedy_options(sel_cfg)
 
     rows: list[dict] = []
+    variability_by_budget: dict[str, float] = {}
     for fraction in budgets:
         k = budget_size(fraction, ds.n_nodes)
         print(f"\n=== 预算 {fraction:.0%} → K={k} ===")
@@ -157,12 +178,20 @@ def main(argv: list[str] | None = None) -> int:
             timings[(method, seed)] = time.time() - t_sel
             jobs.append((method, seed, selection))
 
+        use_variability = any(name in methods for name in ("topk", "greedy"))
+        variability = None
+        variability_seconds = 0.0
+        if use_variability:
+            t_var = time.perf_counter()
+            variability = train_variability(ds.values, ds.valid_mask, train_steps)
+            variability_seconds = time.perf_counter() - t_var
+            variability_by_budget[f"{fraction:.2f}"] = round(variability_seconds, 4)
+
         if "random" in methods:
             for seed in seeds:
                 add("random", seed, lambda s=seed: select_random(test_steps, ds.n_nodes, k, s))
         if "topk" in methods:
-            scores = train_variability(ds.values, ds.valid_mask, train_steps)
-            add("topk", -1, lambda: select_topk(scores, k, test_steps))
+            add("topk", -1, lambda v=variability: select_topk(v, k, test_steps))
         if "greedy_static" in methods:
             add(
                 "greedy_static",
@@ -170,31 +199,34 @@ def main(argv: list[str] | None = None) -> int:
                 lambda: select_greedy_static(ds.laplacian_norm, chosen.alpha, chosen.beta, k, test_steps),
             )
         if "greedy" in methods:
-            variability = train_variability(ds.values, ds.valid_mask, train_steps)
             add(
                 "greedy",
                 -1,
-                lambda: select_greedy_online(
+                lambda v=variability: select_greedy_online(
                     ds.laplacian_norm,
                     chosen.alpha,
                     chosen.beta,
                     k,
                     values,
                     valid,
-                    variability,
+                    v,
                     gamma=chosen.blend_gamma,
+                    record_timings=True,
                     **greedy_opts,
                 ),
             )
 
         for method, seed, selection in jobs:
-            t0 = time.time()
+            t_recon = time.perf_counter()
             est = recon.trajectory(
                 values, valid, selection.masks, climatology=clim, initial_last=initial_last
             ).estimates
+            recon_seconds = time.perf_counter() - t_recon
+            t_metrics = time.perf_counter()
             metrics = trajectory_metrics(est, raw, valid, selection.masks, ds.scaler)
-            seconds = time.time() - t0
+            metrics_seconds = time.perf_counter() - t_metrics
             tag = f"{human(fraction)}_{method}" + (f"_s{seed}" if seed >= 0 else "")
+            t_save = time.perf_counter()
             np.savez_compressed(
                 out_dir / f"{tag}.npz",
                 masks=selection.masks,
@@ -205,6 +237,7 @@ def main(argv: list[str] | None = None) -> int:
                 per_step_network_fixed_mae=metrics.per_step_network_fixed_mae.astype(np.float32),
                 per_step_valid_cells=metrics.per_step_valid_cells.astype(np.int32),
             )
+            save_seconds = time.perf_counter() - t_save
             row = {
                 "run_id": run_id,
                 "run_file": f"{tag}.npz",
@@ -226,11 +259,32 @@ def main(argv: list[str] | None = None) -> int:
                 "full_outage_rate": round(float(metrics.full_outage_rate), 6),
                 "switch_rate": round(selection.switch_rate(), 6),
                 "replacement_ratio": round(selection.replacement_ratio(), 6),
-                "seconds": round(seconds, 2),
-                "selection_seconds": round(timings[(method, seed)], 2),
+                # 计时拆分：seconds 仅为重建+指标，不再混入写盘；选点与一次性准备单列。
+                "seconds": round(recon_seconds + metrics_seconds, 2),
+                "recon_seconds": round(recon_seconds, 3),
+                "metrics_seconds": round(metrics_seconds, 3),
+                "save_seconds": round(save_seconds, 3),
+                "selection_seconds": round(timings[(method, seed)], 3),
+                "variability_seconds": (
+                    round(variability_seconds, 3) if method in ("topk", "greedy") else None
+                ),
                 "prior_only_mae": prior_metrics["mae"],
                 "improvement": round(1.0 - metrics.mae / prior_metrics["mae"], 6),
+                # 逐步选点耗时（仅 greedy 记录）；其余方法为 None，保证 CSV 列一致。
+                "per_step_ms_mean": None,
+                "per_step_ms_median": None,
+                "per_step_ms_p95": None,
+                "per_step_ms_max": None,
             }
+            step_seconds = selection.meta.get("per_step_seconds")
+            if step_seconds:
+                ms = np.asarray(step_seconds, dtype=np.float64) * 1e3
+                row.update(
+                    per_step_ms_mean=round(float(ms.mean()), 4),
+                    per_step_ms_median=round(float(np.median(ms)), 4),
+                    per_step_ms_p95=round(float(np.percentile(ms, 95)), 4),
+                    per_step_ms_max=round(float(ms.max()), 4),
+                )
             with open(out_dir / f"{tag}.json", "w", encoding="utf-8") as handle:
                 json.dump(
                     {"row": row, "meta": selection.meta, "test_steps": int(test_steps), "fingerprints": fingerprints},
@@ -242,7 +296,8 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"  {method:<16} seed={seed:>2}  MAE={row['mae']:.3f}  RMSE={row['rmse']:.3f}  "
                 f"全网络={row['network_fixed_mae']:.3f}  替换比={row['replacement_ratio']:.3f}  "
-                f"选择={row['selection_seconds']:.1f}s 重建={seconds:.1f}s"
+                f"选择={row['selection_seconds']:.1f}s 重建={row['recon_seconds']:.1f}s "
+                f"指标={row['metrics_seconds']:.1f}s"
             )
 
     summary_json = {
@@ -266,6 +321,19 @@ def main(argv: list[str] | None = None) -> int:
         "reconstructor": chosen.as_dict(),
         "prior_only": prior_metrics,
         "split": {"test": [sl.start, sl.stop], "test_start": str(timestamps[0]), "test_end": str(timestamps[-1])},
+        "timings": {
+            "data_load_seconds": round(load_seconds, 3),
+            "climatology_and_initial_state_seconds": round(init_seconds, 3),
+            "prior_only_seconds": round(prior_seconds, 3),
+            "training_variability_seconds_by_budget": variability_by_budget,
+            "selection_scope": {
+                "random": "整段随机掩码生成",
+                "topk": "静态排序 + 掩码展开",
+                "greedy_static": "先验协方差 A-最优一次性预计算",
+                "greedy": "逐时刻评分 + K 步搜索 + 状态更新（含逐时刻分布）",
+            },
+        },
+        "trial_params": trial_params,
         "rows": rows,
     }
     with open(summary_json_path, "w", encoding="utf-8") as handle:
@@ -277,7 +345,8 @@ def main(argv: list[str] | None = None) -> int:
         writer.writerows(rows)
 
     # 终端聚合表：random 给出种子均值±标准差。
-    print("\n=== 汇总（未观测节点 MAE / km/h，越低越好）===")
+    unit_label = "km/h" if cfg["dataset"] == "metr-la" else "原始速度单位（待核验）"
+    print(f"\n=== 汇总（未观测节点 MAE / {unit_label}，越低越好）===")
     header = f"{'预算':<6}" + "".join(f"{m:>18}" for m in methods)
     print(header)
     for fraction in budgets:

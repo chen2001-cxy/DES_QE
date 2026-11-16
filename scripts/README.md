@@ -21,3 +21,4 @@
 - 报告生成工具在 `tools/`，不属于实验链。
 - 含 `--force` 的命令可能覆盖已有结果；复现前确认输出路径。
 - 目录整理未改变任何 Python 文件、默认路径或代码哈希。
+- 第二阶段新增：`02` 支持 `split.mode: explicit_dates`（按日期边界，用于 PEMS-BAY）；`03` 支持 `--grid-limit N`（试跑）与 `reconstructor.tuning_metric`（PEMS-BAY 用 `network_fixed_mae`）；`04` 默认拒绝试跑参数（`--allow-trial-params` 放行并标记）、在非 METR-LA 数据集上输出带数据集名的结果文件，并拆分 selection/recon/metrics/save 计时；`06` 支持 `--dataset pems-bay`（37 天、独立输出、跨预算共享日期、12 比较合并 Holm），**默认输出名带 `_bootstrap_fixed` 后缀**，无该后缀的旧文件仅作溯源。

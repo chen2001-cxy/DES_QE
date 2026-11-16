@@ -1,0 +1,35 @@
+# PEMS-BAY 数据协议（第二阶段首项实验）
+#
+# 与 METR-LA v2 的差异只有两处，均属“数据适配”：
+#   1) 划分用显式日期边界（2017-03-12 只有 276 步，不能按 288 步索引推算）；
+#   2) 孤立节点保持孤立、不补边（6 个孤立节点中 5 个没有距离依据）。
+# 其余（缺失哨兵、标准化口径、图对称化）与 METR-LA 一致。
+#
+# 依据：docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md
+
+protocol_version: v1
+dataset: pems-bay
+
+split:
+  mode: explicit_dates
+  # 181 天；边界取该日期最后一个时间步之后，边界必须落在 00:00。
+  train_end: "2017-05-06"   # 训练段 126 天 / 36,276 步
+  val_end: "2017-05-24"     # 验证段 18 天 / 5,184 步；测试段 37 天 / 10,656 步
+  ratios: [0.7, 0.1, 0.2]   # 仅作参考记录，实际以日期边界为准
+
+missing:
+  sentinel: 0.0
+  rule: "isfinite(x) & (x != sentinel)"
+
+standardization:
+  mode: hybrid
+  global_std: raw
+  ddof: 0
+
+graph:
+  symmetrize: max
+  keep_self_loops: true
+  # none = 保留孤立节点，不造弱边；协议 §6 的主线选择。
+  isolated_node_policy: none
+
+output_dir: data_processed/pems_bay_v2

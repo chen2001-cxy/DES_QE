@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 
 import numpy as np
@@ -167,11 +168,15 @@ def select_greedy_online(
     gamma: float = 0.9,
     rho: float = 0.9,
     mode: str = "staleness",
+    record_timings: bool = False,
 ) -> SelectionResult:
     """动态贪心：每步按"节点误差有多值得压低"重新加权 A-最优边际增益。
 
     权重 = 变异性 × (1 - γ^age)。``age`` 是该节点距上次被本方法观测的步数，
     ``γ`` 与重建器 blend 先验保持一致；变异性取训练段固定统计量，不进行在线更新。
+
+    ``record_timings=True`` 时在 ``meta["per_step_seconds"]`` 里返回逐步耗时（秒），
+    默认关闭，行为与计时开销均与原来一致。
     """
     if mode not in ("staleness", "activity"):
         raise ValueError(f"未知贪心权重 {mode!r}")
@@ -184,6 +189,7 @@ def select_greedy_online(
     observation_weight = 1.0 - beta
 
     masks = np.zeros((steps, n_nodes), dtype=bool)
+    per_step = np.zeros(steps, dtype=np.float64) if record_timings else None
     state = np.asarray(variability, dtype=np.float64).copy()
     last_value = np.zeros(n_nodes, dtype=np.float64)
     last_step = np.full(n_nodes, -1, dtype=np.int64)
@@ -191,6 +197,7 @@ def select_greedy_online(
     age = np.full(n_nodes, 1000.0, dtype=np.float64)
 
     for t in range(steps):
+        t_step = time.perf_counter() if record_timings else 0.0
         # 权重 = 变异性 × 陈旧度：age 越大越接近 1（越久没看越优先）
         weights = state * (1.0 - gamma ** np.minimum(age, 1000.0)) if mode == "staleness" else state
         if weights.sum() <= 0:
@@ -207,9 +214,14 @@ def select_greedy_online(
             last_step[m] = t
             has_last |= m
         age = np.where(m, 0.0, age + 1.0)
+        if record_timings:
+            per_step[t] = time.perf_counter() - t_step
 
+    meta = {"k": int(k), "mode": mode, "gamma": gamma, "rho": rho}
+    if record_timings:
+        meta["per_step_seconds"] = per_step.tolist()
     return SelectionResult(
         name=f"greedy_{mode}",
         masks=masks,
-        meta={"k": int(k), "mode": mode, "gamma": gamma, "rho": rho},
+        meta=meta,
     )

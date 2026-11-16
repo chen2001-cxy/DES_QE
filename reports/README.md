@@ -36,6 +36,20 @@
 | `10_sets_c2_*.json` | 10 / 10b | 模型结果、权重、二阶重算及汇总身份 |
 | `11_pool_baselines.json` | 11 | 池内规则方法与学习模型的同口径比较 |
 
+## 第二阶段（PEMS-BAY，检查点 B）
+
+| 文件 | 来源 | 用途 |
+| --- | --- | --- |
+| `04_baselines_pems_bay_partial_b10_summary.json` / `.csv` | 04 | **试跑**：单档 10%、4 组网格参数；只验证链路与计时，不作结论 |
+| `04_baselines_pems_bay_summary.json` / `.csv` | 04 | **正式**四档汇总（52 行，`trial_params: false`） |
+| `06_bootstrap_stats_pems_bay_full_*.json` | 06 | BAY 配对统计（**旧版，重采样实现有误，仅作溯源**） |
+| `06_bootstrap_stats_pems_bay_full_*_bootstrap_fixed.json` | 06 | BAY 配对统计**修正版**：37 天、共享日期、每档 3 比较 + 12 比较合并 Holm |
+| `06_bootstrap_stats_full_*_bootstrap_fixed.json` | 06 | 第一阶段统计的修正版（只重算统计，未重跑轨迹），见 [勘误](../docs/stage2/日块Bootstrap勘误_2026-11-16.md) |
+
+试跑产物带 `partial_b10` 前缀、summary 里 `trial_params: true`，并记录拆分后的计时：`selection_seconds` / `recon_seconds` / `metrics_seconds` / `save_seconds`、`training_variability_seconds_by_budget`、greedy 逐时刻分布。轨迹在 `data_processed/pems_bay_v2/runs/baselines/`（该目录整体不入库）。
+
+`06` 的默认输出名带 `_bootstrap_fixed` 后缀；**没有该后缀的 06 文件是旧统计实现的结果，只作溯源**。
+
 ## 保存规则
 
 - JSON/CSV/NPZ 按来源命名；不要手工改数字、重命名冻结文件或拆散配对产物。
