@@ -95,7 +95,6 @@ def flush_table(doc, rows: list[list[str]]) -> None:
         for cell in row.cells:
             for para in cell.paragraphs:
                 para.paragraph_format.keep_with_next = index < len(table.rows) - 1
-    doc.add_paragraph()
 
 
 def convert(src: Path, dst: Path) -> None:
@@ -122,6 +121,10 @@ def convert(src: Path, dst: Path) -> None:
         merged = "".join(part.strip() for part in buffer)
         p = doc.add_paragraph()
         add_inline(p, merged)
+        if merged.startswith("注："):
+            for run in p.runs:
+                run.font.size = Pt(9)
+            p.paragraph_format.space_after = Pt(2)
         buffer.clear()
 
     i = 0

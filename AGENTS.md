@@ -264,6 +264,7 @@ fatal: Could not read from remote repository.
 - **`tools/md_to_docx.py`** 必须显式给 `--src` 与 `--dst`（默认值已移除）。
   公式以 Cambria Math 文本呈现：尝试生成 OMML 原生公式时 LibreOffice 渲染为空白，
   因此改用文本公式；若必须原生公式对象，在 Word 中手动插入 Equation 或安装 pandoc。
+  表格后以 `注：` 开头的段落会生成 9pt 小字并紧贴表格下方；表格单元格内不要用反引号或转义竖线（会破坏列）。
 - **配置哈希按换行归一化**：`qe.io.sha256_file_normalized` 在计算实验配置哈希前把 CRLF/LF 统一为 CRLF，保证同一配置在 Windows、Linux 与归档解压后身份一致；文本产物（json/txt/csv/yaml/md）同样归一化，npz/npy 等二进制仍按原始字节校验。
 - **报告排版约定**：表格设 `cantSplit` + 首行重复 + 单元格 keep-with-next；
   列表用手动编号（每节从 1 开始）；不在第一阶段报告里安排后续阶段路线。
