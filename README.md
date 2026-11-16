@@ -8,7 +8,6 @@
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
 - **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[Intel Lab 实验一扩展协议（G-0）](docs/stage2/IntelLab实验一扩展协议_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
 - **看第二阶段结果**：[PEMS-BAY 首轮基线](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS-BAY 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)、[当前进展简报](docs/stage2/当前进展简报_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)；两数据集报告见 [Markdown](docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md) / [Word](deliverables/stage2/两数据集整体实验报告_2026-11-16.docx)。
-- **试用区**：[stage2/README.md](stage2/README.md)（只读第一阶段数据与代码，输出不入库）。
 - **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
 - **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。
 - **找正式交付文件**：[交付清单](deliverables/stage1/MANIFEST.md)（Word / PDF）。
@@ -109,7 +108,6 @@ python scripts/04_run_baselines.py            # ~13 min
 | `tests/` | 124 个测试 |
 | `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/`、`stage2/` 为两阶段分析与报告源码 |
 | `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；METR-LA 与 PEMS-BAY 结果平铺、按前缀区分 |
-| `stage2/` | 第二阶段尝试区（`probes/`、`out/`；`out/` 不入库） |
 | `deliverables/stage1/` | 第一阶段交付物：报告 DOCX + PDF + MANIFEST |
 | `deliverables/stage2/` | 两数据集整体报告 DOCX + README（PDF 由用户转换） |
 | `data/`、`data_processed/` | 原始数据、处理后数据与运行轨迹；保持现有路径 |

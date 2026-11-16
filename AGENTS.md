@@ -195,7 +195,6 @@ DES_QE/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
 ├─ tests/                  # 125 个测试
-├─ stage2/                 # 第二阶段尝试区（probes/ + out/，out 已忽略）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/stage2/    # 两数据集整体报告 DOCX + README（PDF 由用户转换）
 └─ data_processed/README.md + metr_la_v2 + intel_lab_v1 + 主线运行
@@ -299,7 +298,6 @@ fatal: Could not read from remote repository.
 | 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21；同主题优先维护原文档，避免另造重复入口 |
 | 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
 | 第二阶段协议与准备记录 | `docs/stage2/` | 草稿用 `主题_草稿_YYYY-MM-DD.md`；定稿去掉草稿后缀并同步索引；不把新阶段材料塞进 `stage1/` |
-| 第二阶段尝试代码与试用输出 | `stage2/`（`probes/`、`out/`） | 只读第一阶段数据与代码；`out/` 不入库；正式实施时按本节归位到 `scripts/`、`configs/stage2/`、`reports/stage2/` |
 | 正式 Word/PDF 等交付文件 | `deliverables/stage1/`、`deliverables/stage2/` | 各阶段只保留报告与清单；stage2 的 DOCX 由 Markdown 生成，PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
 | 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
