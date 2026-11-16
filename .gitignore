@@ -42,3 +42,5 @@ stage2/out/
 
 # 冒烟产物不入库（正式结果另行登记）
 reports/*_smoke_*
+
+data_processed/intel_lab_v1/runs/baselines/

@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成；F-6 正式通过；等价选点降成本暂停在 E-1；**G 系列**：G-0 通过（C′ 冻结），G-1 数据构建完成（待审核）；**量子模块暂停，计划 11-23 之后先做文献、电路与信息保存方式调研**。
+资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成；F-6 正式通过；等价选点降成本暂停在 E-1；**G 系列**：G-0 通过（C′ 冻结），G-1 构建与 G-2 冒烟完成（待审核）；**量子模块暂停，计划 11-23 之后先做文献、电路与信息保存方式调研**。
 
 - **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
 - **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
@@ -66,7 +66,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 124 passed + 2 skipped
+python -m pytest -q -p no:cacheprovider              # 125 passed + 2 skipped
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。

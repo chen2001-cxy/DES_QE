@@ -104,6 +104,7 @@ def build_values(
     start: datetime,
     steps: int,
     bin_seconds: int = 300,
+    sentinel: str = SENTINEL,
 ) -> tuple[np.ndarray, np.ndarray, dict]:
     """流式解析并聚合；返回 (values_raw, valid_mask, audit)。"""
     index = {node: i for i, node in enumerate(node_ids)}
@@ -129,7 +130,7 @@ def build_values(
             if mote == "" or temp_text == "":
                 audit["empty_or_bad_dropped"] += 1
                 continue
-            if temp_text == SENTINEL:
+            if temp_text == sentinel:
                 audit["sentinel_dropped"] += 1
                 continue
             try:
@@ -192,7 +193,9 @@ def build_artifacts(cfg: dict, root: Path) -> dict:
     if len(node_ids) != 52:
         raise ValueError(f"最终节点应为 52 个，实际 {len(node_ids)}：{node_ids}")
 
-    values_raw, valid, audit = build_values(root / source["data"], node_ids, start, steps)
+    values_raw, valid, audit = build_values(
+        root / source["data"], node_ids, start, steps, sentinel=str(cfg["missing"]["sentinel_exact"])
+    )
     if values_raw.shape != (STEPS, 52):
         raise ValueError(f"矩阵形状应为 {(STEPS, 52)}，实际 {values_raw.shape}")
 

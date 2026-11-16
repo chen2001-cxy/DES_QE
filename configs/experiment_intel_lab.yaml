@@ -16,6 +16,7 @@ reconstructor:
   fit_seeds: [0, 1, 2]
   refine_top: 5
   refine_seeds: [3, 4]
+  tuning_metric: network_fixed_mae
 
 selection:
   budgets: [0.1, 0.2, 0.3, 0.5]

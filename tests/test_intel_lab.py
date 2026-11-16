@@ -93,6 +93,17 @@ def test_empty_fields_and_crlf(workdir: Path):
     assert audit["empty_or_bad_dropped"] == 1
 
 
+def test_sentinel_is_config_driven(workdir: Path):
+    lines = [
+        "2004-02-29 00:00:01.000000 1 1 99.9 30 40 2.5",
+        "2004-02-29 00:00:02.000000 2 1 122.153 30 40 2.5",
+    ]
+    path = _write_gz(workdir, lines)
+    values, _, audit = intel_lab.build_values(path, [1], START, steps=1, sentinel="99.9")
+    assert np.isnan(values[0, 0]) or values[0, 0] == pytest.approx(122.153)
+    assert audit["sentinel_dropped"] == 1
+
+
 def test_bin_boundary_is_left_closed(workdir: Path):
     lines = [
         "2004-02-29 00:04:59.999999 1 1 10.0 30 40 2.5",

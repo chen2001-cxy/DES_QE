@@ -34,6 +34,7 @@ from qe import registry  # noqa: E402
 from qe.data import last_valid_before, load_dataset  # noqa: E402
 from qe.metrics import trajectory_metrics  # noqa: E402
 from qe.recon import LaplacianReconstructor, ReconConfig, climatology_series  # noqa: E402
+from qe.splits import inverse_scaler  # noqa: E402
 from qe.select import (  # noqa: E402
     budget_size,
     select_greedy_online,
@@ -225,6 +226,15 @@ def main(argv: list[str] | None = None) -> int:
             t_metrics = time.perf_counter()
             metrics = trajectory_metrics(est, raw, valid, selection.masks, ds.scaler)
             metrics_seconds = time.perf_counter() - t_metrics
+            raw_est = inverse_scaler(est, ds.scaler)
+            err = np.abs(raw_est - raw)
+            sel = selection.masks
+            sel_total = int(sel.sum())
+            sel_valid = int((sel & valid).sum())
+            sel_missing = sel_total - sel_valid
+            err_total = float(err[valid].sum())
+            err_gt50 = float(err[valid & (raw > 50)].sum())
+            err_gt100 = float(err[valid & (raw > 100)].sum())
             tag = f"{human(fraction)}_{method}" + (f"_s{seed}" if seed >= 0 else "")
             t_save = time.perf_counter()
             np.savez_compressed(
@@ -236,6 +246,13 @@ def main(argv: list[str] | None = None) -> int:
                 per_node_cells=metrics.per_node_cells.astype(np.int32),
                 per_step_network_fixed_mae=metrics.per_step_network_fixed_mae.astype(np.float32),
                 per_step_valid_cells=metrics.per_step_valid_cells.astype(np.int32),
+                abs_error=np.where(valid, err, 0.0).astype(np.float32),
+                selection_total=np.array([sel_total], dtype=np.int64),
+                selection_valid=np.array([sel_valid], dtype=np.int64),
+                selection_missing=np.array([sel_missing], dtype=np.int64),
+                error_total=np.array([err_total], dtype=np.float64),
+                error_gt50=np.array([err_gt50], dtype=np.float64),
+                error_gt100=np.array([err_gt100], dtype=np.float64),
             )
             save_seconds = time.perf_counter() - t_save
             row = {
