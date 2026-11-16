@@ -33,6 +33,7 @@ def load_cache(path: Path) -> dict:
         "masks": data["masks"].astype(bool),
         "z": data["z"].astype(np.float64),
         "ctx": data["ctx"].astype(np.float64),
+        "dataset": str(data["dataset"]) if "dataset" in data else "metr-la",
     }
 
 
@@ -82,6 +83,8 @@ def selection_metrics(labels: np.ndarray, losses: np.ndarray, masks: np.ndarray,
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", default=None)
+    parser.add_argument("--dataset", default="metr-la")
+    parser.add_argument("--sets-config", default="configs/sets_c.yaml")
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch-contexts", type=int, default=8)
     parser.add_argument("--seed", type=int, action="append")
@@ -91,9 +94,24 @@ def main(argv=None) -> int:
 
     import torch
 
-    cfg = yaml.safe_load((ROOT / "configs/sets_c.yaml").read_text(encoding="utf-8"))
-    cache_path = Path(args.cache) if args.cache else sorted((ROOT / "reports").glob("09_set_cache_full_*.npz"))[-1]
+    cfg = yaml.safe_load((ROOT / args.sets_config).read_text(encoding="utf-8"))
+    dataset_tag = str(args.dataset).replace("-", "")
+    if args.cache:
+        cache_path = Path(args.cache)
+    else:
+        patterns = [f"09_set_cache_{dataset_tag}_*.npz"]
+        if dataset_tag == "metrla":
+            patterns.append("09_set_cache_full_*.npz")
+        candidates = sorted(p for pat in patterns for p in (ROOT / "reports").glob(pat))
+        if not candidates:
+            print(f"找不到 {args.dataset} 的集合缓存；请显式给 --cache", file=sys.stderr)
+            return 1
+        cache_path = candidates[-1]
     data = load_cache(cache_path)
+    cache_dataset = str(data.get("dataset", "metr-la"))
+    if cache_dataset != args.dataset:
+        print(f"缓存数据集为 {cache_dataset}，与 --dataset {args.dataset} 不一致；拒绝运行", file=sys.stderr)
+        return 1
     labels, losses, masks, z, ctx = data["labels"], data["losses"], data["masks"], data["z"], data["ctx"]
     tr, va, te = split_by_day(ctx, cfg)
     # 特征标准化只用训练分区（每节点特征维度）
@@ -106,6 +124,8 @@ def main(argv=None) -> int:
     seeds = args.seed or [0, 1, 2]
     results = {"models": {}, "split": {"train": int(tr.sum()), "val": int(va.sum()), "eval": int(te.sum())},
                "cache": cache_path.name, "cache_sha256": qe_io.sha256_file(cache_path),
+               "dataset": args.dataset,
+               "sets_config": qe_io.sha256_file_normalized(ROOT / args.sets_config),
                "label_scale": float(label_scale), "label_scale_rule": "只除以训练段标准差，不减均值",
                "training": {"epochs": args.epochs, "batch_contexts": args.batch_contexts,
                             "lr": 1e-3, "hidden": 32, "seeds": seeds, "device": args.device},

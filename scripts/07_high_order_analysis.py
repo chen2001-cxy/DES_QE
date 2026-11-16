@@ -30,6 +30,7 @@ from qe import io as qe_io  # noqa: E402
 from qe.data import last_valid_before, load_dataset  # noqa: E402
 from qe.recon import LaplacianReconstructor, ReconConfig, climatology_series  # noqa: E402
 from qe.select import _greedy_pick, train_variability  # noqa: E402
+from qe.splits import natural_day_labels  # noqa: E402
 
 
 def load_script(name: str, filename: str):
@@ -78,11 +79,18 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--experiment", default="configs/experiment_la_v2.yaml")
+    parser.add_argument("--combination", default="configs/combination.yaml")
+    parser.add_argument("--high-order", default="configs/high_order.yaml")
     args = parser.parse_args(argv)
 
-    exp = yaml.safe_load((ROOT / "configs/experiment_la_v2.yaml").read_text(encoding="utf-8"))
-    combo_cfg = yaml.safe_load((ROOT / "configs/combination.yaml").read_text(encoding="utf-8"))
-    cfg = yaml.safe_load((ROOT / "configs/high_order.yaml").read_text(encoding="utf-8"))
+    exp_path = ROOT / args.experiment
+    combo_path = ROOT / args.combination
+    ho_path = ROOT / args.high_order
+    exp = yaml.safe_load(exp_path.read_text(encoding="utf-8"))
+    combo_cfg = yaml.safe_load(combo_path.read_text(encoding="utf-8"))
+    cfg = yaml.safe_load(ho_path.read_text(encoding="utf-8"))
+    dataset_tag = str(exp["dataset"]).replace("-", "")
 
     size = int(combo_cfg.get("pool_size", 10))
     seeds = [int(s) for s in combo_cfg.get("pool_seeds", [2026, 2027, 2028])]
@@ -92,7 +100,7 @@ def main(argv=None) -> int:
 
     fit_dir = ROOT / exp["output_root"] / "recon_fit"
     params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
-    ok, message = registry.verify_config_hash(params.get("config_sha256"), ROOT / "configs/experiment_la_v2.yaml")
+    ok, message = registry.verify_config_hash(params.get("config_sha256"), exp_path)
     if not ok:
         print(message, file=sys.stderr)
         return 1
@@ -112,7 +120,13 @@ def main(argv=None) -> int:
     initial_last = last_valid_before(ds, ds.split.val.start)
 
     tag = "smoke" if args.smoke else "full"
-    out_json = ROOT / "reports" / f"07_high_order_{tag}_{qe_io.sha256_file_normalized(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}.json"
+    out_json = ROOT / "reports" / (
+        f"07_{dataset_tag}_high_order_{tag}_"
+        f"{qe_io.sha256_file_normalized(exp_path)[:8]}_"
+        f"{qe_io.sha256_file_normalized(combo_path)[:8]}_"
+        f"{qe_io.sha256_file_normalized(ho_path)[:8]}_"
+        f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}.json"
+    )
     out_npz = out_json.with_suffix(".npz")
     if out_json.exists() and not args.force:
         print(f"已存在 {out_json.name}；如需覆盖请加 --force", file=sys.stderr)
@@ -120,6 +134,10 @@ def main(argv=None) -> int:
 
     mod05 = load_script("combo05", "05_combination_utility.py")
     pools = mod05.build_pools(ds, variability, size, excluded, seeds[:1] if args.smoke else seeds)
+    isolated = [int(i) for i in np.flatnonzero(ds.node_is_isolated)]
+    pool_isolation = {
+        name: [int(i) for i in pool if int(i) in isolated] for name, pool in pools.items()
+    }
     subsets = mod05.subsets_of(size, 3)
     subset_index = {tuple(sorted(s)): k for k, s in enumerate(subsets)}
     triples = [s for s in subsets if len(s) == 3]
@@ -139,7 +157,7 @@ def main(argv=None) -> int:
         timing["generation"] += time.perf_counter() - _gt
         keep = ~np.isnan(task).any(axis=0)
         steps_k = steps[keep]
-        days = steps_k // 288
+        days = natural_day_labels(ds.timestamps[ds.split.val])[steps_k]
         task_k = task[:, keep]
         U = task_k[0][None, :] - task_k  # 空集为参考；U(∅)=0
         labels = label_states(ds, steps_k, speed_q, delta_q)
@@ -308,11 +326,15 @@ def main(argv=None) -> int:
             "metrics": qe_io.sha256_file(ROOT / "src/qe/metrics.py"),
         },
         "fingerprints": {
-            "experiment_config": qe_io.sha256_file_normalized(ROOT / "configs/experiment_la_v2.yaml"),
+            "experiment_config": qe_io.sha256_file_normalized(exp_path),
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
-            "high_order_config": qe_io.sha256_file(ROOT / "configs/high_order.yaml"),
+            "combination_config": qe_io.sha256_file_normalized(combo_path),
+            "high_order_config": qe_io.sha256_file_normalized(ho_path),
         },
+        "dataset": exp["dataset"],
+        "pool_isolation": pool_isolation,
+        "pool_seeds": seeds if not args.smoke else seeds[:1],
         "state_thresholds": {"speed_low": speed_q, "delta_high": delta_q},
         "results": results,
         "cases": cases,

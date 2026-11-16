@@ -1,0 +1,17 @@
+# PEMS-BAY Deep Sets 缓存参数（对应 METR-LA 的 sets_c.yaml）
+# 日期为验证段前 12 个完整连续自然日：2017-05-07 至 2017-05-18
+pool_size: 10
+# 方案 C 每类池取第一个种子 → 3 个池
+pool_seeds: [2026, 2027, 2028]
+days: 12
+timesteps_per_day: 12
+history_k: 32          # 325 节点约 10%（METR 为 21/207）
+history_seed: 2030
+max_order: 3
+split:
+  train_days: 6        # 05-07 至 05-12
+  val_days: 3          # 05-13 至 05-15
+  eval_days: 3         # 05-16 至 05-18
+exclude_nodes: []
+# 固定日期检查：若缺失完整日则停止，不自动换日
+require_dates: ["2017-05-07", "2017-05-18"]

@@ -35,6 +35,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default=None, help="10 的结果 JSON")
     parser.add_argument("--cache", default=None, help="09 的 npz；默认取父结果记录")
+    parser.add_argument("--dataset", default=None, help="期望的数据集标签，用于校验父结果")
+    parser.add_argument("--sets-config", default=None)
     parser.add_argument("--out", default=None, help="输出路径；默认覆盖 --input")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
@@ -48,6 +50,13 @@ def main(argv=None) -> int:
         print(f"找不到结果文件 {res_path}", file=sys.stderr)
         return 1
     payload = json.loads(res_path.read_text(encoding="utf-8"))
+    if args.dataset and payload.get("dataset", "metr-la") != args.dataset:
+        print(f"父结果数据集为 {payload.get('dataset')}，与 --dataset {args.dataset} 不一致", file=sys.stderr)
+        return 1
+    if args.sets_config and payload.get("sets_config") and \
+            payload["sets_config"] != qe_io.sha256_file_normalized(ROOT / args.sets_config):
+        print("父结果的 sets 配置与 --sets-config 不一致", file=sys.stderr)
+        return 1
 
     cache_path = Path(args.cache) if args.cache else ROOT / "reports" / payload["cache"]
     if not cache_path.is_file():

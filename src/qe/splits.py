@@ -337,3 +337,42 @@ def observation_mask(selected: np.ndarray, n_nodes: int) -> np.ndarray:
 def evaluation_mask(valid_row: np.ndarray, observed_row: np.ndarray) -> np.ndarray:
     """可参与未观测节点误差计算的位置：原始有真值 且 本轮未被选中。"""
     return np.asarray(valid_row, dtype=bool) & ~np.asarray(observed_row, dtype=bool)
+
+
+# ------------------------------------------------------------------ 自然日
+def natural_day_labels(timestamps) -> np.ndarray:
+    """把时间戳映射为按自然日期排序的整数标签（0,1,2,…）。
+
+    与 ``step // steps_per_day`` 不同：断点日（如 2017-03-12 只有 276 步）
+    不会让后续日期错位。用于日块 bootstrap、按日划分与日期分层。
+    """
+    stamps = list(timestamps)
+    dates = [s.date() if hasattr(s, "date") else s for s in stamps]
+    unique = sorted(set(dates))
+    mapping = {d: i for i, d in enumerate(unique)}
+    return np.asarray([mapping[d] for d in dates], dtype=np.int64)
+
+
+def complete_day_ranges(timestamps) -> list[tuple[object, int, int]]:
+    """返回每个“完整自然日”的 (日期, 起始行, 结束行[不含])，按时间升序。
+
+    完整 = 该日行数等于所有日期中的最大行数（PEMS/METR 为 288）。
+    """
+    stamps = list(timestamps)
+    labels = natural_day_labels(stamps)
+    rows: list[tuple[object, int, int]] = []
+    for label in range(int(labels.max()) + 1):
+        idx = np.flatnonzero(labels == label)
+        first = stamps[idx[0]]
+        date = first.date() if hasattr(first, "date") else first
+        rows.append((date, int(idx[0]), int(idx[-1]) + 1))
+    expected = max(stop - start for _, start, stop in rows)
+    return [(date, start, stop) for date, start, stop in rows if stop - start == expected]
+
+
+def select_first_complete_dates(timestamps, n: int) -> list[tuple[object, int, int]]:
+    """按时间顺序取前 ``n`` 个完整自然日；不足则报错（不自动换日）。"""
+    days = complete_day_ranges(timestamps)
+    if len(days) < n:
+        raise ValueError(f"只有 {len(days)} 个完整自然日，需要 {n} 个")
+    return days[:n]

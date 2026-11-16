@@ -28,7 +28,9 @@ from qe import io as qe_io  # noqa: E402
 from qe.data import last_valid_before, load_dataset  # noqa: E402
 from qe.metrics import denormalize, fixed_domain_task_mae  # noqa: E402
 from qe.recon import LaplacianReconstructor, ReconConfig, climatology_series  # noqa: E402
-from qe.select import train_variability  # noqa: E402
+from qe import registry  # noqa: E402
+from qe.select import budget_size, train_variability  # noqa: E402
+from qe.splits import select_first_complete_dates  # noqa: E402
 
 FEATURES = [
     "last_value", "age", "ever_observed", "climatology",
@@ -72,14 +74,29 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--experiment", default="configs/experiment_la_v2.yaml")
+    parser.add_argument("--sets-config", default="configs/sets_c.yaml")
     args = parser.parse_args(argv)
 
-    exp = yaml.safe_load((ROOT / "configs/experiment_la_v2.yaml").read_text(encoding="utf-8"))
-    cfg = yaml.safe_load((ROOT / "configs/sets_c.yaml").read_text(encoding="utf-8"))
+    exp_path = ROOT / args.experiment
+    sets_path = ROOT / args.sets_config
+    exp = yaml.safe_load(exp_path.read_text(encoding="utf-8"))
+    cfg = yaml.safe_load(sets_path.read_text(encoding="utf-8"))
     size = int(cfg["pool_size"])
+    dataset_tag = str(exp["dataset"]).replace("-", "")
 
     fit_dir = ROOT / exp["output_root"] / "recon_fit"
     params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
+    ok, message = registry.verify_config_hash(params.get("config_sha256"), exp_path)
+    if not ok:
+        print(message, file=sys.stderr)
+        return 1
+    ok, message, data_fp = registry.verify_data_fingerprint(
+        params.get("data_fingerprint"), ROOT / exp["processed_dir"]
+    )
+    if not ok:
+        print(f"数据一致性校验失败：{message}", file=sys.stderr)
+        return 1
     allowed = {"alpha", "beta", "prior", "ewma_rho", "blend_gamma"}
     recon_cfg = ReconConfig(**{k: v for k, v in params["chosen"].items() if k in allowed})
     ds = load_dataset(exp["dataset"], root=ROOT, processed_dir=str(ROOT / exp["processed_dir"]))
@@ -107,19 +124,37 @@ def main(argv=None) -> int:
     if args.smoke:
         pools_all = dict(list(pools_all.items())[:1])
 
+    history_k = int(cfg["history_k"])
+    expected_k = budget_size(0.1, ds.n_nodes)
+    if history_k != expected_k:
+        print(
+            f"history_k={history_k} 与 10% 预算不一致（应为 {expected_k}）；拒绝运行",
+            file=sys.stderr,
+        )
+        return 1
     rng = np.random.default_rng(int(cfg["history_seed"]))
     history = np.zeros(ds.n_nodes, dtype=bool)
-    history[rng.choice(ds.n_nodes, size=int(cfg["history_k"]), replace=False)] = True
+    history[rng.choice(ds.n_nodes, size=history_k, replace=False)] = True
 
     days = int(cfg["days"])
     per_day = int(cfg["timesteps_per_day"])
-    day_steps = values.shape[0] // days
+    val_ts = ds.timestamps[ds.split.val]
+    selected = select_first_complete_dates(val_ts, days)
+    if "require_dates" in cfg:
+        first_req, last_req = [str(x) for x in cfg["require_dates"]]
+        first_actual, last_actual = str(selected[0][0]), str(selected[-1][0])
+        if (first_actual, last_actual) != (first_req, last_req):
+            print(
+                f"日期检查失败：要求 {first_req}..{last_req}，实际 {first_actual}..{last_actual}",
+                file=sys.stderr,
+            )
+            return 1
     contexts = []
     for pool_name, pool in pools_all.items():
-        for d in range(days):
-            slots = np.linspace(0, day_steps - 1, per_day).astype(int)
+        for d, (date, start, stop) in enumerate(selected):
+            slots = start + np.linspace(0, stop - start - 1, per_day).astype(int)
             for slot in slots:
-                contexts.append((pool_name, pool, d, int(slot), d * day_steps + int(slot)))
+                contexts.append((pool_name, pool, d, int(slot - start), int(slot)))
     if args.smoke:
         contexts = contexts[:2]
 
@@ -155,8 +190,20 @@ def main(argv=None) -> int:
             masks[ci, si] = mask[pool]
         labels[ci] = losses[ci, 0] - losses[ci]
 
-    # 整步无有效真值的上下文不进入缓存（与 08 一致）
+    # 整步无有效真值的上下文不进入缓存（与 08 一致）；逐条记录剔除原因
     keep = ~np.isnan(losses).any(axis=1)
+    dropped = [
+        {
+            "pool": str(contexts[i][0]),
+            "day": int(contexts[i][2]),
+            "slot": int(contexts[i][3]),
+            "step": int(contexts[i][4]),
+            "timestamp": str(ds.timestamps[ds.split.val][contexts[i][4]]),
+            "valid_cells": int(valid[contexts[i][4]].sum()),
+            "reason": "no valid truth at step",
+        }
+        for i in np.flatnonzero(~keep)
+    ]
     if not keep.all():
         print(f"丢弃 {int((~keep).sum())} 个无有效真值的上下文")
         labels, masks, losses = labels[keep], masks[keep], losses[keep]
@@ -164,8 +211,12 @@ def main(argv=None) -> int:
         context_meta = [m for m, k in zip(context_meta, keep) if k]
         contexts = [c for c, k in zip(contexts, keep) if k]
 
-    tag = ("smoke" if args.smoke else "full") + "_" + qe_io.sha256_file_normalized(ROOT / "configs/sets_c.yaml")[:8]
-    dst = ROOT / "reports" / f"09_set_cache_{tag}.npz"
+    tag = ("smoke" if args.smoke else "full")
+    dst = ROOT / "reports" / (
+        f"09_set_cache_{dataset_tag}_{tag}_"
+        f"{qe_io.sha256_file_normalized(sets_path)[:8]}_"
+        f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}.npz"
+    )
     if dst.exists() and not args.force:
         print(f"已存在 {dst.name}；加 --force 覆盖", file=sys.stderr)
         return 1
@@ -179,12 +230,18 @@ def main(argv=None) -> int:
         features=np.array(FEATURES),
         history_nodes=np.array(ds.node_ids, dtype=str)[history],
         timestamps=np.array([str(ds.timestamps[ds.split.val][t]) for _, _, _, _, t in contexts]),
+        dataset=np.array(dataset_tag),
+        dates=np.array([str(d) for d, _, _ in selected]),
+        dropped_contexts=json.dumps(dropped, ensure_ascii=False),
         identity=json.dumps({
-            "config_sha256": qe_io.sha256_file_normalized(ROOT / "configs/sets_c.yaml"),
+            "experiment_config": qe_io.sha256_file_normalized(exp_path),
+            "sets_config": qe_io.sha256_file_normalized(sets_path),
             "params_sha256": qe_io.sha256_file(fit_dir / "params.json"),
-            "data": params.get("data_fingerprint", ""),
+            "data": data_fp,
+            "script": qe_io.sha256_file(Path(__file__)),
             "history_seed": int(cfg["history_seed"]),
-        }),
+            "history_k": history_k,
+        }, ensure_ascii=False),
     )
     print(f"contexts={len(contexts)} subsets={n_sets} labels={labels.shape} "
           f"({labels.nbytes/1e6:.2f} MB)  {round(time.time()-t0,1)} s")

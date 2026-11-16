@@ -28,6 +28,7 @@ from qe.data import last_valid_before, load_dataset  # noqa: E402
 from qe.metrics import denormalize, fixed_domain_task_mae  # noqa: E402
 from qe.recon import LaplacianReconstructor, ReconConfig, climatology_series  # noqa: E402
 from qe.select import budget_size, train_variability  # noqa: E402
+from qe.splits import natural_day_labels  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -35,16 +36,19 @@ def main(argv=None) -> int:
     parser.add_argument("--timesteps", type=int, default=12)
     parser.add_argument("--order", type=int, default=2, choices=[2, 3])
     parser.add_argument("--history-seed", type=int, default=2030)
+    parser.add_argument("--experiment", default="configs/experiment_la_v2.yaml")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 
-    exp = yaml.safe_load((ROOT / "configs/experiment_la_v2.yaml").read_text(encoding="utf-8"))
+    exp_path = ROOT / args.experiment
+    exp = yaml.safe_load(exp_path.read_text(encoding="utf-8"))
+    dataset_tag = str(exp["dataset"]).replace("-", "")
     combo_cfg = yaml.safe_load((ROOT / "configs/combination.yaml").read_text(encoding="utf-8"))
     size = int(combo_cfg.get("pool_size", 10))
 
     fit_dir = ROOT / exp["output_root"] / "recon_fit"
     params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
-    ok, message = registry.verify_config_hash(params.get("config_sha256"), ROOT / "configs/experiment_la_v2.yaml")
+    ok, message = registry.verify_config_hash(params.get("config_sha256"), exp_path)
     if not ok:
         print(message, file=sys.stderr); return 1
     ok, message, data_fp = registry.verify_data_fingerprint(params.get("data_fingerprint"), ROOT / exp["processed_dir"])
@@ -67,6 +71,9 @@ def main(argv=None) -> int:
     init = last_valid_before(ds, ds.split.val.start)
 
     k = budget_size(0.1, ds.n_nodes)
+    if ds.name == "pems-bay" and k != 32:
+        print(f"PEMS-BAY 的 10% 预算应为 32，实际 {k}；拒绝运行", file=sys.stderr)
+        return 1
     rng = np.random.default_rng(args.history_seed)
     history = np.zeros(ds.n_nodes, dtype=bool)
     history[rng.choice(allowed, size=k, replace=False)] = True
@@ -77,9 +84,9 @@ def main(argv=None) -> int:
         subsets.extend(itertools.combinations(range(size), order))
     index = {s: n for n, s in enumerate(subsets)}
 
-    tag = (f"{qe_io.sha256_file_normalized(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_"
+    tag = (f"{qe_io.sha256_file_normalized(exp_path)[:8]}_"
            f"{qe_io.sha256_file(fit_dir / 'params.json')[:8]}_o{args.order}_t{args.timesteps}_h{args.history_seed}")
-    out_path = ROOT / "reports" / f"08_shared_history_full_{tag}.json"
+    out_path = ROOT / "reports" / f"08_{dataset_tag}_shared_history_full_{tag}.json"
     if out_path.exists() and not args.force:
         print(f"已存在 {out_path.name}；加 --force 覆盖", file=sys.stderr); return 1
 
@@ -103,7 +110,7 @@ def main(argv=None) -> int:
     steps_k = steps[keep]
     losses = losses[:, keep]
     U = losses[0][None, :] - losses                   # 空集（仅历史）为参考
-    days = (steps_k + ds.split.val.start) // 288
+    days = natural_day_labels(ds.timestamps)[steps_k + ds.split.val.start]
 
     pairs = list(itertools.combinations(range(size), 2))
     I2 = np.stack([
@@ -160,10 +167,11 @@ def main(argv=None) -> int:
             "combine": qe_io.sha256_file(ROOT / "src/qe/combine.py"),
         },
         "fingerprints": {
-            "experiment_config": qe_io.sha256_file_normalized(ROOT / "configs/experiment_la_v2.yaml"),
+            "experiment_config": qe_io.sha256_file_normalized(exp_path),
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
         },
+        "dataset": exp["dataset"],
         "conclusion": ("在一个高活动度候选池、十二个抽样时刻和固定随机历史观测策略下，"
                        "二阶交互的有符号均值区间包含零，平均绝对交互较小，但存在少数较大的局部值。"
                        "本实验验证了共享历史分析流程，尚未检验共享历史下的三阶交互及其稳定性。")

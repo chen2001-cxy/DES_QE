@@ -1,6 +1,6 @@
 """从 07 缓存派生统计（方案 A/B 的复核补充）。
 
-不重新生成轨迹：读取指定的 `07_high_order_full_*.json` 与其配对的 `.npz`，
+不重新生成轨迹：读取指定的 `07_*high_order_full_*.json` 与其配对的 `.npz`，
 计算有符号均值、平均绝对交互、正负计数、阈值计数、二阶统计与配对边际差异。
 
 与旧版的区别：
@@ -88,7 +88,8 @@ def main(argv=None) -> int:
         "bootstrap_seed": args.bootstrap_seed,
     }
     tag = hashlib.sha256(json.dumps(effective, sort_keys=True).encode()).hexdigest()[:8]
-    dst = ROOT / "reports" / f"07b_derived_{src.stem.replace('07_high_order_', '')}_{tag}.json"
+    stem = src.stem.removeprefix("07_").replace("high_order_full_", "").replace("high_order_", "")
+    dst = ROOT / "reports" / f"07b_derived_{stem}_{tag}.json"
     if dst.exists() and not args.force:
         print(f"已存在 {dst.name}；如需覆盖请加 --force", file=sys.stderr)
         return 1

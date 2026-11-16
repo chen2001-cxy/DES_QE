@@ -1,0 +1,15 @@
+# PEMS-BAY 高阶效用参数（对应高阶段 METR-LA 的 high_order.yaml）
+pool_size: 10
+timesteps: 200
+pool_seeds: [2026, 2027, 2028]
+max_order: 3
+bootstrap: 10000
+thresholds: [0.001, 0.01, 0.05, 0.1]
+relative_thresholds: [0.01, 0.05, 0.1]
+eps: 1.0e-9
+# 状态分层阈值按 PEMS 训练段分位数重算，这里只给分位点
+state_quantiles:
+  speed_low: 0.33
+  delta_high: 0.67
+random_contexts: 3
+exclude_nodes: []
