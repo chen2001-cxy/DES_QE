@@ -173,13 +173,13 @@ def main(argv=None) -> int:
             "data": data_fp,
         },
         "dataset": exp["dataset"],
-        "conclusion": ("在一个高活动度候选池、十二个抽样时刻和固定随机历史观测策略下，"
+        "conclusion": (f"在一个高活动度候选池、{len(steps_k)} 个实际保留时刻和固定随机历史观测策略下，"
                        "二阶交互的有符号均值区间包含零，平均绝对交互较小，但存在少数较大的局部值。"
                        "本实验验证了共享历史分析流程，尚未检验共享历史下的三阶交互及其稳定性。")
         if args.order < 3 else
-        ("在一个高活动度候选池、十二个抽样时刻和固定随机历史观测策略下，"
+        (f"在一个高活动度候选池、{len(steps_k)} 个实际保留时刻和固定随机历史观测策略下，"
          "二阶与三阶交互的均值都很小，但存在少数较大的局部值；"
-         "尚未检验其在不同池、历史策略和交通状态下的稳定性。"),
+         "尚未检验其在不同池、历史策略和低温度水平下的稳定性。"),
         "seconds": round(time.time() - t0, 1),
     }
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

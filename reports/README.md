@@ -75,3 +75,15 @@
 - 新试验先选独立输出路径；覆盖需明确授权并保留父产物身份。
 - smoke、临时截图和报告排版素材不放本目录。
 - 不为目录整理更改脚本默认输出；后续若需分目录输出，由 DS 单独实施并验收路径兼容性。
+
+## Intel Lab（G 系列）
+
+当前有效产物（组合配置哈希 `8e26f676`，高阶段脚本身份 `a161dd2e`）：
+
+- `05_combination_utility_full_85473c3c_8e26f676_e7ab70af.json`：9 池、请求 200 / 每池保留 160；
+- `07_intellab_high_order_full_*_a161dd2e.json/.npz` 与 `07b_derived_intellab_*_a161dd2e_94edeab7.json`；
+- `08_intellab_shared_history_full_85473c3c_e7ab70af_o3_t12_h2030.json`：请求 12 / 保留 10；
+- `09_set_cache_intellab_full_aa4903a0_e7ab70af.npz`（114 上下文）；
+- `10_intellab_sets_c2_c3ae93e1.json`、`10b_intellab_ridge.json`、`11_intellab_pool_baselines.json`。
+
+旧身份文件（`05` 无组合哈希、`07*_ff72423d`）已删除，可经 Git 历史追溯。`07` 产物中 `speed_low` 是历史字段名，在 Intel Lab 表示低温度水平。

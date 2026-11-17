@@ -164,5 +164,19 @@ def test_dense_scattered_pool_fills_and_sparse_keeps_behavior():
     assert len(pools["scattered_0"]) == 10
     assert len(set(pools["scattered_0"])) == 10
 
-    # 稀疏图不触发补齐：单独验证 dense_graph 判据只对高密度图生效。
-    assert float((np.zeros((20, 20)) > 0).mean()) <= 0.5
+    # 稀疏图：7 个互不相连的三角形，最大独立集 7 < 10，不触发补齐。
+    n = 21
+    sparse_adj = np.zeros((n, n), dtype=np.float64)
+    for base in range(0, n, 3):
+        for a in (base, base + 1, base + 2):
+            for b in (base, base + 1, base + 2):
+                if a != b:
+                    sparse_adj[a, b] = 1.0
+
+    class Sparse:
+        node_ids = np.arange(n)
+        adj = sparse_adj
+        node_is_isolated = np.zeros(n, dtype=bool)
+
+    sparse_pools = mod.build_pools(Sparse(), np.linspace(1.0, 0.1, n), 10, set(), [2026])
+    assert sparse_pools["scattered_0"] == [0, 3, 6, 9, 12, 15, 18]

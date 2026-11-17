@@ -3430,7 +3430,7 @@
     "data": "bf4ed3e817da83de3b9e115d314d51a3367c183113b518a944dd60fe3fe62f4f",
     "sets_config": "aa4903a025878859bc0eb1e6c7c25cf3d88764e978841d91b5089d148e480aa2",
     "script": "1748b5ecb1a79bcc1ece443ff24cfa9c28ecd9f29b141a081a0573c93abfd2b4",
-    "recompute_script": "93d57210b30c19176a926fa8e016229e6bec5b44af86d7ca84bc4d72a5710730"
+    "recompute_script": "509aa0048ca9a04d322e4fab343e9e651d27ee441273b4d0366f096b070fe267"
   },
   "per_day_note": "per_day 为逐日预测 MAE；逐日选择遗憾见 10b",
   "label_scale": 0.15730454248437684,
@@ -3451,7 +3451,7 @@
     "script": "1748b5ecb1a79bcc1ece443ff24cfa9c28ecd9f29b141a081a0573c93abfd2b4",
     "sets_model": "6a147340af32c074e152b6556780b9d6f53164174dc94e3fccefefca79a4b9f8",
     "set_ridge": "d2cba49db6ed05a7f89e580c6f7d2c1d0800c2f72cfa841259166883814a75ec",
-    "recompute_script": "93d57210b30c19176a926fa8e016229e6bec5b44af86d7ca84bc4d72a5710730"
+    "recompute_script": "509aa0048ca9a04d322e4fab343e9e651d27ee441273b4d0366f096b070fe267"
   },
   "ridge_model": {
     "alpha": 1.0,
@@ -3762,10 +3762,19 @@
       }
     }
   },
-  "day_index_note": "day 编号为缓存上下文中的零基日期索引；实际日期字符串见 09 缓存与 10 结果的 cache 元数据，不使用固定日期标签",
+  "day_index_to_date": {
+    "0": "2004-03-13",
+    "1": "2004-03-14",
+    "2": "2004-03-15",
+    "3": "2004-03-16"
+  },
+  "evaluation_dates": [
+    "2004-03-16"
+  ],
+  "day_index_note": "day 编号为缓存上下文中的零基日期索引；day_index_to_date 给出实际日期，evaluation_dates 为评价日",
   "revision": {
     "parent_result_sha256": "33e7aff8f5ac8edb553fec3d8767ed8d648f0063eebafc84f4f0b79c22791e9f",
-    "recompute_script_sha256": "93d57210b30c19176a926fa8e016229e6bec5b44af86d7ca84bc4d72a5710730",
+    "recompute_script_sha256": "509aa0048ca9a04d322e4fab343e9e651d27ee441273b4d0366f096b070fe267",
     "recomputed": [
       "models.ridge2",
       "ridge_model",

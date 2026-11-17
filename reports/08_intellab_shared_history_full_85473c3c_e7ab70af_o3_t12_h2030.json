@@ -2370,7 +2370,7 @@
       3.953066830104724e-17
     ]
   },
-  "script_sha256": "baa7ed1f45e3d69b61d8f45b7bb92a36810e8d70aa0ed262ec0174e3717e44c1",
+  "script_sha256": "be2bce94f7f9f1bba977eaa0857a783f808474bde141a71c6f1fedcc9be9993a",
   "code_identity": {
     "recon": "0f69e0bd44515796f8eed501cdd85019c531555f3e1237004f55784332f173f1",
     "metrics": "29db37c761c96f62f4ee3a31620b8afa0343f6e47a6f636edb5b7c5fea4bf70a",
@@ -2382,6 +2382,6 @@
     "data": "bf4ed3e817da83de3b9e115d314d51a3367c183113b518a944dd60fe3fe62f4f"
   },
   "dataset": "intel-lab",
-  "conclusion": "在一个高活动度候选池、十二个抽样时刻和固定随机历史观测策略下，二阶与三阶交互的均值都很小，但存在少数较大的局部值；尚未检验其在不同池、历史策略和交通状态下的稳定性。",
-  "seconds": 5.4
+  "conclusion": "在一个高活动度候选池、10 个实际保留时刻和固定随机历史观测策略下，二阶与三阶交互的均值都很小，但存在少数较大的局部值；尚未检验其在不同池、历史策略和低温度水平下的稳定性。",
+  "seconds": 5.6
 }
