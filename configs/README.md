@@ -26,3 +26,13 @@
 - 重建器/选择配置改动 → 配置哈希变化，`03` 必须重跑（`04` 会拒绝旧参数）；
 - 分析参数按任务放入 `combination.yaml`（组合效用）、`high_order.yaml`（A/B）或 `sets_c.yaml`（C）；不要为分析改动主实验配置。
 - 当前 9 个配置（含 PEMS-BAY、Intel Lab 数据/实验配置）、2 个 v1 对照、3 个 PEMS 分析/集合配置，共 **17 个 YAML**；历史配置仅供溯源，不作为默认入口。
+
+## 配置包（实验一）
+
+| 数据集 | 数据协议 | 重建/选择 | 高阶 | 集合学习 |
+| --- | --- | --- | --- | --- |
+| METR-LA | `metr_la_v2` | `experiment_la_v2` | `combination` + `high_order` | `sets_c` |
+| PEMS-BAY | `pems_bay_v2` | `experiment_bay_v2` | `combination_bay_v2` + `high_order_bay_v2` | `sets_bay_v2` |
+| INTEL LAB | `intel_lab_v1` | `experiment_intel_lab` | `combination_intel_v1` + `high_order_intel_v1` | `sets_intel_v1` |
+
+未来实验的配置可进入 `configs/exp2/`，不再继续平铺。

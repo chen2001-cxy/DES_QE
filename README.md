@@ -10,7 +10,8 @@
 - **看第二阶段结果**：[PEMS-BAY 首轮基线](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS-BAY 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)、[当前进展简报](docs/stage2/当前进展简报_2026-11-16.md)、[Intel Lab G-3R 正式结果](docs/stage2/IntelLab_G-3正式结果_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)；两数据集报告见 [Markdown](docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md) / [两数据集 Word](deliverables/stage2/两数据集整体实验报告_2026-11-16.docx) / [三数据集 Word](deliverables/stage2/三数据集整体实验报告_2026-11-17.docx)。
 - **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
 - **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。
-- **找正式交付文件**：[交付清单](deliverables/stage1/MANIFEST.md)（Word / PDF）。
+- **实验一（当前）**：[实验一身份](experiments/exp1_dynamic_sensor_selection/README.md) · [实验一索引](docs/experiment1/00-实验一索引.md) · [正式报告](deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx)
+- **找正式交付文件**：[实验一交付清单](deliverables/experiment1/MANIFEST.md)、[第一阶段交付清单](deliverables/stage1/MANIFEST.md)。
 - **找协议、分析和台账**：[文档索引](docs/00-索引.md)。
 - **读代码与复现入口**：[脚本导航](scripts/README.md)；协作与运行限制见 [AGENTS.md](AGENTS.md)。
 - **了解目录规范及本次迁移**：[结构说明](docs/STRUCTURE.md)。

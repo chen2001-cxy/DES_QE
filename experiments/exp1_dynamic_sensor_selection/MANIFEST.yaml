@@ -1,0 +1,160 @@
+experiment:
+  id: exp1_dynamic_sensor_selection
+  status: frozen
+  frozen_tag: experiment1-complete-2026-11-17
+  frozen_commit: 标签指向的提交
+  date: '2026-11-17'
+datasets:
+  metr_la:
+    data_config:
+      path: configs/metr_la_v2.yaml
+      sha256: 65f49d28fc6c78b060d1a2842c4d9d87fc661dcc95ec03305f293f10843c12c4
+    experiment_config:
+      path: configs/experiment_la_v2.yaml
+      sha256: f0603f426ebaa78c9315ee1f2ec2c68e5b85ee3e4e5279c4d1078d6b2c5ad235
+    combination_config:
+      path: configs/combination.yaml
+      sha256: 8de3850416c3b2d6c5f507a16f80b8f0375a60042ad09cb6181530667c075d41
+    high_order_config:
+      path: configs/high_order.yaml
+      sha256: 62f445244ceede6b521d418d0b3b9fde513c7801de4e0b94d766d81b2744e4c2
+    sets_config:
+      path: configs/sets_c.yaml
+      sha256: 088cac8d704c525c0af81649370801af54d5614a9cbbeede1ac43141efdf9da4
+    params:
+      path: data_processed/metr_la_v2/runs/recon_fit/params.json
+      sha256: cd5bfabf582a252a40e5672fd0db1a0ffff49e733c9baf542cb9c8a2cdc3c177
+    baseline:
+      path: reports/04_baselines_summary.json
+      sha256: 44f359855cd5f1b592f8bc8d6fdc61360bf5553c56f8e6c2f40916cd397e98d0
+    bootstrap:
+      path: reports/06_bootstrap_stats_full_06eab3e7_f0603f42_cd5bfabf_bootstrap_fixed.json
+      sha256: 9a57eb0caba5ec4937ef73a5be922f8ddc8da09a640c7a73c4faf2f8800557a6
+    high_order:
+    - path: reports/07_high_order_full_f0603f42_cd5bfabf.json
+      sha256: ff10e90bca1be2398cac32390eb2ffe3c243dcf8fdcc6408fb13607834f503b8
+    - path: reports/07_high_order_full_f0603f42_cd5bfabf.npz
+      sha256: 78605aa01f3a3dfd5683e54977f06f304b0b7f9f08556d0981b28f22fc9645c5
+    - path: reports/07b_derived_full_f0603f42_cd5bfabf_94edeab7.json
+      sha256: 34a56aae4d2b5cad2aa2a0c7d05242c237586a604fe105ea757f81c6376c5512
+    shared_history:
+      path: reports/08_shared_history_full_f0603f42_cd5bfabf_o3_t12_h2030.json
+      sha256: 8c22d2804e02a35ab1219f539b1e1528ea1cac238b8cc627de5a65335cbe8900
+    set_cache:
+      path: reports/09_set_cache_full_088cac8d.npz
+      sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+    sets_result:
+      path: reports/10_sets_c2_f47d2b8b.json
+      sha256: 1bd08c233c04418b07b4fa8cf4eabdb4c0b13072243afd7d7ab6e401785df8e6
+    sets_ridge:
+      path: reports/10b_metrla_ridge.json
+      sha256: 43cde0b1cb5c70c9e061e60f7d4f7c946cc36e83903189814427d2110ca24c47
+    pool_baselines:
+      path: reports/11_pool_baselines.json
+      sha256: ff239fae50aefb0c1db3fe634975ecee02d6a5b77ca0e27c6491101b982c89ef
+  pems_bay:
+    data_config:
+      path: configs/pems_bay_v2.yaml
+      sha256: 20c56e7dcce8a528687ffe89869feb2c0dba4362363d7ea38473f7bcd900f743
+    experiment_config:
+      path: configs/experiment_bay_v2.yaml
+      sha256: c3ec976670898ae8a967929a682bdd5c7d211d47f90b12c1909cd60b7b2adab5
+    combination_config:
+      path: configs/combination_bay_v2.yaml
+      sha256: 21616b96139373e1c87c35af2f8442234cc44e8f6cb29b3a67630f11a4a0313f
+    high_order_config:
+      path: configs/high_order_bay_v2.yaml
+      sha256: ba3c9bd11482f2b90ac3cf02796feb18c6f3e7e6f375ab78572ecfd9c9c2e923
+    sets_config:
+      path: configs/sets_bay_v2.yaml
+      sha256: 019e1766462146081f9f170ec612890cdcf268f9f1181e4365988afd730e7fc4
+    params:
+      path: data_processed/pems_bay_v2/runs/recon_fit/params.json
+      sha256: a3d02d457308a164b896bf2e42b128ac9ad9233c7e4cb68ee515fd0a823c567f
+    baseline:
+      path: reports/04_baselines_pems_bay_summary.json
+      sha256: b6fd523c7ae8bc222112130d7c9afafdf6f0dc94d4ffc1cfeae4bbfae6bf8d7f
+    bootstrap:
+      path: reports/06_bootstrap_stats_pems_bay_full_724576f4_29e7bee1_a3d02d45_bootstrap_fixed.json
+      sha256: 9060dd7d14ae64a6c3036b0a48f9e57a379acd7c5ceec33fd4135d132e9035ab
+    high_order:
+    - path: reports/07_pemsbay_high_order_full_29e7bee1_38e3786e_20fd5d04_a3d02d45_ff72423d.json
+      sha256: 3fb974c2e985d836e165302793700c9943e1c394a8e0c8c76e4a9ada8e6a919b
+    - path: reports/07_pemsbay_high_order_full_29e7bee1_38e3786e_20fd5d04_a3d02d45_ff72423d.npz
+      sha256: 7a197f2bf5ec8d58582b247ae9354f1cddf5776c98fd5eb6d595232bab2b61a6
+    - path: reports/07b_derived_pemsbay_29e7bee1_38e3786e_20fd5d04_a3d02d45_ff72423d_94edeab7.json
+      sha256: d4a8f926eb486e561af9fea88ec87600f8bfef3763b9e567819bc1e1b144da9e
+    shared_history:
+      path: reports/08_pemsbay_shared_history_full_29e7bee1_a3d02d45_o3_t12_h2030.json
+      sha256: f5149b6fe56c74008fd47d2cf331cd4b940361370897e9ac697d812e4222eb33
+    set_cache:
+      path: reports/09_set_cache_pemsbay_full_7966de5a_a3d02d45.npz
+      sha256: 9f714a54476b9586c38f7e46f86a9a1062bfb3e5b830fd50dc80e320da1c4ac0
+    sets_result:
+      path: reports/10_pemsbay_sets_c2_9f714a54.json
+      sha256: 10ff482e0c8a7c00aaeb8b0123cba61798d9e617e642d4f4fafd4bd8bc90138c
+    sets_ridge:
+      path: reports/10b_pemsbay_ridge.json
+      sha256: 8d1af91a5e389763e43334d9667fef079a6243d51668fdb8a2c677e14f5ac24d
+    pool_baselines:
+      path: reports/11_pemsbay_pool_baselines.json
+      sha256: ac5bfcfd4afd6ea5baa258ce09d9c0b390543f2e90d4336d4644fb7f755d8bde
+    additivity:
+      path: reports/12_additivity_check_alpha0_29e7bee1_a3d02d45.json
+      sha256: dadc0e7462a1a2e2540ad61877cad5f4501bef38e9eab87eac06a28ad7c0e3e8
+  intel_lab:
+    data_config:
+      path: configs/intel_lab_v1.yaml
+      sha256: 82d7dd21ca88ad9aee178c9c18b7c95219838841d21ab3c923875b007f4e55b8
+    experiment_config:
+      path: configs/experiment_intel_lab.yaml
+      sha256: 85473c3cc2d69fd6f17b0926864e8339ae899109a7a7382679ec48dcccc8fd64
+    combination_config:
+      path: configs/combination_intel_v1.yaml
+      sha256: 8e26f676cdd653532ecc575cfa3f05162123c62cad74fd3a577364062cfa3915
+    high_order_config:
+      path: configs/high_order_intel_v1.yaml
+      sha256: 9064dc722055c21b27a0fb3e6e61fb94baad13c0fb7b800c08dd223ee831d844
+    sets_config:
+      path: configs/sets_intel_v1.yaml
+      sha256: aa4903a025878859bc0eb1e6c7c25cf3d88764e978841d91b5089d148e480aa2
+    params:
+      path: data_processed/intel_lab_v1/runs/recon_fit/params.json
+      sha256: e7ab70af26afdd6e9b59d6f15984647e7029220cb9fdae71d9bd15d4442d235e
+    baseline:
+      path: reports/04_baselines_intel_lab_summary.json
+      sha256: 27eb287f140759ac04ba14134c263eab9340a27c67b8d4234971984554c70f0f
+    bootstrap:
+      path: reports/06_bootstrap_stats_intel_lab_bootstrap_fixed.json
+      sha256: 89dee83f50e23746a78b7bf03729bd531e717034c0f5758717b6834b9a6751e8
+    high_order:
+    - path: reports/07_intellab_high_order_full_85473c3c_8e26f676_9064dc72_e7ab70af_a161dd2e.json
+      sha256: bdb24fc0b2948dbf63949d6158e4bc53fec06b41a022cae46ed3e71fe636fad2
+    - path: reports/07_intellab_high_order_full_85473c3c_8e26f676_9064dc72_e7ab70af_a161dd2e.npz
+      sha256: c5b4d7886e4e15276e712f9f81800642fd1087413e43c3e2b7eb6f1ae1745257
+    - path: reports/07b_derived_intellab_85473c3c_8e26f676_9064dc72_e7ab70af_a161dd2e_94edeab7.json
+      sha256: 213f3c12d901f4aade403b59c5af9a1a126eb8c6e1b83bb916d68a33f608ab9b
+    shared_history:
+      path: reports/08_intellab_shared_history_full_85473c3c_e7ab70af_o3_t12_h2030.json
+      sha256: 3e11bf119b7d0433da09d5261c4b8307dd9d119815d767309de00c561cd450f5
+    set_cache:
+      path: reports/09_set_cache_intellab_full_aa4903a0_e7ab70af.npz
+      sha256: c3ae93e152eb1bece05be52a618d3f1b082279f23c52db1f7ebbf1df2a9b9207
+    sets_result:
+      path: reports/10_intellab_sets_c2_c3ae93e1.json
+      sha256: 33e7aff8f5ac8edb553fec3d8767ed8d648f0063eebafc84f4f0b79c22791e9f
+    sets_ridge:
+      path: reports/10b_intellab_ridge.json
+      sha256: 68207fce4f042e972510b5105204e71eac96030a07819ba80b11945707238921
+    pool_baselines:
+      path: reports/11_intellab_pool_baselines.json
+      sha256: a14a636c77bf688b589d9837e9f35837299ecf8b30ddbf6b1ed995db39ce7cdd
+documents:
+  index: docs/experiment1/00-实验一索引.md
+  protocol: docs/experiment1/01-实验协议与评价口径.md
+  report: docs/experiment1/02-三数据集整体实验报告.md
+  pems_results: docs/experiment1/results/PEMS-BAY结果.md
+  intel_results: docs/experiment1/results/IntelLab结果.md
+deliverables:
+  docx: deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx
+  pdf: deliverables/experiment1/三数据集整体实验报告_2026-11-17.pdf
