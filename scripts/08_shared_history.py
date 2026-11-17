@@ -142,7 +142,8 @@ def main(argv=None) -> int:
 
     payload = {
         "protocol": "shared history + fork only at t",
-        "config": {"pool_size": size, "history_k": k, "timesteps": int(len(steps_k)),
+        "config": {"pool_size": size, "history_k": k, "timesteps_requested": int(args.timesteps), "timesteps_retained": int(len(steps_k)),
+                   "steps_dropped": [int(s + ds.split.val.start) for s in steps[~keep]],
                    "subsets": len(subsets), "order": args.order,
                    "history_seed": args.history_seed, "history_nodes": [ds.node_ids[i] for i in np.flatnonzero(history)]},
         "pool": [ds.node_ids[i] for i in pool],

@@ -69,7 +69,7 @@ def label_states(ds, steps: np.ndarray, speed_q: float, delta_q: float) -> list[
         if delta >= delta_q:
             labels.append("fast_change")
         elif speed <= speed_q:
-            labels.append("congested")
+            labels.append("low_level")
         else:
             labels.append("normal")
     return labels
@@ -199,7 +199,7 @@ def main(argv=None) -> int:
         rel_share = {str(t): float((rel > t).mean()) for t in cfg.get("relative_thresholds", [0.01, 0.05, 0.1])}
 
         by_state = {}
-        for state in ("normal", "fast_change", "congested"):
+        for state in ("normal", "fast_change", "low_level"):
             cols = np.array([c for c, lab in enumerate(labels) if lab == state])
             if cols.size == 0:
                 continue
@@ -323,6 +323,7 @@ def main(argv=None) -> int:
         "script_sha256": qe_io.sha256_file(Path(__file__)),
         "code_identity": {
             "combine": qe_io.sha256_file(ROOT / "src/qe/combine.py"),
+            "05_combination_utility": qe_io.sha256_file(ROOT / "scripts/05_combination_utility.py"),
             "recon": qe_io.sha256_file(ROOT / "src/qe/recon.py"),
             "metrics": qe_io.sha256_file(ROOT / "src/qe/metrics.py"),
         },

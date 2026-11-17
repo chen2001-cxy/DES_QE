@@ -64,6 +64,8 @@ def build_pools(ds, variability, size, excluded, seeds):
                         break
         return pool
 
+    dense_graph = float((ds.adj > 0).mean()) > 0.5
+
     def scattered(order_of_candidates):
         pool = []
         for node in order_of_candidates:
@@ -71,13 +73,14 @@ def build_pools(ds, variability, size, excluded, seeds):
                 pool.append(node)
             if len(pool) == size:
                 break
-        # 稠密图（Intel Lab 密度 0.898）下互不相邻的节点不足以凑满池；
-        # 按同一排序补齐，并在结果文档中标注这一数据适配。
-        for node in order_of_candidates:
-            if len(pool) == size:
-                break
-            if node not in pool:
-                pool.append(node)
+        # 仅稠密图（Intel Lab 密度 0.898）下互不相邻的节点不足以凑满池；
+        # 稀疏图保持原有行为，不补齐。
+        if dense_graph:
+            for node in order_of_candidates:
+                if len(pool) == size:
+                    break
+                if node not in pool:
+                    pool.append(node)
         return pool
 
     pools = {}
@@ -178,7 +181,7 @@ def main(argv=None) -> int:
     order = 2 if args.smoke else 3
     want_steps = 40 if args.smoke else int(combo.get("timesteps", 200))
     mode = "smoke" if args.smoke else "full"
-    tag = f"05_combination_utility_{mode}_{qe_io.sha256_file_normalized(ROOT / args.experiment)[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
+    tag = f"05_combination_utility_{mode}_{qe_io.sha256_file_normalized(ROOT / args.experiment)[:8]}_{qe_io.sha256_file_normalized(ROOT / args.combination)[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
     out_path = ROOT / "reports" / f"{tag}.json"
     if out_path.exists() and not args.force:  # 覆盖保护在计算之前
         print(f"已存在 {out_path.name}；如需覆盖请加 --force", file=sys.stderr)
@@ -221,6 +224,10 @@ def main(argv=None) -> int:
             "timestamps": [str(ds.timestamps[ds.split.val][s]) for s in steps_k],
             "days": [int(d) for d in days],
             "subsets": len(subsets),
+            "steps_requested": int(len(steps)),
+            "steps_retained": int(len(steps_k)),
+            "steps_dropped": [int(s) for s in steps[~keep]],
+            "drop_reason": "该时刻真值缺失或全网掉线，任务 MAE 不可计算",
         }
         task_c = task[:, keep] - np.nanmean(task[:, keep], axis=0, keepdims=True)
         pred, fold_map = cross_validate(x, task_c, days, folds, ridge)
@@ -256,13 +263,15 @@ def main(argv=None) -> int:
 
     payload = {
         "protocol": "causal trajectory + time fixed effects + day-block CV/bootstrap",
-        "stage": "第一阶段初步证据（不冻结结论）",
+        "stage": "当前数据集的初步证据（不冻结结论）",
         "mode": mode,
         "order": order,
-        "steps_requested": want_steps,
+        "steps_requested": int(len(steps)),
+        "steps_retained_by_pool": {name: int(entry["steps_retained"]) for name, entry in results.items()},
         "config": {k: combo.get(k) for k in ("pool_size", "folds", "bootstrap", "effect_threshold", "pool_seeds")},
         "fingerprints": {
-            "config": qe_io.sha256_file_normalized(ROOT / "configs/experiment_la_v2.yaml"),
+            "experiment_config": qe_io.sha256_file_normalized(ROOT / args.experiment),
+            "combination_config": qe_io.sha256_file_normalized(ROOT / args.combination),
             "params": qe_io.sha256_file(fit_dir / "params.json"),
             "data": data_fp,
         },

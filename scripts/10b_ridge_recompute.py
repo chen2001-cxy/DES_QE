@@ -176,7 +176,7 @@ def main(argv=None) -> int:
                 }
     payload["per_day_regret_by_seed"] = per_day_seed
     payload["per_day_paired_regret"] = day_pairs
-    payload["day_index_note"] = "day10-12 为一基日期，对应缓存中的零基 9-11"
+    payload["day_index_note"] = "day 编号为缓存上下文中的零基日期索引；实际日期字符串见 09 缓存与 10 结果的 cache 元数据，不使用固定日期标签"
 
     parent_sha = qe_io.sha256_file(res_path)
     payload["revision"] = {

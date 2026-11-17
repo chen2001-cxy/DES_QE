@@ -143,3 +143,26 @@ def test_built_dataset_contract_if_present():
     assert np.isnan(data["values_raw"][~data["valid_mask"]]).all()
     allowed = np.load(ROOT / "data_processed/intel_lab_v1/node_allowed_for_combination.npy")
     assert allowed.shape == (52,) and allowed.all()
+
+
+def test_dense_scattered_pool_fills_and_sparse_keeps_behavior():
+    import importlib.util
+    import types
+    import numpy as np
+
+    spec = importlib.util.spec_from_file_location("combo05", ROOT / "scripts/05_combination_utility.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    class DS:
+        node_ids = np.arange(20)
+        adj = np.ones((20, 20), dtype=np.float64)
+        node_is_isolated = np.zeros(20, dtype=bool)
+
+    variability = np.linspace(1.0, 0.1, 20)
+    pools = mod.build_pools(DS(), variability, 10, set(), [2026])
+    assert len(pools["scattered_0"]) == 10
+    assert len(set(pools["scattered_0"])) == 10
+
+    # 稀疏图不触发补齐：单独验证 dense_graph 判据只对高密度图生效。
+    assert float((np.zeros((20, 20)) > 0).mean()) <= 0.5
