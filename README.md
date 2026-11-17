@@ -26,7 +26,7 @@
 conda create -n des_qe_ds python=3.14 -y
 conda activate des_qe_ds
 pip install torch --index-url https://download.pytorch.org/whl/cu132
-pip install -r requirements-ds.txt      # 含 numpy / pandas / scipy / h5py / PyYAML / pytest
+pip install -r requirements-ds.txt      # requirements.txt + torch；核心版本只在 requirements.txt 钉
 ```
 
 - 只跑主链（01–08）时也可以只装 `requirements.txt`，但日常统一用 `des_qe_ds`；

@@ -1,13 +1,10 @@
-# 统一环境 des_qe_ds 的完整依赖（核心 + PyTorch）
+# 统一环境 des_qe_ds 的完整依赖（核心 pins + PyTorch）
 # 用法：conda create -n des_qe_ds python=3.14 -y
 #       pip install torch --index-url https://download.pytorch.org/whl/cu132
 #       pip install -r requirements-ds.txt
 # 注意：torch 必须支持 sm_120（RTX 5060），cu132/cu128 构建均可。
+# 核心依赖只在 requirements.txt 中钉版本，本文件不重复。
+
+-r requirements.txt
 
 torch==2.15.0+cu132
-numpy==2.5.4
-pandas==3.1.0
-scipy==1.18.1
-PyYAML==6.0.3
-h5py==3.16.0
-pytest==9.2.0

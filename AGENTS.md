@@ -16,7 +16,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 第二阶段 | **F-6 正式通过（2026-11-16）**；**实验一已冻结（2026-11-17，tag `experiment1-complete-2026-11-17`）**：实验一 G-3R 通过；高阶与 Deep Sets 已补跑并修正身份/样本数/日期映射，结果见 `docs/stage2/IntelLab_高阶效用与集合学习结果_2026-11-17.md`：200 组合完整网格（`trial=false`）、四档 `04` 与 6 日块 10,000 次 bootstrap 已完成；结果见 `docs/stage2/IntelLab_G-3正式结果_2026-11-16.md`。C′ 为开发期划分：训练 02-29–03-12、验证 03-13–16、评估 03-17–22；温度单位 °C、坐标 m、边权为传输概率。**量子相关模块暂停**：计划 11-23 之后先做参考文献、电路设计与信息保存方式调研；E 暂停于 E-1 |
+| 第二阶段 | **F-6 正式通过（2026-11-16）**；**实验一已冻结（2026-11-17，tag `experiment1-complete-2026-11-17`）**：实验一 G-3R 通过；高阶与 Deep Sets 已补跑并修正身份/样本数/日期映射，结果见 `docs/experiment1/results/IntelLab结果.md`：200 组合完整网格（`trial=false`）、四档 `04` 与 6 日块 10,000 次 bootstrap 已完成；基线见 `docs/experiment1/results/IntelLab结果.md`。C′ 为开发期划分：训练 02-29–03-12、验证 03-13–16、评估 03-17–22；温度单位 °C、坐标 m、边权为传输概率。**量子相关模块暂停**：计划 11-23 之后先做参考文献、电路设计与信息保存方式调研；E 暂停于 E-1 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py`）；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；`02` 支持 `dataset: intel_lab` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
@@ -38,7 +38,7 @@
 | Python | 3.14.7 |
 | 计算设备 | 默认 CPU；方案 C 训练/推理按 `--device cuda` 启用 GPU，其余 NumPy/SciPy 计算仍在 CPU |
 | GPU | RTX 5060 Laptop，8151 MiB，sm_120；torch 2.15.0+cu132 |
-| 依赖清单 | 核心 `requirements.txt`；含 torch 的完整清单 `requirements-ds.txt` |
+| 依赖清单 | 核心 `requirements.txt`；`requirements-ds.txt` 通过 `-r requirements.txt` 加 torch，不重复钉版本 |
 
 ```powershell
 conda activate des_qe_ds
@@ -54,7 +54,7 @@ python scripts/06_bootstrap_stats.py        # 例：直接跑主链脚本
 **动笔写新代码之前，先判断它是否需要当前环境没有的包。如果需要，停下来告诉用户，不要自己装。**
 
 提需求时一次性说明四件事：包名与用途、为什么现有依赖不够、安装命令、不装的替代方案。
-用户装好并确认后，再继续写代码 / 跑实验，并把新依赖补进 `requirements.txt` 与 `requirements-ds.txt`。
+用户装好并确认后，再继续写代码 / 跑实验：核心依赖改 `requirements.txt`；仅 torch 相关改 `requirements-ds.txt`。
 
 **禁止**：自行 `pip install` / `conda install` / `conda create`；脚本里自动装包；
 静默换实现；为绕开缺包而降低实验口径。
@@ -82,7 +82,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
 
 ### 3.1 三方同步规则（硬规则）
 
-任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt` 与 `requirements-ds.txt`（`==` 钉死，不写区间）。
+任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt`（核心）与 `requirements-ds.txt`（只含 `-r requirements.txt` 与 torch；`==` 钉死，不写区间）。
 不一致时以实际环境为准，立即回改另两处。
 
 ### 3.2 历史环境与统一记录
