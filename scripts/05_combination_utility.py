@@ -67,10 +67,17 @@ def build_pools(ds, variability, size, excluded, seeds):
     def scattered(order_of_candidates):
         pool = []
         for node in order_of_candidates:
-            if all(ds.adj[node, o] == 0 for o in pool):
+            if node not in pool and all(ds.adj[node, o] == 0 for o in pool):
                 pool.append(node)
             if len(pool) == size:
                 break
+        # 稠密图（Intel Lab 密度 0.898）下互不相邻的节点不足以凑满池；
+        # 按同一排序补齐，并在结果文档中标注这一数据适配。
+        for node in order_of_candidates:
+            if len(pool) == size:
+                break
+            if node not in pool:
+                pool.append(node)
         return pool
 
     pools = {}
@@ -140,11 +147,13 @@ def day_bootstrap(y, pred, days, unique_days, reps, rng):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--experiment", default="configs/experiment_la_v2.yaml")
+    parser.add_argument("--combination", default="configs/combination.yaml")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 
-    cfg = yaml.safe_load((ROOT / "configs/experiment_la_v2.yaml").read_text(encoding="utf-8"))
-    combo = yaml.safe_load((ROOT / "configs/combination.yaml").read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / args.experiment).read_text(encoding="utf-8"))
+    combo = yaml.safe_load((ROOT / args.combination).read_text(encoding="utf-8"))
     size = int(combo.get("pool_size", 10))
     excluded = set(combo.get("exclude_nodes", []))
     ridge = float(combo.get("ridge", 1e-3))
@@ -155,7 +164,7 @@ def main(argv=None) -> int:
 
     fit_dir = ROOT / cfg["output_root"] / "recon_fit"
     params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
-    ok, message = registry.verify_config_hash(params.get("config_sha256"), ROOT / "configs/experiment_la_v2.yaml")
+    ok, message = registry.verify_config_hash(params.get("config_sha256"), ROOT / args.experiment)
     if not ok:
         print(message, file=sys.stderr)
         return 1
@@ -169,7 +178,7 @@ def main(argv=None) -> int:
     order = 2 if args.smoke else 3
     want_steps = 40 if args.smoke else int(combo.get("timesteps", 200))
     mode = "smoke" if args.smoke else "full"
-    tag = f"05_combination_utility_{mode}_{qe_io.sha256_file_normalized(ROOT / 'configs/experiment_la_v2.yaml')[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
+    tag = f"05_combination_utility_{mode}_{qe_io.sha256_file_normalized(ROOT / args.experiment)[:8]}_{qe_io.sha256_file(fit_dir / 'params.json')[:8]}"
     out_path = ROOT / "reports" / f"{tag}.json"
     if out_path.exists() and not args.force:  # 覆盖保护在计算之前
         print(f"已存在 {out_path.name}；如需覆盖请加 --force", file=sys.stderr)

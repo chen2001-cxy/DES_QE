@@ -13,7 +13,10 @@
 | `high_order_bay_v2.yaml` | **第二阶段分析配置** | PEMS 高阶：200 时刻、阈值、状态分位、共同历史上下文 |
 | `sets_bay_v2.yaml` | **第二阶段集合配置** | PEMS 缓存：12 个完整日期（05-07–05-18）、K=32、6/3/3 划分 |
 | `intel_lab_v1.yaml` | **G 系列数据协议** | Intel Lab：C′ 23 天、5 分钟中位数、52 节点、官方 connectivity |
-| `experiment_intel_lab.yaml` | **G 系列实验配置** | 与两交通数据集相同的重建器网格与选择方法；参数独立拟合（G-3 才用） |
+| `experiment_intel_lab.yaml` | **G 系列实验配置** | 与两交通数据集相同的重建器网格与选择方法；参数独立拟合 |
+| `combination_intel_v1.yaml` | **G 系列组合配置** | Intel 9 池、200 时刻、ridge/folds/bootstrap |
+| `high_order_intel_v1.yaml` | **G 系列高阶配置** | 阈值、状态分位、共同历史上下文 |
+| `sets_intel_v1.yaml` | **G 系列集合配置** | 4 个验证日、K=5、历史 12 时刻 |
 | `metr_la.yaml` | 历史（v1） | 精确 70/10/20 + 全局标准化，仅作对照 |
 | `experiment_la_v1.yaml` | 历史（v1） | 旧实验配置，仅作对照 |
 
@@ -22,4 +25,4 @@
 - 数据协议改动 → 必须重跑 `02` 起全部；
 - 重建器/选择配置改动 → 配置哈希变化，`03` 必须重跑（`04` 会拒绝旧参数）；
 - 分析参数按任务放入 `combination.yaml`（组合效用）、`high_order.yaml`（A/B）或 `sets_c.yaml`（C）；不要为分析改动主实验配置。
-- 当前 9 个配置（含 PEMS-BAY、Intel Lab 数据/实验配置）、2 个 v1 对照、3 个 PEMS 分析/集合配置，共 **14 个 YAML**；历史配置仅供溯源，不作为默认入口。
+- 当前 9 个配置（含 PEMS-BAY、Intel Lab 数据/实验配置）、2 个 v1 对照、3 个 PEMS 分析/集合配置，共 **17 个 YAML**；历史配置仅供溯源，不作为默认入口。

@@ -1,0 +1,44 @@
+{
+  "regret": {
+    "deepset": {
+      "K=1": 0.03829470309147435,
+      "K=2": 0.07768116865087203,
+      "K=3": 0.07731303224345458
+    },
+    "additive": {
+      "K=1": 0.09116281720227713,
+      "K=2": 0.1328143701239718,
+      "K=3": 0.16703036372436514
+    },
+    "random": {
+      "K=1": 0.06095945673406501,
+      "K=2": 0.1029462988013347,
+      "K=3": 0.1268796861247136
+    },
+    "topk_var": {
+      "K=1": 0.0889150620644556,
+      "K=2": 0.12454629478123695,
+      "K=3": 0.1478280412881449
+    },
+    "greedy_static": {
+      "K=1": 0.07206973439636583,
+      "K=2": 0.15809176510741335,
+      "K=3": 0.21149594980883488
+    }
+  },
+  "cache": "09_set_cache_intellab_full_aa4903a0_e7ab70af.npz",
+  "results": "10_intellab_sets_c2_c3ae93e1.json",
+  "dataset": "intel-lab",
+  "reconstructor": {
+    "alpha": 0.0,
+    "beta": 0.4
+  },
+  "fingerprints": {
+    "experiment_config": "85473c3cc2d69fd6f17b0926864e8339ae899109a7a7382679ec48dcccc8fd64",
+    "sets_config": "aa4903a025878859bc0eb1e6c7c25cf3d88764e978841d91b5089d148e480aa2",
+    "params": "e7ab70af26afdd6e9b59d6f15984647e7029220cb9fdae71d9bd15d4442d235e",
+    "data": "bf4ed3e817da83de3b9e115d314d51a3367c183113b518a944dd60fe3fe62f4f",
+    "script": "bcbd83160ec3c6b31f44ad44fead99d6b2f1b65619ac4544fa72957a379eac6e"
+  },
+  "note": "池内同预算；Random 为 50 次抽样均值；Greedy-static 使用该数据集冻结的 α/β"
+}

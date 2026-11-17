@@ -1,0 +1,11 @@
+# Intel Lab 组合池参数（对应 PEMS-BAY 的 combination_bay_v2.yaml）
+pool_size: 10
+timesteps: 200
+ridge: 0.001
+folds: 5
+bootstrap: 10000
+effect_threshold: 0.1
+# 三类池各 3 个种子 → 07 共 9 个池；09–11 只取第一个种子 → 3 个池
+pool_seeds: [2026, 2027, 2028]
+# Intel Lab 无排除项；52 节点全部参与，孤立节点不主动排除
+exclude_nodes: []

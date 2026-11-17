@@ -16,7 +16,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 第二阶段 | **F-6 正式通过（2026-11-16）**；**G-3R 通过（2026-11-17），Intel Lab 实验一关闭**：200 组合完整网格（`trial=false`）、四档 `04` 与 6 日块 10,000 次 bootstrap 已完成；结果见 `docs/stage2/IntelLab_G-3正式结果_2026-11-16.md`。C′ 为开发期划分：训练 02-29–03-12、验证 03-13–16、评估 03-17–22；温度单位 °C、坐标 m、边权为传输概率。**量子相关模块暂停**：计划 11-23 之后先做参考文献、电路设计与信息保存方式调研；E 暂停于 E-1 |
+| 第二阶段 | **F-6 正式通过（2026-11-16）**；**G 系列完成（2026-11-17）**：实验一 G-3R 通过；高阶与 Deep Sets 已补跑，结果见 `docs/stage2/IntelLab_高阶效用与集合学习结果_2026-11-17.md`：200 组合完整网格（`trial=false`）、四档 `04` 与 6 日块 10,000 次 bootstrap 已完成；结果见 `docs/stage2/IntelLab_G-3正式结果_2026-11-16.md`。C′ 为开发期划分：训练 02-29–03-12、验证 03-13–16、评估 03-17–22；温度单位 °C、坐标 m、边权为传输概率。**量子相关模块暂停**：计划 11-23 之后先做参考文献、电路设计与信息保存方式调研；E 暂停于 E-1 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py`）；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；`02` 支持 `dataset: intel_lab` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
@@ -24,7 +24,7 @@
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/stage2/日块Bootstrap勘误_2026-11-16.md`）；`06` 自校验通过 |
 | 测试 | **125 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
-| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇、`stage2/` 16 篇（含 G-0 协议、G-1/G-2/G-3 结果）、`assets/` 说明；`deliverables/stage2/` 2 个文件 |
+| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇、`stage2/` 17 篇（含 G-0 协议、G-1/G-2/G-3 与高阶/集合结果）、`assets/` 说明；`deliverables/stage2/` 2 个文件 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -188,7 +188,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
 ```text
 DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
-├─ configs/                # 14 个 YAML（含 2 个 Intel Lab 配置）+ README
+├─ configs/                # 17 个 YAML（含 5 个 Intel Lab 配置）+ README
 ├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、stage2/、assets/
 ├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；METR-LA 与 PEMS-BAY 结果按前缀区分
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
@@ -286,7 +286,7 @@ fatal: Could not read from remote repository.
 | 文件用途 | 应放位置 | 约束 |
 | --- | --- | --- |
 | 项目入口、协作规则、依赖与版本管理配置 | 项目根目录 | 只保留 README、AGENTS、requirements、pytest 与 Git 配置等入口；不放报告、图片、数据或一次性脚本 |
-| 数据协议、重建器与分析配置 | `configs/` | 当前 9 个配置、2 个 v1 对照、3 个 PEMS 分析配置、2 个 Intel Lab 配置，共 14 个 YAML；按 `configs/README.md` 分类 |
+| 数据协议、重建器与分析配置 | `configs/` | 当前 9 个配置、2 个 v1 对照、3 个 PEMS 分析配置、5 个 Intel Lab 配置，共 17 个 YAML；按 `configs/README.md` 分类 |
 | 用户项目的可复用实现 | `src/qe/` | 按功能组织模块，不把实验启动逻辑、报告和结果放进去 |
 | 实验运行入口 | `scripts/` | 既有 01–12 及 07b/10b 保留；新增入口登记到 `scripts/README.md`，先检查是否可复用已有入口 |
 | 测试 | `tests/` | 使用 `test_*.py`，覆盖实际生产流程；不把测试输出放根目录 |

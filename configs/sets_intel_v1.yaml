@@ -1,0 +1,14 @@
+# Intel Lab Deep Sets 缓存参数（对应 PEMS-BAY 的 sets_bay_v2.yaml）
+pool_size: 10
+pool_seeds: [2026, 2027, 2028]
+days: 4
+timesteps_per_day: 12
+history_k: 5
+history_seed: 2030
+max_order: 3
+split:
+  train_days: 2
+  val_days: 1
+  eval_days: 1
+exclude_nodes: []
+require_dates: ["2004-03-13", "2004-03-16"]
