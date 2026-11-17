@@ -197,7 +197,7 @@ DES_QE/
 ├─ src/qe/                 # 库代码
 ├─ tests/                  # 126 个测试
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
-├─ deliverables/experiment1/ # 实验一唯一正式交付（DOCX + PDF + MANIFEST）
+├─ deliverables/experiment1/ # 实验一唯一正式交付（DOCX + MANIFEST；PDF 待转换）
 ├─ deliverables/stage2/    # 历史两数据集报告
 ├─ docs/experiment1/       # 当前实验一入口（索引、协议、报告、results、audits）
 ├─ docs/exploration/       # 未冻结探索材料

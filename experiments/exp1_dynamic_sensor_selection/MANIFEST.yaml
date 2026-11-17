@@ -156,10 +156,10 @@ documents:
     sha256: 546921a16271e9198d138d8f4cf70a8cfc7a311f3db08dd74dbbcd94d31358e6
   protocol:
     path: docs/experiment1/01-实验协议与评价口径.md
-    sha256: fc7a03b4435fb40fec4d687982605fa9a1c0f0191f15317db5142c9bd4a817a1
+    sha256: bf1f600cf3aa50896fd762569de6979dff3336a39efb273cfc36785d2fc94b4e
   report:
     path: docs/experiment1/02-三数据集整体实验报告.md
-    sha256: 7a5ec2e76cad263dad9b67c6ae6c786c8e38666657ba91d4474040916b787d1b
+    sha256: 115b16570a866374a471ab2843c671e220c137d54b89018baab4dab49aa869bc
   pems_results:
     path: docs/experiment1/results/PEMS-BAY结果.md
     sha256: 80beee342a94c55e9b5a9b4060de08381a01da88d68c00f9436f3687e1943d02
@@ -169,7 +169,4 @@ documents:
 deliverables:
   docx:
     path: deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx
-    sha256: 98bcaa482fb700ad33d304908bd5746943c9ca677fa52ecce49060644979513f
-  pdf:
-    path: deliverables/experiment1/三数据集整体实验报告_2026-11-17.pdf
-    sha256: 0bb70c427a89786bcf31261f218667f90be1f8fbd015f49c683b28b8b0aa6593
+    sha256: 7ca933de462721b22e055fa1c5ea7af2ee818bca827a21b1262c094d5a07b612
