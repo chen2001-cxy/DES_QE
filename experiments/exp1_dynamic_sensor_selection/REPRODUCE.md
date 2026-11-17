@@ -1,34 +1,74 @@
-# 实验一复现命令
+# 实验一精确复现命令
 
-> 这些命令仅供复现；实验一冻结后默认不得覆盖原产物。执行前先备份或使用独立输出目录。
+> 冻结身份：tag `experiment1-complete-2026-11-17`。**不要在主工作区覆盖冻结产物**；以下步骤全部在隔离 worktree 中执行。
 
-## 基础选择
-
-```powershell
-python scripts/02_build_dataset.py --config configs/metr_la_v2.yaml
-python scripts/03_fit_reconstructor.py --config configs/experiment_la_v2.yaml
-python scripts/04_run_baselines.py --config configs/experiment_la_v2.yaml
-python scripts/06_bootstrap_stats.py --dataset metr-la
-```
-
-PEMS-BAY / INTEL LAB 将 `--config` 换成对应配置；INTEL LAB 为 `configs/intel_lab_v1.yaml` 与 `configs/experiment_intel_lab.yaml`。
-
-## 高阶效用
+## 0. 隔离副本
 
 ```powershell
-python scripts/05_combination_utility.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml
-python scripts/07_high_order_analysis.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --high-order configs/high_order.yaml
-python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
-python scripts/08_shared_history.py --experiment configs/experiment_la_v2.yaml --order 3
+git worktree add ..\DES_QE-exp1 experiment1-complete-2026-11-17
+cd ..\DES_QE-exp1
 ```
 
-## 集合学习
+把原始数据按主工作区相同相对路径放入（或建立只读链接）：`data/metr-la.h5`、`data/pems-bay.h5`、`data/sensor_graph/`、`data/intel_lab/`；`data_processed/` 由 `02` 重新生成。
+
+## 1. METR-LA
 
 ```powershell
-python scripts/09_build_set_cache.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml
-python scripts/10_train_sets.py --dataset metr-la --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --epochs 60 --device cuda
-python scripts/10b_ridge_recompute.py --input reports/10_<...>.json --dataset metr-la --sets-config configs/sets_c.yaml
-python scripts/11_pool_baselines.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml
+python scripts/02_build_dataset.py --config configs/metr_la_v2.yaml --force
+python scripts/03_fit_reconstructor.py --config configs/experiment_la_v2.yaml --force
+python scripts/04_run_baselines.py --config configs/experiment_la_v2.yaml --force
+python scripts/06_bootstrap_stats.py --dataset metr-la --force
+
+python scripts/05_combination_utility.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --force
+python scripts/07_high_order_analysis.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --high-order configs/high_order.yaml --force
+python scripts/07b_derive_stats.py --input reports/07_high_order_full_f0603f42_cd5bfabf.json --force
+python scripts/08_shared_history.py --experiment configs/experiment_la_v2.yaml --order 3 --force
+
+python scripts/09_build_set_cache.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --force
+python scripts/10_train_sets.py --dataset metr-la --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --epochs 60 --device cuda --force
+python scripts/10b_ridge_recompute.py --input reports/10_sets_c2_f47d2b8b.json --dataset metr-la --sets-config configs/sets_c.yaml --out reports/10b_metrla_ridge.json --force
+python scripts/11_pool_baselines.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --out reports/11_pool_baselines.json
 ```
 
-INTEL LAB 的集合缓存只有 4 个验证日、114 上下文，划分 72/24/18；其结论只作小规模开发期观察。
+## 2. PEMS-BAY
+
+```powershell
+python scripts/02_build_dataset.py --config configs/pems_bay_v2.yaml --force
+python scripts/03_fit_reconstructor.py --config configs/experiment_bay_v2.yaml --force
+python scripts/04_run_baselines.py --config configs/experiment_bay_v2.yaml --force
+python scripts/06_bootstrap_stats.py --dataset pems-bay --force
+
+python scripts/05_combination_utility.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --force
+python scripts/07_high_order_analysis.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --high-order configs/high_order_bay_v2.yaml --force
+python scripts/07b_derive_stats.py --input reports/07_pemsbay_high_order_full_29e7bee1_38e3786e_20fd5d04_a3d02d45_ff72423d.json --force
+python scripts/08_shared_history.py --experiment configs/experiment_bay_v2.yaml --order 3 --timesteps 12 --history-seed 2030 --force
+python scripts/12_additivity_check.py --experiment configs/experiment_bay_v2.yaml --force
+
+python scripts/09_build_set_cache.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --force
+python scripts/10_train_sets.py --dataset pems-bay --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --epochs 60 --device cuda --force
+python scripts/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_9f714a54.json --dataset pems-bay --sets-config configs/sets_bay_v2.yaml --out reports/10b_pemsbay_ridge.json --force
+python scripts/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --out reports/11_pemsbay_pool_baselines.json
+```
+
+## 3. INTEL LAB
+
+```powershell
+python scripts/02_build_dataset.py --config configs/intel_lab_v1.yaml --force
+python scripts/03_fit_reconstructor.py --config configs/experiment_intel_lab.yaml --force
+python scripts/04_run_baselines.py --config configs/experiment_intel_lab.yaml --force
+python scripts/06_bootstrap_stats.py --dataset intel-lab --force
+
+python scripts/05_combination_utility.py --experiment configs/experiment_intel_lab.yaml --combination configs/combination_intel_v1.yaml --force
+python scripts/07_high_order_analysis.py --experiment configs/experiment_intel_lab.yaml --combination configs/combination_intel_v1.yaml --high-order configs/high_order_intel_v1.yaml --force
+python scripts/07b_derive_stats.py --input reports/07_intellab_high_order_full_85473c3c_8e26f676_9064dc72_e7ab70af_a161dd2e.json --force
+python scripts/08_shared_history.py --experiment configs/experiment_intel_lab.yaml --order 3 --timesteps 12 --history-seed 2030 --force
+
+python scripts/09_build_set_cache.py --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --force
+python scripts/10_train_sets.py --dataset intel-lab --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --epochs 60 --device cuda --force
+python scripts/10b_ridge_recompute.py --input reports/10_intellab_sets_c2_c3ae93e1.json --dataset intel-lab --sets-config configs/sets_intel_v1.yaml --out reports/10b_intellab_ridge.json --force
+python scripts/11_pool_baselines.py --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --cache reports/09_set_cache_intellab_full_aa4903a0_e7ab70af.npz --results reports/10_intellab_sets_c2_c3ae93e1.json --out reports/11_intellab_pool_baselines.json
+```
+
+## 4. 对照
+
+用 `MANIFEST.yaml` 中的 `sha256` 对照关键产物；数值对照允许浮点末位差异，结构、形状与划分必须逐项一致。复现完成后删除 worktree：`git worktree remove ..\DES_QE-exp1`。

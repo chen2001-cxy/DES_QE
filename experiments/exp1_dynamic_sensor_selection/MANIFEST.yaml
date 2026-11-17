@@ -2,8 +2,9 @@ experiment:
   id: exp1_dynamic_sensor_selection
   status: frozen
   frozen_tag: experiment1-complete-2026-11-17
-  frozen_commit: 标签指向的提交
   date: '2026-11-17'
+  frozen_ref: refs/tags/experiment1-complete-2026-11-17
+  resolve_command: git rev-parse experiment1-complete-2026-11-17
 datasets:
   metr_la:
     data_config:
@@ -150,11 +151,25 @@ datasets:
       path: reports/11_intellab_pool_baselines.json
       sha256: a14a636c77bf688b589d9837e9f35837299ecf8b30ddbf6b1ed995db39ce7cdd
 documents:
-  index: docs/experiment1/00-实验一索引.md
-  protocol: docs/experiment1/01-实验协议与评价口径.md
-  report: docs/experiment1/02-三数据集整体实验报告.md
-  pems_results: docs/experiment1/results/PEMS-BAY结果.md
-  intel_results: docs/experiment1/results/IntelLab结果.md
+  index:
+    path: docs/experiment1/00-实验一索引.md
+    sha256: 546921a16271e9198d138d8f4cf70a8cfc7a311f3db08dd74dbbcd94d31358e6
+  protocol:
+    path: docs/experiment1/01-实验协议与评价口径.md
+    sha256: fc7a03b4435fb40fec4d687982605fa9a1c0f0191f15317db5142c9bd4a817a1
+  report:
+    path: docs/experiment1/02-三数据集整体实验报告.md
+    sha256: 7a5ec2e76cad263dad9b67c6ae6c786c8e38666657ba91d4474040916b787d1b
+  pems_results:
+    path: docs/experiment1/results/PEMS-BAY结果.md
+    sha256: 80beee342a94c55e9b5a9b4060de08381a01da88d68c00f9436f3687e1943d02
+  intel_results:
+    path: docs/experiment1/results/IntelLab结果.md
+    sha256: 19978cfa8142161459aad97f8854db788c36a1afeb2eb155542a170c5b903e35
 deliverables:
-  docx: deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx
-  pdf: deliverables/experiment1/三数据集整体实验报告_2026-11-17.pdf
+  docx:
+    path: deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx
+    sha256: 98bcaa482fb700ad33d304908bd5746943c9ca677fa52ecce49060644979513f
+  pdf:
+    path: deliverables/experiment1/三数据集整体实验报告_2026-11-17.pdf
+    sha256: 0bb70c427a89786bcf31261f218667f90be1f8fbd015f49c683b28b8b0aa6593

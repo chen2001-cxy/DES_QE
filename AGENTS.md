@@ -24,7 +24,7 @@
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/stage2/日块Bootstrap勘误_2026-11-16.md`）；`06` 自校验通过 |
 | 测试 | **126 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
-| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇；`experiment1/` 6 篇（当前入口）；`stage2/` 历史；`exploration/` 2 篇；`assets/` 说明 |
+| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇；`experiment1/` 7 篇（当前入口）；`stage2/` 历史；`exploration/` 2 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、

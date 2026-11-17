@@ -2,20 +2,21 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-资源约束下的动态主动感知：每个时刻只选 K 个传感器观测，用统一的冻结重建器恢复全网状态，比较不同选择策略。第一阶段已收尾；**第二阶段进行中**：PEMS-BAY 四档基线、α=0 可加性、高阶效用与 Deep Sets 已完成；F-6 正式通过；等价选点降成本暂停在 E-1；**G 系列**：G-0 通过（C′ 冻结），G-1 构建、G-2R 冒烟与 Intel Lab 实验一关闭；高阶与 Deep Sets 已补跑；**量子模块暂停，计划 11-23 之后先做文献、电路与信息保存方式调研**。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。当前入口以实验一为准；第一阶段与第二阶段材料仅作历史。
 
-- **看阶段结果**：[第一阶段整体实验报告](docs/stage1/29-第一阶段整体实验报告.md)。
-- **取回第一阶段冻结版**：tag `stage1-frozen`（取用命令与身份哈希见[文档索引](docs/00-索引.md)）。
-- **看第二阶段准备**：[实验协议（草稿）](docs/stage2/第二阶段实验协议_草稿_2026-11-14.md)、[PEMS-BAY 扩展实验协议（草稿）](docs/stage2/PEMS-BAY扩展实验协议_草稿_2026-11-16.md)、[Intel Lab 实验一扩展协议（G-0）](docs/stage2/IntelLab实验一扩展协议_草稿_2026-11-16.md)、[检查点 A 准备](docs/stage2/第二阶段准备_检查点A_草稿_2026-11-14.md)、[Intel Lab 数据集登记](docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)。
-- **看第二阶段结果**：[PEMS-BAY 首轮基线](docs/stage2/PEMS-BAY首轮结果_草稿_2026-11-16.md)、[α=0 可加性核验](docs/stage2/alpha0效用可加性核验_2026-11-16.md)、[PEMS-BAY 高阶与集合学习结果](docs/stage2/PEMS-BAY高阶与集合学习结果_2026-11-16.md)、[当前进展简报](docs/stage2/当前进展简报_2026-11-16.md)、[Intel Lab G-3R 正式结果](docs/stage2/IntelLab_G-3正式结果_2026-11-16.md)；协议见 [PEMS 高阶/集合扩展协议](docs/stage2/PEMS-BAY高阶效用与集合学习扩展协议_草稿_2026-11-16.md)；两数据集报告见 [Markdown](docs/stage2/两数据集整体实验报告_草稿_2026-11-16.md) / [两数据集 Word](deliverables/stage2/两数据集整体实验报告_2026-11-16.docx) / [三数据集 Word](deliverables/stage2/三数据集整体实验报告_2026-11-17.docx)。
-- **先看项目流程图**：[项目导读中的三张流程图](docs/guides/20-项目导读.md)。
-- **保存总流程图片**：[PNG 图片版](docs/assets/stage1/DES_QE_项目总流程.png)。
-- **实验一（当前）**：[实验一身份](experiments/exp1_dynamic_sensor_selection/README.md) · [实验一索引](docs/experiment1/00-实验一索引.md) · [正式报告](deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx)
-- **找正式交付文件**：[实验一交付清单](deliverables/experiment1/MANIFEST.md)、[第一阶段交付清单](deliverables/stage1/MANIFEST.md)。
-- **找协议、分析和台账**：[文档索引](docs/00-索引.md)。
-- **读代码与复现入口**：[脚本导航](scripts/README.md)；协作与运行限制见 [AGENTS.md](AGENTS.md)。
-- **了解目录规范及本次迁移**：[结构说明](docs/STRUCTURE.md)。
-- **DS 新增或归档文件前**：先按 [AGENTS.md](AGENTS.md) 第10节检查存放位置、命名及索引同步要求。
+## 0. 当前入口（实验一）
+
+- **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
+- **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
+- **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word / PDF）
+- **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；量子方向待启动）
+- **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
+
+## 0.1 历史
+
+- 第一阶段（METR-LA）冻结：[整体报告](docs/stage1/29-第一阶段整体实验报告.md)；tag `stage1-frozen`；交付见 [stage1 清单](deliverables/stage1/MANIFEST.md)。
+- 第二阶段历史草稿、检查点与阶段性报告：`docs/stage2/`（状态可能过期，仅作溯源）。
+- 两数据集阶段性报告：`deliverables/stage2/`。
 
 ## 1. 环境
 

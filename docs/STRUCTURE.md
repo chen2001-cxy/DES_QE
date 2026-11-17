@@ -1,64 +1,43 @@
-# 项目结构与本次整理记录
+# 项目结构（2026-11-17）
 
-日期：2026-11-13。范围：用户要求阶段收尾后规范 DES_QE 结构。整理前工作区干净，基线提交为 `c4bb320`（Refresh report artifact metadata）。本次不提交或推送 Git。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`。本文件只描述当前结构，迁移过程由 Git 历史保存。
 
-## 推荐阅读顺序
-
-根 README → 文档索引 → 第一阶段整体报告 → 必要的分析记录与机器产物。准备改代码时再读指南、协议及决策台账。
-
-## 目录职责
+## 1. 目录
 
 ```text
 DES_QE/
-├─ README.md / AGENTS.md            项目入口 / 协作规则
-├─ requirements*.txt / pytest.ini   环境与测试入口
-├─ configs/                        当前与历史配置，保持原路径
-├─ data/                           原始数据
-├─ data_processed/                 处理后数据、冻结参数、运行轨迹
-├─ src/qe/                         公共实现
-├─ scripts/                        实验入口及分组导航
-├─ tests/                          测试
-├─ tools/                          文档等辅助工具
-├─ reports/                        JSON/CSV/NPZ 结果与缓存
+├─ experiments/                 # 实验身份（每个实验一个目录）
+│  └─ exp1_dynamic_sensor_selection/  # README、MANIFEST.yaml、REPRODUCE.md
+├─ configs/                     # 17 个 YAML，按配置包分组说明
+├─ scripts/                     # 公共流水线 01–12（三数据集参数化复用）
+├─ src/qe/                      # 公共实现
+├─ tests/                       # 126 个测试
+├─ data/                        # 原始数据（不入库）
+├─ data_processed/              # 处理后数据与运行轨迹
+├─ reports/                     # 机器结果与缓存；current 由 MANIFEST 唯一定位
 ├─ docs/
-│  ├─ 00-索引.md / STRUCTURE.md     文档入口 / 结构约定
-│  ├─ 01 / 02 / 03 / 09            核验、协议、决策、台账
-│  ├─ guides/                      20 / 21 阅读指南
-│  ├─ stage1/                      23 / 24 分析；25 / 28 / 29 报告源码
-│  └─ assets/                      过程截图等文档资产
-├─ deliverables/stage1/             正式 Word/PDF 与清单
-└─ scratch/                        已有历史尝试，本地保留
+│  ├─ experiment1/              # 当前入口：索引、协议、总报告、results、audits
+│  ├─ exploration/              # 未冻结探索材料
+│  ├─ stage1/  stage2/          # 历史阶段材料
+│  ├─ guides/  assets/
+│  └─ 00/01/02/03/09 + STRUCTURE
+├─ deliverables/
+│  ├─ experiment1/              # 实验一唯一正式交付（DOCX + PDF + MANIFEST）
+│  └─ stage1/  stage2/          # 历史交付
+└─ tools/                       # md_to_docx、check_project
 ```
 
-根目录只保留项目入口、环境与版本管理配置。实验代码不为分类搬动，通过 scripts/README.md 分组；机器结果通过 reports/README.md 分组。
+## 2. 分层原则
 
-## 迁移清单
+1. **身份层**：`experiments/` 只放身份与复现入口，不放代码或结果。
+2. **实现层**：`scripts/`、`src/qe/` 保持公共；实验通过参数复用，不为每个实验复制脚本。
+3. **结果层**：`reports/`、`data_processed/` 中的 current 产物不搬动、不改名；trial/superseded 由 Git 追溯。
+4. **文档层**：`docs/experiment1/` 是当前入口；`docs/stage2/` 为历史快照，状态可能过期。
+5. **交付层**：`deliverables/experiment1/` 是实验一唯一正式交付；`stage1/` 保持冻结。
 
-以下均为相对项目根目录的路径；原编号与文件内容保留，仅必要的引用路径随迁移更新。
+## 3. 新增实验
 
-| 原路径 | 新路径 |
-| --- | --- |
-| `docs/20-项目导读.md` | `docs/guides/20-项目导读.md` |
-| `docs/21-代码阅读路线.md` | `docs/guides/21-代码阅读路线.md` |
-| `docs/29-第一阶段整体实验报告.md` | `docs/stage1/29-第一阶段整体实验报告.md` |
-| `_boost.png` | `docs/assets/review/_boost.png` |
-
-> 2026-11-13 后续精简：23/24/25/28 的分析与报告已并入 29，对应源码与交付文件移除。
-
-保留协议 01/02、决策 03、台账 09 的原路径，是因为源码注释及配置中已有引用；改动这些带哈希文件只为更新路径没有必要。
-
-## 维护规则
-
-1. 第一阶段材料收于 stage1；后续阶段获准启动后另建相应文档目录。
-2. 协议与台账是长期记录，继续维护原入口；不要将历史检查点的状态误当当前结论。
-3. 正式交付文件与 Markdown 源一一对应，来源写在 deliverables/stage1/MANIFEST.md。Word/PDF 本次未修改。
-4. 科学结论、参数和公式本次不调整；本文不是对最新报告内容的再次验收。
-5. 不为外观整理搬动 YAML、Python、数据、冻结参数、轨迹、JSON 或 NPZ；其路径及内容影响复现与身份校验。
-6. 不删除旧尝试、不恢复 DS 已清理的过程材料；现有历史由 Git 和台账追溯。
-7. 新截图、临时文件不要放根目录；有保留价值的素材放 docs/assets，短期文件放 tmp。
-
-## 验证与回退
-
-整理前后逐一比对了 298 个非 Markdown 核心文件的 SHA-256（代码、测试、配置、数据、结果和正式交付物），全部一致。移动截图哈希一致；7 篇文档归位；检查的 44 个本地 Markdown 链接均可解析到现有文件。Git 差异空白检查按现有 CRLF 行尾口径进行。
-
-仅涉及文件位置、导航与目录说明，不运行实验或训练。回退时按上表反向移动（先确认目标不存在），文档旧版本可从基线提交 `c4bb320` 提取并对照；不要使用会覆盖其他工作的整仓重置。
+- 新实验建 `experiments/expN_<topic>/`，写 README、MANIFEST、REPRODUCE；
+- 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
+- 配置可进入 `configs/expN/`，不再继续平铺；
+- 未正式启动的方向放 `docs/exploration/`，不污染已冻结的实验链路。
