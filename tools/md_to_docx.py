@@ -169,7 +169,12 @@ def convert(src: Path, dst: Path) -> None:
             flush()
             level = len(line) - len(line.lstrip("#"))
             title = line[level:].strip()
-            doc.add_heading(title, level=max(0, level - 1))
+            heading = doc.add_heading(title, level=max(0, level - 1))
+            # 避免标题自带分页/与后文强绑定，导致末节单独占一页。
+            fmt = heading.paragraph_format
+            fmt.keep_with_next = False
+            fmt.keep_together = False
+            fmt.page_break_before = False
             i += 1
             continue
 
