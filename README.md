@@ -15,8 +15,6 @@
 ## 0.1 历史
 
 - 第一阶段（METR-LA）冻结：[整体报告](docs/stage1/29-第一阶段整体实验报告.md)；tag `stage1-frozen`；交付见 [stage1 清单](deliverables/stage1/MANIFEST.md)。
-- 第二阶段历史草稿、检查点与阶段性报告：`docs/stage2/`（状态可能过期，仅作溯源）。
-- 两数据集阶段性报告：`deliverables/stage2/`。
 
 ## 1. 环境
 
@@ -55,7 +53,7 @@ data/
 
 ## 3. 复现命令（需要复现时使用）
 
-第一阶段已收尾；第二阶段主要实验已完成，日常阅读直接使用已有结果，不需执行以下命令。含 `--force` 的复现命令会覆盖产物，执行前应另存结果或确认覆盖范围。
+第一阶段已收尾；实验一已冻结，日常阅读直接使用已有结果，不需执行以下命令。含 `--force` 的复现命令会覆盖产物，执行前应另存结果或确认覆盖范围。
 
 ### 直接运行（仓库已带数据，推荐）
 
@@ -108,10 +106,9 @@ python scripts/04_run_baselines.py            # ~13 min
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11；可加性核验 12 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
 | `tests/` | 126 个测试 |
-| `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`stage1/`、`stage2/` 为两阶段分析与报告源码 |
+| `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`experiment1/` 为实验一入口；`stage1/` 为第一阶段 |
 | `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；METR-LA 与 PEMS-BAY 结果平铺、按前缀区分 |
 | `deliverables/stage1/` | 第一阶段交付物：报告 DOCX + PDF + MANIFEST |
-| `deliverables/stage2/` | 两数据集整体报告 DOCX + README（PDF 由用户转换） |
 | `data/`、`data_processed/` | 原始数据、处理后数据与运行轨迹；保持现有路径 |
 
 ## 5. 评价指标
@@ -145,8 +142,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 全量复跑核验：`docs/guides/23-统一环境全量复跑核验.md`
 - 第二阶段交接：`docs/guides/24-第二阶段交接.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
-- 第二阶段结果文档：`docs/stage2/`（首轮基线、可加性核验、高阶与集合学习结果、当前进展简报、两数据集报告）
-- 第二阶段交付物：`deliverables/stage2/两数据集整体实验报告_2026-11-16.docx`（PDF 由用户转换）
+- 第二阶段结果文档：已并入 `docs/experiment1/results/` 与 `audits/`；历史草稿由 Git 追溯
 
 ## 7. 常见问题
 

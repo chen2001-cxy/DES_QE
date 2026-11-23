@@ -18,12 +18,12 @@ DES_QE/
 ├─ docs/
 │  ├─ experiment1/              # 当前入口：索引、协议、总报告、results、audits
 │  ├─ exploration/              # 未冻结探索材料
-│  ├─ stage1/  stage2/          # 历史阶段材料
+│  ├─ stage1/                   # 第一阶段材料
 │  ├─ guides/  assets/
 │  └─ 00/01/02/03/09 + STRUCTURE
 ├─ deliverables/
 │  ├─ experiment1/              # 实验一唯一正式交付（DOCX + PDF + MANIFEST）
-│  └─ stage1/  stage2/          # 历史交付
+│  └─ stage1/                   # 第一阶段交付
 └─ tools/                       # md_to_docx、check_project
 ```
 
@@ -32,7 +32,7 @@ DES_QE/
 1. **身份层**：`experiments/` 只放身份与复现入口，不放代码或结果。
 2. **实现层**：`scripts/`、`src/qe/` 保持公共；实验通过参数复用，不为每个实验复制脚本。
 3. **结果层**：`reports/`、`data_processed/` 中的 current 产物不搬动、不改名；trial/superseded 由 Git 追溯。
-4. **文档层**：`docs/experiment1/` 是当前入口；`docs/stage2/` 为历史快照，状态可能过期。
+4. **文档层**：`docs/experiment1/` 是当前入口；历史阶段材料由 Git 追溯。
 5. **交付层**：`deliverables/experiment1/` 是实验一唯一正式交付；`stage1/` 保持冻结。
 
 ## 3. 新增实验

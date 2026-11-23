@@ -32,6 +32,11 @@ tmp_*
 
 # PEMS-BAY 处理产物（第二阶段试跑）；单独目录，暂不入库
 data_processed/pems_bay_v2/**
+# 例外：实验一身份产物 —— 重建器冻结参数（单文件 147 KB，MANIFEST 以其原始字节哈希为准）
+!data_processed/pems_bay_v2/
+!data_processed/pems_bay_v2/runs/
+!data_processed/pems_bay_v2/runs/recon_fit/
+!data_processed/pems_bay_v2/runs/recon_fit/params.json
 
 # IDE
 .idea/

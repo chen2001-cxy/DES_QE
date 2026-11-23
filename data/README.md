@@ -7,10 +7,10 @@
 | --- | --- | --- |
 | METR-LA | `metr-la.h5` | 第一阶段唯一数据集，已预处理并跑完实验 |
 | PEMS-BAY | `pems-bay.h5` | 仅下载 + 只读核验，未进入任何实验 |
-| Intel Lab | `intel_lab/` | 仅下载 + 只读结构核验，未解压、未清洗 |
+| Intel Lab | `intel_lab/` | 已清洗、重建并完成实验一；结果见 `docs/experiment1/results/IntelLab结果.md` |
 | 传感器图 | `sensor_graph/` | 两个交通数据集共用；节点编号对应关系逐项核对过 |
 
-核验记录：[METR-LA / PEMS-BAY 数据核验报告](../docs/01-数据核验报告.md)（2026-11-12，逐项数字与指纹）、[Intel Lab 登记（草稿）](../docs/stage2/数据集登记_IntelLab_草稿_2026-11-14.md)、数据分叉 [docs/03](../docs/03-分叉决策登记表.md) D16。
+核验记录：[METR-LA / PEMS-BAY 数据核验报告](../docs/01-数据核验报告.md)（2026-11-12，逐项数字与指纹）、Intel Lab 登记已归档（见 Git 历史）、数据分叉 [docs/03](../docs/03-分叉决策登记表.md) D16。
 
 **三条通用约定**
 

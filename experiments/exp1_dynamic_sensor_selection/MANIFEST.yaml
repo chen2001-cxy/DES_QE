@@ -1,3 +1,6 @@
+# 哈希口径：本文件所有 sha256 均为**文件原始字节**的 SHA-256
+# （`Get-FileHash -Algorithm SHA256` / `sha256sum` / Python `hashlib.sha256(read_bytes())`），
+# 不是换行归一化后的值。项目文档另有归一化哈希（`qe.io.sha256_file_normalized`），两者不可混用。
 experiment:
   id: exp1_dynamic_sensor_selection
   status: frozen
@@ -153,20 +156,29 @@ datasets:
 documents:
   index:
     path: docs/experiment1/00-实验一索引.md
-    sha256: 546921a16271e9198d138d8f4cf70a8cfc7a311f3db08dd74dbbcd94d31358e6
+    sha256: 4c31c88a0941906cf1f3028eddfb10fe5b081f5c8af5c36973848f77c51a1b13
   protocol:
     path: docs/experiment1/01-实验协议与评价口径.md
-    sha256: bf1f600cf3aa50896fd762569de6979dff3336a39efb273cfc36785d2fc94b4e
+    sha256: dc4808e79e467a84dc7441f6f03fa93da9badef5f843b2b4025b96e5fdcf9442
   report:
     path: docs/experiment1/02-三数据集整体实验报告.md
-    sha256: 115b16570a866374a471ab2843c671e220c137d54b89018baab4dab49aa869bc
+    sha256: da4f70e70f1ac957dde9825f9237e1381b3e9999a2a955e9eb7acd443958ddab
   pems_results:
     path: docs/experiment1/results/PEMS-BAY结果.md
-    sha256: 80beee342a94c55e9b5a9b4060de08381a01da88d68c00f9436f3687e1943d02
+    sha256: a67eb4ebbe74228a8ebca4e3949b5200384c9ddd4cb4f6478b4ab4c7cf93f26f
   intel_results:
     path: docs/experiment1/results/IntelLab结果.md
     sha256: 19978cfa8142161459aad97f8854db788c36a1afeb2eb155542a170c5b903e35
+  results_digest:
+    path: docs/experiment1/03-实验一三数据集结果摘要.md
+    sha256: 137d79302915d3ce101a7b57158094942c4a787946230f516cd984f7318d8aac
 deliverables:
   docx:
     path: deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx
-    sha256: 7ca933de462721b22e055fa1c5ea7af2ee818bca827a21b1262c094d5a07b612
+    sha256: 5c1307024d5d59313764bafa24dbd93397f607f4839d854ae104fb7611771663
+  result_report_docx:
+    path: deliverables/experiment1/实验一三数据集结果报告_2026-11-18.docx
+    sha256: f2dc8865483b143b43c58ea7d06a44847997bee95887be92de548c73b3e9b7a1
+  result_report_pdf:
+    path: deliverables/experiment1/实验一三数据集结果报告_2026-11-18.pdf
+    sha256: 6115e4f65b6a447b6e9e8acbc009a56368fbe944d96697e017c46ce1c7dfacd8

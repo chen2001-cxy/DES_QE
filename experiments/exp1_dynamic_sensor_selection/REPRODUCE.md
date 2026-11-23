@@ -1,11 +1,15 @@
 # 实验一精确复现命令
 
-> 冻结身份：tag `experiment1-complete-2026-11-17`。**不要在主工作区覆盖冻结产物**；以下步骤全部在隔离 worktree 中执行。
+> **标签选择**：
+> - `experiment1-complete-2026-11-17` —— 只覆盖 11-17 的结果数据（复跑数值用这个）；
+> - `experiment1-integrated-2026-11-23` —— 覆盖整合后的完整结构（含 11-18 结果报告、11-22 通俗导读、PEMS 参数文件）。**要完整还原当前结构，用这个。**
+>
+> **不要在主工作区覆盖冻结产物**；以下步骤全部在隔离 worktree 中执行。
 
 ## 0. 隔离副本
 
 ```powershell
-git worktree add ..\DES_QE-exp1 experiment1-complete-2026-11-17
+git worktree add ..\DES_QE-exp1 experiment1-integrated-2026-11-23
 cd ..\DES_QE-exp1
 ```
 

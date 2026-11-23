@@ -16,15 +16,15 @@
 | 项 | 状态 |
 | --- | --- |
 | 阶段 | 第一阶段完成，交付物在 `deliverables/stage1/` |
-| 第二阶段 | **F-6 正式通过（2026-11-16）**；**实验一已冻结（2026-11-17，tag `experiment1-complete-2026-11-17`）**：实验一 G-3R 通过；高阶与 Deep Sets 已补跑并修正身份/样本数/日期映射，结果见 `docs/experiment1/results/IntelLab结果.md`：200 组合完整网格（`trial=false`）、四档 `04` 与 6 日块 10,000 次 bootstrap 已完成；基线见 `docs/experiment1/results/IntelLab结果.md`。C′ 为开发期划分：训练 02-29–03-12、验证 03-13–16、评估 03-17–22；温度单位 °C、坐标 m、边权为传输概率。**量子相关模块暂停**：计划 11-23 之后先做参考文献、电路设计与信息保存方式调研；E 暂停于 E-1 |
+| 实验一（冻结） | **F-6 正式通过（2026-11-16）**；**实验一已冻结（2026-11-17，tag `experiment1-complete-2026-11-17`）**：实验一 G-3R 通过；高阶与 Deep Sets 已补跑并修正身份/样本数/日期映射，结果见 `docs/experiment1/results/IntelLab结果.md`：200 组合完整网格（`trial=false`）、四档 `04` 与 6 日块 10,000 次 bootstrap 已完成；基线见 `docs/experiment1/results/IntelLab结果.md`。C′ 为开发期划分：训练 02-29–03-12、验证 03-13–16、评估 03-17–22；温度单位 °C、坐标 m、边权为传输概率。**量子相关模块暂停**：计划 11-23 之后先做参考文献、电路设计与信息保存方式调研；E 暂停于 E-1 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py`）；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；`02` 支持 `dataset: intel_lab` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
-| 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/stage2/日块Bootstrap勘误_2026-11-16.md`）；`06` 自校验通过 |
+| 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
 | 测试 | **126 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
-| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇；`experiment1/` 7 篇（当前入口）；`stage2/` 历史；`exploration/` 2 篇；`assets/` 说明 |
+| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇；`experiment1/` 7 篇（当前入口）；`exploration/` 3 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -112,7 +112,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- 第二阶段**当前范围**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**量子模块暂不启动**：计划 11-23 之后先完成参考文献、电路设计与信息保存方式调研，再来定方向。
+- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**量子模块暂不启动**：计划 11-23 之后先完成参考文献、电路设计与信息保存方式调研，再来定方向。
 - 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
 - 早先越界的 11.13 尝试在 `scratch/11.13_attempt/`，其代码与数字**不得恢复或引用**。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
@@ -190,7 +190,7 @@ DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
 ├─ experiments/            # 实验身份：exp1_dynamic_sensor_selection/（README、MANIFEST、REPRODUCE）
 ├─ configs/                # 17 个 YAML（含 5 个 Intel Lab 配置）+ README
-├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、stage2/、assets/
+├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、experiment1/、exploration/、assets/
 ├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；METR-LA 与 PEMS-BAY 结果按前缀区分
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
 ├─ tools/                  # md_to_docx.py、check_project.py
@@ -198,7 +198,6 @@ DES_QE/
 ├─ tests/                  # 126 个测试
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 实验一唯一正式交付（DOCX + MANIFEST；PDF 待转换）
-├─ deliverables/stage2/    # 历史两数据集报告
 ├─ docs/experiment1/       # 当前实验一入口（索引、协议、报告、results、audits）
 ├─ docs/exploration/       # 未冻结探索材料
 └─ data_processed/README.md + metr_la_v2 + pems_bay_v2 + intel_lab_v1
@@ -301,13 +300,12 @@ fatal: Could not read from remote repository.
 | 长期协议与台账 | `docs/` 根目录 | 保留 00 索引、01 核验、02 交接、03 决策、09 台账及 STRUCTURE；不要将每次回复都新增到此层 |
 | 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21；同主题优先维护原文档，避免另造重复入口 |
 | 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
-| 第二阶段协议与准备记录 | `docs/stage2/` | 草稿用 `主题_草稿_YYYY-MM-DD.md`；定稿去掉草稿后缀并同步索引；不把新阶段材料塞进 `stage1/` |
-| 正式 Word/PDF 等交付文件 | `deliverables/experiment1/`、`deliverables/stage1/` | 各阶段只保留报告与清单；stage2 的 DOCX 由 Markdown 生成，PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
+| 正式 Word/PDF 等交付文件 | `deliverables/experiment1/`、`deliverables/stage1/` | 各阶段只保留报告与清单；报告 DOCX 由 Markdown 生成，PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
 | 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
 | 既有历史尝试 | `scratch/` | 本地留档，不恢复为当前主线，不引用其中作废结果；也不作为新文件的默认收纳处 |
 
-说明：`reports/` 是机器结果，`docs/stage1/` 是可读说明与报告源码，`deliverables/stage1/` 是正式交付版。三者按用途关联，不复制出三套同类文件。
+说明：`reports/` 是机器结果，`docs/stage1/` 是可读说明与报告源码，`deliverables/stage1/` 是正式交付版。三者按用途关联，不复制出三套同类文件。冻结配置与 `data_processed/` 历史副本里的 `docs/stage2/` 注释保留原文，用于维持哈希身份，不代表当前文件仍存在。
 
 ### 10.2 命名、版本与后续阶段
 
@@ -316,7 +314,7 @@ fatal: Could not read from remote repository.
 3. **过程记录归入所属阶段。** 只在用户要求或确有溯源价值时新建独立记录，使用“YYYY-MM-DD_主题_审核记录.md”等明确名称。同一检查点的简短进度优先追加状态台账，不每轮制造一份重复总结。旧稿默认通过 Git 追溯，不自行重建已清理的 history/archive；用户要求保留独立历史副本时再按指定位置保存并列出索引。
 4. **机器产物必须可区分。** 延续既有脚本前缀与 run_id/参数哈希命名。新增实验使用独立输出身份；修正已有结果时保留父产物身份和修正来源，不手工改结果数字。不得仅为整理而修改带哈希的脚本、配置或结果。
 5. **正式版本与源码对应。** MANIFEST 应列明交付文件、对应 Markdown 源和版本/日期；不要同时将两个文件标为唯一当前版。Word 格式与公式检查遵守外层 AGENTS：由用户转换 PDF，助手不得自行转换。
-6. **新阶段另行分组。** 用户确认启动后，才按需建立 `docs/stage2/`、`deliverables/stage2/` 等对应阶段目录；不要预建空目录或把新阶段材料继续塞入 stage1。共享协议、公共代码和指南继续维护原位置，不整套复制工程。
+6. **新阶段另行分组。** 用户确认启动后，才按需建立 `docs/experiment2/`、`deliverables/experiment2/` 等对应实验目录；不要预建空目录或把新阶段材料继续塞入 stage1。共享协议、公共代码和指南继续维护原位置，不整套复制工程。
 7. **路径书写一致。** 正文中的代码样式路径以项目根目录为基准；Markdown 可点击链接按所在文件使用相对路径。移动文件时同步检查入链和出链，不只修改文件所在目录。
 
 ### 10.3 DS 每次交付前的结构自检
