@@ -16,7 +16,7 @@ DES_QE/
 │  ├─ exp1_dynamic_sensor_selection/   # 实验一身份
 │  └─ exp2_quantum_sensor_selection/   # 实验二预协议身份
 ├─ configs/                            # 实验一配置；experiment2/ 只有 README
-├─ scripts/                            # 公共流水线 01–12 + experiment2/ smoke
+├─ scripts/                            # 当前待迁移；目标为 data_processing/、experiment1/、experiment2/
 ├─ src/qe/                             # 公共实现；quantum/ 为实验二最小接口
 ├─ tests/                              # 133 项通过测试，含环境与实验二接口检查
 ├─ data/                               # 原始数据（不入库）
@@ -43,7 +43,7 @@ DES_QE/
 ## 2. 分层原则
 
 1. **身份层**：`experiments/` 只放身份与复现入口，不放代码或结果。
-2. **实现层**：`scripts/` 根目录的 01–12 是实验一冻结复现链和三数据集公共稳定入口，保持原路径；后续实验的新入口按 `scripts/experimentN/` 分组。`src/qe/` 继续放公共实现，不为每个实验复制已有模块。
+2. **实现层**：`scripts/data_processing/` 放可跨实验复用的数据检查与加工入口；`scripts/experiment1/` 放实验一除数据处理外的运行与分析入口；`scripts/experiment2/` 放实验二入口。`src/qe/` 继续放公共实现，不为每个实验复制已有模块。
 3. **结果层**：实验一 `reports/` 与 `data_processed/*/runs/` 的冻结产物不搬动、不改名；实验二使用独立的 `data_processed/experiment2/`、`runs/experiment2/`、`reports/experiment2/`。
 4. **文档层**：`docs/experiment1/`、`docs/experiment2/` 分别是两个实验的入口；历史阶段材料由 Git 追溯。
 5. **交付层**：实验一 `deliverables/experiment1/` 中，11-17 是完整技术报告，11-18 是精简结果报告，二者角色不同；不再使用“唯一正式报告”。
