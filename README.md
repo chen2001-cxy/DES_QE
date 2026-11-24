@@ -107,7 +107,7 @@ python scripts/04_run_baselines.py            # ~13 min
 | `experiments/` | 实验一冻结身份与实验二预协议身份；每个实验包含 README、MANIFEST 和 REPRODUCE |
 | `configs/` | 实验一的 17 个 YAML，以及实验二预协议配置入口（见 `configs/README.md`） |
 | `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型、Intel Lab 解析，以及实验二 `quantum/` 最小接口 |
-| `scripts/` | 按职责分组并使用项目级连续编号：`data_processing/` 为 01–02，`experiment1/` 为 03–12，`experiment2/` 从 13 开始；迁移完成前以 `scripts/README.md` 为准 |
+| `scripts/` | 按职责分组：`data_processing/` 为可复用数据入口，`experiment1/` 保留冻结的03–12编号，`experiment2/`及后续实验在各自目录内从01开始；迁移完成前以 `scripts/README.md` 为准 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
 | `tests/` | 133 个通过测试；含 PennyLane 环境兼容性及实验二特征/PQC/MLP 最小接口检查 |
 | `docs/` | 根目录为协议与台账；`experiment1/` 为实验一入口；`experiment2/` 为实验二协议、缓存和环境核验入口；另含指南与历史阶段材料 |
