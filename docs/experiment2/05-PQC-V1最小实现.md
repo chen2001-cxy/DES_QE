@@ -33,7 +33,7 @@
 - QNode 使用 `AngleEmbedding` 批量前向，一次处理整批样本；
 - 数据编码位于每轮循环内，2 轮重上传是真正的重复编码，不是只编码一次；
 - 训练层交替 RX/RY，避免无 CNOT 时两层同轴 `RY` 退化为单层；
-- 6 个 Z 期望 → 无 bias 无 bias 线性读出；bias 在空集差分中会抵消，已移除；
+- 6 个 Z 期望 → 无 bias 线性读出；bias 在空集差分中会抵消，已移除；
 - `forward(x, empty)` 返回 `g(q_S)-g(q_empty)`；
 - 空集行使用 `torch.unique` 去重后只算一次，再映射回批内；
 - `SameInputMLP.forward(x, empty)` 使用同一套输入与锚定；
