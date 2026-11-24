@@ -1,6 +1,6 @@
 # 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二处于预协议阶段，已完成 METR-LA 缓存审计、PennyLane 兼容性检查、批量最小模型接口及线路回归检查，尚未冻结正式协议，也未实现或运行正式训练/评价。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二已提交 METR-LA PQC V1 协议候选、正式配置候选、训练/评价入口与独立运行目录，并完成 M1 的 3 epoch 资源检查。正式网格和评价段尚未运行，训练链仍在审核修正。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -15,19 +15,20 @@ DES_QE/
 ├─ experiments/
 │  ├─ exp1_dynamic_sensor_selection/   # 实验一身份
 │  └─ exp2_quantum_sensor_selection/   # 实验二预协议身份
-├─ configs/                            # 实验一配置；experiment2/ 只有 README
+├─ configs/                            # 实验一配置；experiment2/ 含 PQC V1 候选配置
 ├─ scripts/
 │  ├─ data_processing/                # 可复用数据核验与加工（01–02）
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
-│  └─ experiment2/                    # 实验二入口（当前为01 smoke）
-├─ src/qe/                             # 公共实现；quantum/ 为实验二最小接口
-├─ tests/                              # 当前 135 passed + 2 skipped，含环境与实验二接口/线路检查
+│  └─ experiment2/                    # 实验二 01 smoke、02 训练、03 评价入口
+├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
+├─ tests/                              # 当前 140 passed + 2 skipped（DS 报告）
 ├─ data/                               # 原始数据（不入库）
-├─ data_processed/                     # 三数据集底座 + 实验一轨迹；experiment2/ 后续新建
-├─ reports/                            # 实验一机器结果与缓存；实验二结果后续另建
+├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
+├─ runs/experiment2/                   # 实验二运行产物；当前仅 M1 资源检查
+├─ reports/                            # 实验一机器结果与缓存；实验二正式结果尚未生成
 ├─ docs/
 │  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
-│  ├─ experiment2/                     # 实验二索引、协议、缓存审计与环境核验
+│  ├─ experiment2/                     # 实验二索引、协议、缓存审计、实现与资源检查
 │  ├─ exploration/                     # 未冻结探索；个人材料已移出
 │  ├─ stage1/                          # 第一阶段材料
 │  ├─ guides/                          # 20/21 阅读指南，22 环境与复现
@@ -70,4 +71,4 @@ DES_QE/
 - 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
 - 配置进入 `configs/expN/`，不再继续平铺；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- 实验二当前已建立身份、索引、协议草稿、缓存审计、量子依赖、兼容性测试及最小模型接口；正式配置、训练/评价、运行、结果与交付目录等在审核通过后再按需建立。
+- 实验二当前已建立身份、索引、协议草稿、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查运行目录；正式网格、评价结果和交付物尚未生成。

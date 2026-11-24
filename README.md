@@ -2,14 +2,14 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二已完成 METR-LA 缓存审计、PQC V1 协议草稿、PennyLane 兼容性检查、批量最小模型接口及两轮数据重上传/CNOT 消融回归检查；正式协议尚未冻结，训练/评价循环尚未实现或运行。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二已提交 METR-LA PQC V1 协议候选、模型接口和训练/评价入口，并完成 M1 的 3 epoch 资源检查；正式网格与评价段尚未运行，当前仍在训练链审核修正阶段。
 
 ## 0. 当前入口（实验一 / 实验二）
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二预协议**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md) · [PQC V1 最小实现](docs/experiment2/05-PQC-V1最小实现.md)
+- **实验二 PQC V1**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md) · [最小实现](docs/experiment2/05-PQC-V1最小实现.md) · [训练链与资源检查](docs/experiment2/06-PQC-V1训练链与资源检查.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
@@ -66,7 +66,7 @@ python scripts/experiment1/05_combination_utility.py --smoke     # 组合效用�
 python scripts/experiment1/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/experiment1/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider                          # 135 passed + 2 skipped
+python -m pytest -q -p no:cacheprovider                          # 140 passed + 2 skipped（DS 最近报告）
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
