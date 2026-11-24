@@ -2,14 +2,14 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二已完成文献准备、问题定义与预协议目录；正式协议尚未冻结，模型尚未实现或运行。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二已完成 METR-LA 缓存审计、PQC V1 协议草稿与 PennyLane 兼容性检查；正式协议尚未冻结，模型尚未实现或训练。
 
 ## 0. 当前入口（实验一 / 实验二）
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二预协议**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md)
+- **实验二预协议**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
@@ -19,20 +19,21 @@
 
 ## 1. 环境
 
-项目统一使用 **`des_qe_ds`** 环境（含 PyTorch）。CPU/GPU 由命令参数决定，不是两个环境。
+项目统一使用 **`des_qe_ds`** 环境（含 PyTorch 与 PennyLane）。CPU/GPU 由命令参数决定，不为实验二另建正式环境。
 
 ```powershell
 conda create -n des_qe_ds python=3.14 -y
 conda activate des_qe_ds
 pip install torch --index-url https://download.pytorch.org/whl/cu132
-pip install -r requirements-ds.txt      # requirements.txt + torch；核心版本只在 requirements.txt 钉
+pip install -r requirements-quantum.txt # requirements.txt + torch + PennyLane
 ```
 
 - 只跑主链（01–08）时也可以只装 `requirements.txt`，但日常统一用 `des_qe_ds`；
+- 只跑实验一集合模型时可装 `requirements-ds.txt`；实验二 PQC 使用 `requirements-quantum.txt`；
 - 需要支持 sm_120（RTX 5060）的 torch 构建（cu132/cu128）；
 - 版本与迁移说明见 `AGENTS.md` §1–§3 与 `docs/guides/22-环境统一与复现核验.md`；
 - 历史环境 `des_qe314` 仅归档，不再维护。
-- 实验二仍处于预协议阶段；量子框架与新增依赖尚未冻结，不在当前环境说明中提前登记。
+- PennyLane 0.45.1 使用 `default.qubit` 完成 statevector 与 Torch backprop；PennyLane-Lightning 0.45.0 本轮不承担梯度后端。
 
 ## 2. 数据
 
@@ -65,7 +66,7 @@ python scripts/05_combination_utility.py --smoke     # 组合效用小规模，�
 python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 126 passed + 2 skipped
+python -m pytest -q -p no:cacheprovider              # 128 passed + 2 skipped
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
@@ -108,8 +109,9 @@ python scripts/04_run_baselines.py            # ~13 min
 | `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型与 Intel Lab 解析的公共模块 |
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11；可加性核验 12 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
-| `tests/` | 126 个测试 |
-| `docs/` | 根目录为协议与台账；`experiment1/` 为实验一入口；`experiment2/` 为实验二预协议入口；另含指南与历史阶段材料 |
+| `tests/` | 128 个通过测试；含实验二 PennyLane 6 qubit 兼容性检查 |
+| `docs/` | 根目录为协议与台账；`experiment1/` 为实验一入口；`experiment2/` 为实验二协议、缓存和环境核验入口；另含指南与历史阶段材料 |
+| `requirements*.txt` | 核心、PyTorch 与量子扩展三层依赖；正式实验统一安装进 `des_qe_ds` |
 | `reports/` | 实验一机器结果与冻结集合缓存，按 README 分组；三个数据集以文件名前缀区分 |
 | `deliverables/experiment1/` | 实验一完整技术报告、精简结果报告及交付清单；修订版 PDF 待用户重转 |
 | `deliverables/stage1/` | 第一阶段交付物：报告 DOCX + PDF + MANIFEST |

@@ -21,15 +21,15 @@
 | --- | --- |
 | 阶段 | 实验一已冻结；实验二处于预协议阶段，正式协议尚未冻结 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
-| 实验二（预协议） | 已建立身份、索引、协议草稿与配置 README；正式协议未冻结，模型未实现或运行 |
+| 实验二（预协议） | METR-LA 集合缓存审计、PQC V1 协议草稿与 PennyLane 兼容性检查已完成；正式协议未冻结，模型未实现或训练 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py`）；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；`02` 支持 `dataset: intel_lab` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **126 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
-| 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇、`experiment2/` 2 篇；`exploration/` 1 篇；`assets/` 说明 |
+| 测试 | **128 passed + 2 skipped**（统一环境 `des_qe_ds`；新增 PennyLane 6 qubit 前向、Torch 梯度/更新及 Lightning 设备检查） |
+| 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -39,11 +39,11 @@
 
 | 项目 | 值 |
 | --- | --- |
-| conda 环境 | **统一使用 `des_qe_ds`**（含 PyTorch）；历史环境 `des_qe314` 仅归档，不再维护 |
+| conda 环境 | **统一使用 `des_qe_ds`**（含 PyTorch 与 PennyLane）；历史环境 `des_qe314`、个人练习环境 `des_qe_pl` 不用于正式实验 |
 | Python | 3.14.7 |
 | 计算设备 | 默认 CPU；方案 C 训练/推理按 `--device cuda` 启用 GPU，其余 NumPy/SciPy 计算仍在 CPU |
 | GPU | RTX 5060 Laptop，8151 MiB，sm_120；torch 2.15.0+cu132 |
-| 依赖清单 | 核心 `requirements.txt`；`requirements-ds.txt` 通过 `-r requirements.txt` 加 torch，不重复钉版本 |
+| 依赖清单 | 核心 `requirements.txt`；`requirements-ds.txt` 增加 torch；`requirements-quantum.txt` 再增加 PennyLane 与 PennyLane-Lightning |
 
 ```powershell
 conda activate des_qe_ds
@@ -59,15 +59,15 @@ python scripts/06_bootstrap_stats.py        # 例：直接跑主链脚本
 **动笔写新代码之前，先判断它是否需要当前环境没有的包。如果需要，停下来告诉用户，不要自己装。**
 
 提需求时一次性说明四件事：包名与用途、为什么现有依赖不够、安装命令、不装的替代方案。
-用户装好并确认后，再继续写代码 / 跑实验：核心依赖改 `requirements.txt`；仅 torch 相关改 `requirements-ds.txt`。
+用户装好并确认后，再继续写代码 / 跑实验：核心依赖改 `requirements.txt`；PyTorch 扩展改 `requirements-ds.txt`；实验二量子依赖改 `requirements-quantum.txt`。
 
 **禁止**：自行 `pip install` / `conda install` / `conda create`；脚本里自动装包；
 静默换实现；为绕开缺包而降低实验口径。
 
-**统一环境 `des_qe_ds` 已包含**：numpy、pandas、scipy、h5py、PyYAML、pytest、torch。
+**统一环境 `des_qe_ds` 已包含**：numpy、pandas、scipy、h5py、PyYAML、pytest、torch、PennyLane、PennyLane-Lightning。
 不要再新建第二个环境来"保护"实验；隔离需求用分支/产物命名解决，不靠环境。
 
-## 3. 当前依赖（2026-11-14 核对，环境 `des_qe_ds`）
+## 3. 当前依赖（2026-11-24 核对，环境 `des_qe_ds`）
 
 | 包 | 版本 | 用途 |
 | --- | --- | --- |
@@ -78,17 +78,19 @@ python scripts/06_bootstrap_stats.py        # 例：直接跑主链脚本
 | PyYAML | 6.0.3 | 读 `configs/*.yaml` |
 | pytest | 9.2.0 | 测试 |
 | torch | 2.15.0+cu132 | 方案 C（Deep Sets），CPU/GPU 均可 |
+| PennyLane | 0.45.1 | 实验二 PQC V1；正式后端为 `default.qubit` |
+| PennyLane-Lightning | 0.45.0 | 随 PennyLane 安装；已确认设备可创建，本轮不用于 Torch backprop |
 
 校验：
 
 ```powershell
-D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,pytest,torch;print(numpy.__version__,pandas.__version__,h5py.__version__,scipy.__version__,yaml.__version__,pytest.__version__,torch.__version__)"
+D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import version; import numpy,pandas,h5py,scipy,yaml,pytest,torch,pennylane; print(numpy.__version__,pandas.__version__,h5py.__version__,scipy.__version__,yaml.__version__,pytest.__version__,torch.__version__,pennylane.__version__,version('pennylane-lightning'))"
 ```
 
 ### 3.1 三方同步规则（硬规则）
 
-任何依赖变更必须**同时**改三处：环境本身、本节表格、`requirements.txt`（核心）与 `requirements-ds.txt`（只含 `-r requirements.txt` 与 torch；`==` 钉死，不写区间）。
-不一致时以实际环境为准，立即回改另两处。
+任何依赖变更必须同步环境本身、本节表格和对应依赖文件：核心依赖进 `requirements.txt`，PyTorch 扩展进 `requirements-ds.txt`，实验二量子扩展进 `requirements-quantum.txt`；直接依赖均用 `==` 钉死。完整解析结果另存 `docs/assets/env/` 环境快照。
+不一致时以实际环境为准，立即回改文档与依赖文件。
 
 ### 3.2 历史环境与统一记录
 

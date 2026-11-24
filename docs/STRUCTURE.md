@@ -1,6 +1,6 @@
 # 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二处于预协议阶段，只有身份和文档入口，尚未实现或运行。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二处于预协议阶段，已完成 METR-LA 缓存审计和 PennyLane 兼容性检查，尚未实现或训练模型。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -18,13 +18,13 @@ DES_QE/
 ├─ configs/                            # 实验一配置；experiment2/ 只有 README
 ├─ scripts/                            # 公共流水线 01–12
 ├─ src/qe/                             # 公共实现；量子模块后续再建
-├─ tests/                              # 现有测试 126 项
+├─ tests/                              # 128 项通过测试，含 PennyLane 兼容性检查
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹；experiment2/ 后续新建
 ├─ reports/                            # 实验一机器结果与缓存；实验二结果后续另建
 ├─ docs/
 │  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
-│  ├─ experiment2/                     # 实验二索引与协议草稿
+│  ├─ experiment2/                     # 实验二索引、协议、缓存审计与环境核验
 │  ├─ exploration/                     # 未冻结探索；个人材料已移出
 │  ├─ stage1/                          # 第一阶段材料
 │  ├─ guides/                          # 20/21 阅读指南，22 环境与复现
@@ -35,6 +35,9 @@ DES_QE/
 │  └─ stage1/                          # 第一阶段交付
 ├─ scratch/                            # 历史尝试，LEGACY
 ├─ tools/                              # md_to_docx、check_project
+├─ requirements.txt                    # 经典核心依赖
+├─ requirements-ds.txt                 # 经典核心 + PyTorch
+├─ requirements-quantum.txt            # 上述依赖 + PennyLane
 └─ tmp/                                # 临时目录，不提交
 ```
 
@@ -65,4 +68,4 @@ DES_QE/
 - 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
 - 配置进入 `configs/expN/`，不再继续平铺；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- 实验二当前只建立身份、索引、协议草稿和配置 README；实现、数据、运行与交付目录等协议通过后再建。
+- 实验二当前已建立身份、索引、协议草稿、缓存审计、量子依赖与兼容性测试；实现、数据、运行、结果与交付目录等协议通过后再按需建立。
