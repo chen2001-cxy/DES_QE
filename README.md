@@ -9,7 +9,7 @@
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二 PQC V1**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md) · [最小实现](docs/experiment2/05-PQC-V1最小实现.md) · [训练链与资源检查](docs/experiment2/06-PQC-V1训练链与资源检查.md) · [本机正式运行记录](docs/experiment2/08-本机正式运行准备.md) · [METR-LA 初步结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md)
+- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1协议](docs/experiment2/01-实验二协议_草稿.md) · [METR-LA初步结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0候选协议](docs/experiment2/11-量子核QK-0协议_草稿.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
@@ -66,7 +66,7 @@ python scripts/experiment1/05_combination_utility.py --smoke     # 组合效用�
 python scripts/experiment1/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/experiment1/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider                          # 156 passed + 2 skipped（DS 最近报告）
+python -m pytest -q -p no:cacheprovider                          # 160 passed + 2 skipped（DS 最近报告）
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
