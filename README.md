@@ -2,14 +2,14 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 PQC V1 训练链已通过审核，seen-only选模、96次网格计划、可恢复执行与资源定标均已完成；正式网格与评价段尚未运行，等待用户确认约3.71小时预算。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 PQC V1 的 96 个候选训练 run 和验证段选模已经完成，强经典对照冻结为 M6；评价段尚未开放，因此还没有实验二效果结论。
 
 ## 0. 当前入口（实验一 / 实验二）
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二 PQC V1**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md) · [最小实现](docs/experiment2/05-PQC-V1最小实现.md) · [训练链与资源检查](docs/experiment2/06-PQC-V1训练链与资源检查.md)
+- **实验二 PQC V1**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md) · [最小实现](docs/experiment2/05-PQC-V1最小实现.md) · [训练链与资源检查](docs/experiment2/06-PQC-V1训练链与资源检查.md) · [本机正式运行记录](docs/experiment2/08-本机正式运行准备.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
