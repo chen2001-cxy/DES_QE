@@ -43,7 +43,7 @@ DES_QE/
 ## 2. 分层原则
 
 1. **身份层**：`experiments/` 只放身份与复现入口，不放代码或结果。
-2. **实现层**：`scripts/data_processing/` 放可跨实验复用的数据检查与加工入口；`scripts/experiment1/` 放实验一除数据处理外的运行与分析入口；`scripts/experiment2/` 放实验二入口。`src/qe/` 继续放公共实现，不为每个实验复制已有模块。
+2. **实现层**：`scripts/data_processing/` 放可跨实验复用的 01–02 数据检查与加工入口；`scripts/experiment1/` 放实验一 03–12 的运行与分析入口；`scripts/experiment2/` 从 13 开始放实验二入口。脚本编号在项目内连续，目录负责表达所属模块；后续实验从前一实验结束后的下一个未使用编号开始。`src/qe/` 继续放公共实现，不为每个实验复制已有模块。
 3. **结果层**：实验一 `reports/` 与 `data_processed/*/runs/` 的冻结产物不搬动、不改名；实验二使用独立的 `data_processed/experiment2/`、`runs/experiment2/`、`reports/experiment2/`。
 4. **文档层**：`docs/experiment1/`、`docs/experiment2/` 分别是两个实验的入口；历史阶段材料由 Git 追溯。
 5. **交付层**：实验一 `deliverables/experiment1/` 中，11-17 是完整技术报告，11-18 是精简结果报告，二者角色不同；不再使用“唯一正式报告”。
