@@ -102,7 +102,14 @@
   "current_run": null,
   "failed": [],
   "incomplete_existing_run": [],
-  "started_at": "2026-11-24T12:38:36.303645+00:00",
-  "updated_at": "2026-11-24T12:38:36.304572+00:00",
-  "elapsed_seconds": 0.001
+  "started_at": "2026-11-24T13:01:15.305539+00:00",
+  "updated_at": "2026-11-24T13:01:15.306839+00:00",
+  "elapsed_seconds": 0.001,
+  "scope_models": [
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6"
+  ]
 }

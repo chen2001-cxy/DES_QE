@@ -65,6 +65,7 @@ def status_payload(rows, state, current=None, started_at=None) -> dict:
         "started_at": started_at,
         "updated_at": now(),
         "elapsed_seconds": round(time.time() - state["t0"], 3),
+        "scope_models": state.get("scope_models"),
     }
 
 
@@ -73,7 +74,9 @@ def main(argv=None) -> int:
     parser.add_argument("--plan", default="reports/experiment2/grid_plan.json")
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--models", default=None, help="comma-separated model filter")
     args = parser.parse_args(argv)
+    scope = {m.strip() for m in args.models.split(",")} if args.models else None
     plan = json.loads((ROOT / args.plan).read_text(encoding="utf-8"))
     rows = plan["runs"]
     if len(rows) != 96:
@@ -91,7 +94,8 @@ def main(argv=None) -> int:
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, on_signal)
 
-    state = {"done": [], "pending": [], "failed": [], "incomplete_existing_run": [], "t0": time.time()}
+    state = {"done": [], "pending": [], "failed": [], "incomplete_existing_run": [],
+             "t0": time.time(), "scope_models": sorted(scope) if scope else None}
     started_at = now()
     for row in rows:
         state_full = inspect_run(ROOT / row["run_dir"], row, identity)
@@ -102,8 +106,9 @@ def main(argv=None) -> int:
         else:
             state["incomplete_existing_run"].append(row["run_id"])
     atomic_json(STATUS, status_payload(rows, state, started_at=started_at))
-    print(f"planned={len(rows)} done={len(state['done'])} pending={len(state['pending'])} "
-          f"incomplete={len(state['incomplete_existing_run'])}")
+    eligible = [r for r in rows if scope is None or r["model"] in scope]
+    print(f"planned={len(rows)} eligible={len(eligible)} done={len(state['done'])} "
+          f"pending={len(state['pending'])} incomplete={len(state['incomplete_existing_run'])}")
     if state["incomplete_existing_run"]:
         log_event(f"incomplete_existing_run={state['incomplete_existing_run']}")
         return 1
@@ -113,10 +118,12 @@ def main(argv=None) -> int:
 
     LOGDIR.mkdir(parents=True, exist_ok=True)
     for run_id in list(state["pending"]):
+        row = next(r for r in rows if r["run_id"] == run_id)
+        if scope is not None and row["model"] not in scope:
+            continue
         if INTERRUPTED:
             log_event(f"stopped before {run_id}")
             break
-        row = next(r for r in rows if r["run_id"] == run_id)
         state["pending"].remove(run_id)
         atomic_json(STATUS, status_payload(rows, state, current=run_id, started_at=started_at))
         cmd = [sys.executable, "scripts/experiment2/02_train_pqc_v1.py",
