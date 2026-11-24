@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -11,6 +12,8 @@ from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+
+from qe.quantum.diagnostics import mean_abs_i3
 
 ROOT_DATA = Path("reports/09_set_cache_full_088cac8d.npz")
 MANIFEST = Path("reports/experiment2/selection_manifest.json")
@@ -35,28 +38,6 @@ def cnot_delta(m1: dict, m2: dict) -> dict:
     return out
 
 
-def high_order(labels: np.ndarray, masks: np.ndarray) -> np.ndarray:
-    """Context-level mean absolute third-order Möbius interaction."""
-    masks = masks[0] if masks.ndim == 3 else masks
-    sizes = masks.sum(axis=1)
-    singles = np.flatnonzero(sizes == 1)
-    pairs = np.flatnonzero(sizes == 2)
-    triples = np.flatnonzero(sizes == 3)
-    out = []
-    for row in labels:
-        i2 = {}
-        for p in pairs:
-            nodes = np.flatnonzero(masks[p])
-            i2[p] = row[p] - row[nodes[0]] - row[nodes[1]]
-        vals = []
-        for t in triples:
-            nodes = np.flatnonzero(masks[t])
-            pair_sum = sum(i2[p] for p in pairs if set(np.flatnonzero(masks[p])) <= set(nodes))
-            vals.append(row[t] - sum(row[n] for n in nodes) - pair_sum)
-        out.append(float(np.mean(np.abs(vals))))
-    return np.asarray(out)
-
-
 def main() -> int:
     cache = np.load(ROOT / ROOT_DATA, allow_pickle=True)
     manifest = json.loads((ROOT / MANIFEST).read_text(encoding="utf-8"))
@@ -66,8 +47,17 @@ def main() -> int:
     first = pred_m1["0"]
     contexts = first["contexts"]
     days = first["days"]
+    for seed in pred_m1:
+        for other in (pred_m2[seed],):
+            if not np.array_equal(pred_m1[seed]["contexts"], other["contexts"]):
+                raise SystemExit("M1/M2 context order mismatch")
+            if not np.array_equal(pred_m1[seed]["days"], other["days"]):
+                raise SystemExit("M1/M2 day order mismatch")
+            for k in (1, 2, 3):
+                if pred_m1[seed][f"regret_k{k}"].shape != other[f"regret_k{k}"].shape:
+                    raise SystemExit("M1/M2 regret shape mismatch")
     pool = cache["ctx"][contexts, 4].astype(int)
-    high = high_order(cache["labels"][contexts], cache["masks"])
+    high = mean_abs_i3(cache["labels"][contexts], cache["subsets"])
 
     seed_delta = {seed: np.mean([deltas[seed][k] for k in (1, 2, 3)], axis=0) for seed in deltas}
     delta = np.mean(list(seed_delta.values()), axis=0)
@@ -103,20 +93,28 @@ def main() -> int:
     for model in ("M1", "M2", "M3", "M4", "M5", "M6"):
         v = eval_summary["models"][model]
         comparators[model] = {"regret": v["mean_regret"]["mean"], "mae": v["mae"]["mean"]}
+    pred_hashes = {}
+    for model, preds in (("M1", pred_m1), ("M2", pred_m2)):
+        for seed, p in preds.items():
+            pred_hashes[f"{model}/{seed}"] = hashlib.sha256(
+                (ROOT / "reports/experiment2" / manifest["selected"][model]["runs"][seed]["run_id"] / "predictions.npz").read_bytes()
+            ).hexdigest()
+    script_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     diagnosis = {
         "identity": {"cache": str(ROOT_DATA), "manifest": str(MANIFEST),
+                     "cache_sha256": hashlib.sha256((ROOT / ROOT_DATA).read_bytes()).hexdigest(),
+                     "manifest_sha256": hashlib.sha256((ROOT / MANIFEST).read_bytes()).hexdigest(),
+                     "prediction_sha256": pred_hashes, "script_sha256": script_hash,
                      "contexts": len(contexts), "days": sorted(set(days.tolist()))},
         "cnot": summary,
         "comparators": comparators,
-        "compression_gap": float(eval_summary["models"]["M3"]["mean_regret"]["mean"]
-                                  - eval_summary["models"]["M6"]["mean_regret"]["mean"]),
         "pqc_vs_mlp_gap": float(eval_summary["models"]["M1"]["mean_regret"]["mean"]
                                 - eval_summary["models"]["M3"]["mean_regret"]["mean"]),
         "interpretation": {
             "cnot_concentrated": bool(summary["positive_fraction"] >= 0.65 and summary["top10_abs_share"] >= 0.5),
             "cnot_i3_association": "descriptive only" if abs(summary["spearman_delta_vs_i3"]) < 0.3 else "weak/moderate association",
-            "compression_gap": "M3 vs M6 gap is small relative to M1 vs M3 gap",
-            "failure_source": "PQC ranking/optimization gap dominates; 6D compression alone does not explain the full gap",
+            "comparison_note": "M1 vs M3 share 6D input; M3 vs M6 differs in input, model structure and capacity, so it is not a controlled compression ablation.",
+            "failure_source": "M1 remains worse than M3 with the same 6D input; the PQC learning/ranking gap is not explained by input information alone.",
         },
     }
 
@@ -142,11 +140,12 @@ def main() -> int:
         "proposed_qk0": {
             "train_samples": 512,
             "validation_samples": 256,
-            "eval_contexts": 8,
-            "eval_candidates_per_context": 176,
+            "validation_contexts": 8,
+            "validation_candidates_per_context": 176,
+            "evaluation_contexts": 0,
             "landmarks": 128,
-            "quantum_kernel": "6 qubit angle encoding, statevector fidelity; no full matrix",
-            "classical_controls": ["RBF KRR", "polynomial KRR"],
+            "quantum_kernel": "two data-encoding rounds; QK-A no CNOT, QK-B CNOT between rounds; statevector fidelity",
+            "classical_controls": ["RBF KRR", "polynomial KRR", "simple linear KRR baseline"],
             "kernel_diagnostics": ["off-diagonal mean/std", "effective rank", "target alignment", "storage", "time"],
         },
         "feature_options": {

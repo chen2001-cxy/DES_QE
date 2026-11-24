@@ -3,6 +3,17 @@
     "identity": {
       "cache": "reports\\09_set_cache_full_088cac8d.npz",
       "manifest": "reports\\experiment2\\selection_manifest.json",
+      "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+      "manifest_sha256": "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f",
+      "prediction_sha256": {
+        "M1/0": "f4b6b731a39818c0f944b7ceab815a2d4daaf5fd24187562255fb1eb532f17e6",
+        "M1/1": "3d3024290ccdbcf4535dc64ecf458a7f969fef0b94d9a037bafe6d8c8766f033",
+        "M1/2": "047564333135afb4c35af077a59cc7c88aca7885ffe51005d094e2e1b8ffbafa",
+        "M2/0": "855ae8aefb092b753ddaccb02dc7e47270b24352465289a23e2a4286e5301494",
+        "M2/1": "f71387674769e80205f9dfd62e910165237e188ec8bdcab0e4d941587546b48c",
+        "M2/2": "43cb41ec7386eddc1212f99d1372cad685bbc7bdfe69b948d0e9497a5e8d271a"
+      },
+      "script_sha256": "b688c6253c07bd212ea17f89288761905b90c133488b581b6f0f29ac99e2d2a2",
       "contexts": 90,
       "days": [
         9,
@@ -72,74 +83,74 @@
           "day": 10,
           "pool": 0,
           "delta_M2_minus_M1": 0.17246842800320603,
-          "i3_mean_abs": 0.11150643353687135
+          "i3_mean_abs": 7.792153656834462e-07
         },
         {
           "context": 110,
           "day": 9,
           "pool": 0,
           "delta_M2_minus_M1": 0.15865143485373542,
-          "i3_mean_abs": 0.11186526899451511
+          "i3_mean_abs": 2.5835762373175677e-06
         },
         {
           "context": 123,
           "day": 10,
           "pool": 0,
           "delta_M2_minus_M1": 0.12852758046627924,
-          "i3_mean_abs": 0.19103209468845245
+          "i3_mean_abs": 2.5311480080336677e-06
         },
         {
           "context": 389,
           "day": 9,
           "pool": 2,
           "delta_M2_minus_M1": 0.11809829472889,
-          "i3_mean_abs": 0.13948176656131112
+          "i3_mean_abs": 3.001613772350235e-12
         },
         {
           "context": 394,
           "day": 10,
           "pool": 2,
           "delta_M2_minus_M1": -0.11696018518877714,
-          "i3_mean_abs": 0.06740974862354328
+          "i3_mean_abs": 6.308472263090911e-13
         },
         {
           "context": 124,
           "day": 10,
           "pool": 0,
           "delta_M2_minus_M1": 0.10976273662194173,
-          "i3_mean_abs": 0.09147585693484332
+          "i3_mean_abs": 7.526546103327665e-07
         },
         {
           "context": 249,
           "day": 9,
           "pool": 1,
           "delta_M2_minus_M1": -0.09329153207285756,
-          "i3_mean_abs": 0.15670571165701996
+          "i3_mean_abs": 1.3429824659757135e-10
         },
         {
           "context": 251,
           "day": 9,
           "pool": 1,
           "delta_M2_minus_M1": -0.09029566594257214,
-          "i3_mean_abs": 0.11581705304633055
+          "i3_mean_abs": 1.74375787883226e-10
         },
         {
           "context": 384,
           "day": 9,
           "pool": 2,
           "delta_M2_minus_M1": -0.08500398866927024,
-          "i3_mean_abs": 0.0383318576787159
+          "i3_mean_abs": 2.7812196989884795e-13
         },
         {
           "context": 271,
           "day": 11,
           "pool": 1,
           "delta_M2_minus_M1": -0.07576232421695561,
-          "i3_mean_abs": 0.051704214413432946
+          "i3_mean_abs": 2.2034962743333608e-10
         }
       ],
-      "spearman_delta_vs_i3": 0.16276083467094704,
-      "i3_mean_abs": 0.045162421917055995
+      "spearman_delta_vs_i3": 0.16167428077540436,
+      "i3_mean_abs": 3.7002000762266763e-07
     },
     "comparators": {
       "M1": {
@@ -167,13 +178,12 @@
         "mae": 0.06393940952308193
       }
     },
-    "compression_gap": 0.0057696112885868844,
     "pqc_vs_mlp_gap": 0.014138767164551647,
     "interpretation": {
       "cnot_concentrated": false,
       "cnot_i3_association": "descriptive only",
-      "compression_gap": "M3 vs M6 gap is small relative to M1 vs M3 gap",
-      "failure_source": "PQC ranking/optimization gap dominates; 6D compression alone does not explain the full gap"
+      "comparison_note": "M1 vs M3 share 6D input; M3 vs M6 differs in input, model structure and capacity, so it is not a controlled compression ablation.",
+      "failure_source": "M1 remains worse than M3 with the same 6D input; the PQC learning/ranking gap is not explained by input information alone."
     }
   },
   "qk0_audit": {
@@ -190,13 +200,15 @@
     "proposed_qk0": {
       "train_samples": 512,
       "validation_samples": 256,
-      "eval_contexts": 8,
-      "eval_candidates_per_context": 176,
+      "validation_contexts": 8,
+      "validation_candidates_per_context": 176,
+      "evaluation_contexts": 0,
       "landmarks": 128,
-      "quantum_kernel": "6 qubit angle encoding, statevector fidelity; no full matrix",
+      "quantum_kernel": "two data-encoding rounds; QK-A no CNOT, QK-B CNOT between rounds; statevector fidelity",
       "classical_controls": [
         "RBF KRR",
-        "polynomial KRR"
+        "polynomial KRR",
+        "simple linear KRR baseline"
       ],
       "kernel_diagnostics": [
         "off-diagonal mean/std",
