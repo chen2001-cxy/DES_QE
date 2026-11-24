@@ -1,6 +1,6 @@
 # 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二已提交 METR-LA PQC V1 协议候选、正式配置候选、训练/评价入口与独立运行目录，并完成 M1 的 3 epoch 资源检查。正式网格和评价段尚未运行，训练链仍在审核修正。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二已提交 METR-LA PQC V1 协议候选、配置候选、训练/评价入口与独立运行目录，并完成六类模型的最小资源定标。正式网格和评价段尚未运行，评价汇总和运行溯源仍待收口。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -21,10 +21,10 @@ DES_QE/
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
 │  └─ experiment2/                    # 实验二 01 smoke、02 训练、03 评价入口
 ├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
-├─ tests/                              # 当前 140 passed + 2 skipped（DS 报告）
+├─ tests/                              # 当前 142 passed + 2 skipped（DS 报告）
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
-├─ runs/experiment2/                   # 实验二运行产物；当前仅 M1 资源检查
+├─ runs/experiment2/                   # 实验二运行产物；当前仅六类模型资源定标
 ├─ reports/                            # 实验一机器结果与缓存；实验二正式结果尚未生成
 ├─ docs/
 │  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
