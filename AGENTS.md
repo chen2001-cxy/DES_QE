@@ -21,14 +21,14 @@
 | --- | --- |
 | 阶段 | 实验一已冻结；实验二处于预协议阶段，正式协议尚未冻结 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
-| 实验二（预协议） | METR-LA 缓存审计、PQC V1 协议草稿、PennyLane 兼容性检查及批量最小模型接口已完成；正式训练/评价循环尚未实现或运行，线路重上传语义仍待协议一致性复核 |
+| 实验二（预协议） | METR-LA 缓存审计、PQC V1 协议草稿、PennyLane 兼容性检查、批量最小模型接口及两轮数据重上传/CNOT 消融回归检查已完成；正式协议尚未冻结，训练/评价循环尚未实现或运行 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；数据入口位于 `scripts/data_processing/`，实验一入口位于 `scripts/experiment1/`，实验二接线检查位于 `scripts/experiment2/` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **134 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含 PennyLane 兼容性、实验二特征与未见组合预处理隔离、PQC/MLP 空集锚定及梯度检查） |
+| 测试 | **135 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含 PennyLane 兼容性、未见组合预处理隔离、两轮重上传、CNOT 消融差异、PQC/MLP 空集锚定及梯度检查） |
 | 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -210,7 +210,7 @@ DES_QE/
 ├─ scripts/                # data_processing/ + experiment1/ + experiment2/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 当前 134 passed + 2 skipped
+├─ tests/                  # 当前 135 passed + 2 skipped
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
 ├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
@@ -234,7 +234,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）或缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 134 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 135 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送

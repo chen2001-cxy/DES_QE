@@ -1,6 +1,6 @@
 # 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二处于预协议阶段，已完成 METR-LA 缓存审计、PennyLane 兼容性检查和批量最小模型接口，尚未实现或运行正式训练/评价。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二处于预协议阶段，已完成 METR-LA 缓存审计、PennyLane 兼容性检查、批量最小模型接口及线路回归检查，尚未冻结正式协议，也未实现或运行正式训练/评价。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -21,7 +21,7 @@ DES_QE/
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
 │  └─ experiment2/                    # 实验二入口（当前为01 smoke）
 ├─ src/qe/                             # 公共实现；quantum/ 为实验二最小接口
-├─ tests/                              # 当前 134 passed + 2 skipped，含环境与实验二接口检查
+├─ tests/                              # 当前 135 passed + 2 skipped，含环境与实验二接口/线路检查
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹；experiment2/ 后续新建
 ├─ reports/                            # 实验一机器结果与缓存；实验二结果后续另建
