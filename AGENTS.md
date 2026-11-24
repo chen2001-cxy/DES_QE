@@ -28,7 +28,7 @@
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **152 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含 seen-only 选模、生产 candidate hash、M1/M2 配对、M5 确定性 C*、96次计划与恢复保护检查） |
+| 测试 | **156 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含正式评价产物原子写入、身份与哈希校验、跨模型对齐、CNOT 差值方向及既有训练/选模检查） |
 | 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -210,7 +210,7 @@ DES_QE/
 ├─ scripts/                # data_processing/ + experiment1/ + experiment2/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 当前 152 passed + 2 skipped（DS 报告）
+├─ tests/                  # 当前 156 passed + 2 skipped（DS 报告）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
 ├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）

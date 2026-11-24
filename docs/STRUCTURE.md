@@ -21,7 +21,7 @@ DES_QE/
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
 │  └─ experiment2/                    # 实验二 01 smoke、02 训练、03 评价入口
 ├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
-├─ tests/                              # 当前 152 passed + 2 skipped（DS 报告）
+├─ tests/                              # 当前 156 passed + 2 skipped（DS 报告）
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
 ├─ runs/experiment2/                   # 实验二 96 个候选训练 run、checkpoint 与资源定标
