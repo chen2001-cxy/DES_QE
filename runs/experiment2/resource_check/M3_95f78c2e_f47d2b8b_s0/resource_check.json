@@ -1,0 +1,16 @@
+{
+  "run_id": "M3_95f78c2e_f47d2b8b_s0",
+  "model": "M3",
+  "epochs": 3,
+  "epoch_seconds": [
+    0.7453233999985969,
+    0.04276480000407901,
+    0.03747329999168869
+  ],
+  "total_seconds": 2.415077999990899,
+  "peak_memory_mb": 953.99609375,
+  "model_runs": 18,
+  "model_epoch_budget": 2700,
+  "estimated_model_seconds": 108.32143499428639,
+  "estimated_model_hours": 0.030089287498412887
+}

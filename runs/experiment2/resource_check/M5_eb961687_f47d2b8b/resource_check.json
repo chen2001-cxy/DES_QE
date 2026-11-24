@@ -1,0 +1,12 @@
+{
+  "run_id": "M5_eb961687_f47d2b8b",
+  "model": "M5",
+  "epochs": 0,
+  "epoch_seconds": [],
+  "total_seconds": 0.14806989999487996,
+  "peak_memory_mb": 760.046875,
+  "model_runs": 6,
+  "model_epoch_budget": 0,
+  "estimated_model_seconds": 0.8884193999692798,
+  "estimated_model_hours": 0.00024678316665813324
+}

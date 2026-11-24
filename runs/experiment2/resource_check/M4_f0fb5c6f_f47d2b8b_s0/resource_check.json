@@ -1,0 +1,16 @@
+{
+  "run_id": "M4_f0fb5c6f_f47d2b8b_s0",
+  "model": "M4",
+  "epochs": 3,
+  "epoch_seconds": [
+    0.8316333999973722,
+    0.1483652000024449,
+    0.1531972999946447
+  ],
+  "total_seconds": 2.779477100004442,
+  "peak_memory_mb": 1130.890625,
+  "model_runs": 18,
+  "model_epoch_budget": 2700,
+  "estimated_model_seconds": 407.109374996071,
+  "estimated_model_hours": 0.1130859374989086
+}

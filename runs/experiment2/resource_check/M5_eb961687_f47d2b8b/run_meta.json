@@ -1,0 +1,68 @@
+{
+  "run_id": "M5_eb961687_f47d2b8b",
+  "trial_hash": "eb96168742707c000bf30a4cff1e30dbc0f10de3e55a81c6542cb25cc5c72645",
+  "model": "M5",
+  "seed": null,
+  "epochs": 0,
+  "lr": 0.0,
+  "init_scale": 0.0,
+  "hidden": 32,
+  "alpha": 1.0,
+  "batch_contexts": 8,
+  "config_sha256": "ad6afdf9a17441dc4126b7a37458c8dcdbd847b87e14b6f9c5e0821dd82adb87",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "index_sha256": "c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975",
+  "checkpoint_sha256": "93ed13bfeff1ea442ae5004e6510052d80ae331ea43f7c69487eaec1d4636e03",
+  "git_commit": "8f533928fd9e3b1c0c6d1dade45ee3a82ddbf4b2",
+  "command": "scripts\\experiment2\\02_train_pqc_v1.py --resource-check --model M5",
+  "python": "3.14.7",
+  "torch": "2.15.0+cu132",
+  "numpy": "2.5.4",
+  "pennylane": "0.45.1",
+  "worktree_dirty": false,
+  "split": {
+    "train": 216,
+    "val": 108,
+    "eval": 90
+  },
+  "domains": {
+    "1": {
+      "full": 10,
+      "seen": 8,
+      "unseen": 2
+    },
+    "2": {
+      "full": 45,
+      "seen": 36,
+      "unseen": 9
+    },
+    "3": {
+      "full": 120,
+      "seen": 96,
+      "unseen": 24
+    }
+  },
+  "label_scale": 0.08030262130741726,
+  "elapsed_seconds": 0.14806989999487996,
+  "peak_memory_mb": 760.046875,
+  "validation": {
+    "regret_full": {
+      "1": 0.04211963073422151,
+      "2": 0.06579644978182231,
+      "3": 0.07805812808728756
+    },
+    "regret_seen": {
+      "1": 0.0414615959141109,
+      "2": 0.06225586672861475,
+      "3": 0.07424531933267489
+    },
+    "regret_unseen": {
+      "1": 0.006595003946797957,
+      "2": 0.04738142609613252,
+      "3": 0.06255735875506628
+    },
+    "mae": 0.05986849300882252,
+    "rmse": 0.07690822509678996,
+    "mean_regret_full": 0.06199140286777712
+  }
+}

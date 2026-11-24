@@ -1,0 +1,16 @@
+{
+  "run_id": "M6_3ea10f47_f47d2b8b_s0",
+  "model": "M6",
+  "epochs": 3,
+  "epoch_seconds": [
+    2.6547696000052383,
+    0.19413629999326076,
+    0.1923677000013413
+  ],
+  "total_seconds": 4.728108600000269,
+  "peak_memory_mb": 1110.3046875,
+  "model_runs": 18,
+  "model_epoch_budget": 2700,
+  "estimated_model_seconds": 521.7803999927128,
+  "estimated_model_hours": 0.14493899999797577
+}
