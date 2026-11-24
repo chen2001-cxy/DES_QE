@@ -1,9 +1,9 @@
 {
   "host": "LAPTOP-A00I8ITE",
-  "timestamp_utc": "2026-11-24T12:38:31.095481+00:00",
+  "timestamp_utc": "2026-11-24T13:47:19.459634+00:00",
   "platform": "Windows-11-10.0.26300-SP0",
   "python": "3.14.7 | packaged by Anaconda, Inc. | (main, Aug 14 2026, 10:12:46) [MSC v.1942 64 bit (AMD64)]",
-  "git_commit": "4248710723301c872c89bea7c76fe72dd53d33a3",
+  "git_commit": "c8697f060a40bfe5948040848d33b7ce64b29fc4",
   "worktree_dirty": true,
   "python_version": "3.14.7",
   "torch": "2.15.0+cu132",
@@ -14,17 +14,17 @@
     "index_sha256": "c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975",
     "grid_plan_sha256": "ec61aa23c587673814abad94db84b935613c5c2918379f46e3e8b21d9e3057d6"
   },
-  "disk_free_gb": 426.16987228393555,
+  "disk_free_gb": 426.1697235107422,
   "output_writable": true,
   "run_states": {
-    "complete": 0,
-    "pending": 96,
+    "complete": 78,
+    "pending": 18,
     "incomplete": 0,
     "missing": 0
   },
   "dry_run": {
     "returncode": 0,
-    "stdout": "planned=96 done=0 pending=96 incomplete=0\ndry-run only; pass --execute to train pending runs",
+    "stdout": "planned=96 eligible=96 done=78 pending=18 incomplete=0\ndry-run only; pass --execute to train pending runs",
     "stderr": ""
   }
 }

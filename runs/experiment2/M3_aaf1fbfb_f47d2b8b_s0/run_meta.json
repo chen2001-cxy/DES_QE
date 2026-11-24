@@ -1,0 +1,72 @@
+{
+  "run_id": "M3_aaf1fbfb_f47d2b8b_s0",
+  "candidate_hash": "aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3",
+  "model": "M3",
+  "seed": 0,
+  "epochs": 150,
+  "lr": 0.0005,
+  "init_scale": 0.01,
+  "hidden": 64,
+  "alpha": 1.0,
+  "batch_contexts": 8,
+  "config_sha256": "ad6afdf9a17441dc4126b7a37458c8dcdbd847b87e14b6f9c5e0821dd82adb87",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "index_sha256": "c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975",
+  "checkpoint_sha256": "63528d6f6b8bae739885e1e4662eb95c490b0020e6ba63da1d5c84da0ea6df06",
+  "git_commit": "c8697f060a40bfe5948040848d33b7ce64b29fc4",
+  "command": "scripts/experiment2/02_train_pqc_v1.py --model M3 --epochs 150 --lr 0.0005 --init-scale 0.01 --hidden 64 --alpha 1.0 --seed 0",
+  "python": "3.14.7",
+  "torch": "2.15.0+cu132",
+  "numpy": "2.5.4",
+  "pennylane": "0.45.1",
+  "worktree_dirty": true,
+  "split": {
+    "train": 216,
+    "val": 108,
+    "eval": 90
+  },
+  "domains": {
+    "1": {
+      "full": 10,
+      "seen": 8,
+      "unseen": 2
+    },
+    "2": {
+      "full": 45,
+      "seen": 36,
+      "unseen": 9
+    },
+    "3": {
+      "full": 120,
+      "seen": 96,
+      "unseen": 24
+    }
+  },
+  "label_scale": 0.08030262130741726,
+  "elapsed_seconds": 3.1224030000012135,
+  "peak_memory_mb": 967.0,
+  "best_val_regret": 0.05543311117696307,
+  "validation": {
+    "regret_full": {
+      "1": 0.052873880403546736,
+      "2": 0.061344926914425224,
+      "3": 0.06678445374784395
+    },
+    "regret_seen": {
+      "1": 0.04405960124886956,
+      "2": 0.05935199711149083,
+      "3": 0.06288773517052881
+    },
+    "regret_unseen": {
+      "1": 0.01047652122791574,
+      "2": 0.04490182982896326,
+      "3": 0.06953735536472208
+    },
+    "mae": 0.05522677879593381,
+    "rmse": 0.07096858171150208,
+    "mean_regret_seen": 0.05543311117696307,
+    "mean_regret_full": 0.06033442035527197,
+    "mae_seen": 0.055182513472117896,
+    "mae_full": 0.05522677879593381
+  }
+}

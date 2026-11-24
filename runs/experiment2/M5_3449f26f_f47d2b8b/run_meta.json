@@ -1,0 +1,71 @@
+{
+  "run_id": "M5_3449f26f_f47d2b8b",
+  "candidate_hash": "3449f26fe94c8fbbdb0af6c2003492201b52c422564d4c1a1c4d035b8713a9f7",
+  "model": "M5",
+  "seed": null,
+  "epochs": 150,
+  "lr": 0.0,
+  "init_scale": 0.0,
+  "hidden": 32,
+  "alpha": 30.0,
+  "batch_contexts": 8,
+  "config_sha256": "ad6afdf9a17441dc4126b7a37458c8dcdbd847b87e14b6f9c5e0821dd82adb87",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "index_sha256": "c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975",
+  "checkpoint_sha256": "fbdc4654254622f6b46fcf8b83f836ac665a627de7abd9347bcb9f9427059640",
+  "git_commit": "c8697f060a40bfe5948040848d33b7ce64b29fc4",
+  "command": "scripts/experiment2/02_train_pqc_v1.py --model M5 --epochs 150 --lr 0.0 --init-scale 0.0 --hidden 32 --alpha 30.0",
+  "python": "3.14.7",
+  "torch": "2.15.0+cu132",
+  "numpy": "2.5.4",
+  "pennylane": "0.45.1",
+  "worktree_dirty": true,
+  "split": {
+    "train": 216,
+    "val": 108,
+    "eval": 90
+  },
+  "domains": {
+    "1": {
+      "full": 10,
+      "seen": 8,
+      "unseen": 2
+    },
+    "2": {
+      "full": 45,
+      "seen": 36,
+      "unseen": 9
+    },
+    "3": {
+      "full": 120,
+      "seen": 96,
+      "unseen": 24
+    }
+  },
+  "label_scale": 0.08030262130741726,
+  "elapsed_seconds": 0.13946790000773035,
+  "peak_memory_mb": 760.7734375,
+  "validation": {
+    "regret_full": {
+      "1": 0.04211963073422151,
+      "2": 0.06558222475215399,
+      "3": 0.07805812808728756
+    },
+    "regret_seen": {
+      "1": 0.0414615959141109,
+      "2": 0.06204164169894643,
+      "3": 0.07424531933267489
+    },
+    "regret_unseen": {
+      "1": 0.006595003946797957,
+      "2": 0.04738142609613252,
+      "3": 0.05949320302767424
+    },
+    "mae": 0.05991018306771887,
+    "rmse": 0.07691574319985975,
+    "mean_regret_seen": 0.05924951898191074,
+    "mean_regret_full": 0.06191999452455435,
+    "mae_seen": 0.05975403010327117,
+    "mae_full": 0.05991018306771887
+  }
+}
