@@ -9,7 +9,7 @@
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二预协议**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md)
+- **实验二预协议**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [协议草稿](docs/experiment2/01-实验二协议_草稿.md) · [缓存审计](docs/experiment2/02-实验一集合缓存接口审计.md) · [兼容性检查](docs/experiment2/04-PennyLane兼容性检查.md) · [PQC V1 最小实现](docs/experiment2/05-PQC-V1最小实现.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
@@ -61,12 +61,12 @@ data/
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
 
-python scripts/06_bootstrap_stats.py                 # 读现成主线结果，<1 s
-python scripts/05_combination_utility.py --smoke     # 组合效用小规模，约 10 s
-python scripts/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
-python scripts/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
-python scripts/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider              # 133 passed + 2 skipped
+python scripts/experiment1/06_bootstrap_stats.py                 # 读现成主线结果，<1 s
+python scripts/experiment1/05_combination_utility.py --smoke     # 组合效用小规模，约 10 s
+python scripts/experiment1/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
+python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
+python scripts/experiment1/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
+python -m pytest -q -p no:cacheprovider                          # 134 passed + 2 skipped
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
@@ -74,12 +74,12 @@ python -m pytest -q -p no:cacheprovider              # 133 passed + 2 skipped
 PEMS-BAY 的对应入口（需显式给数据集配置）：
 
 ```powershell
-python scripts/07_high_order_analysis.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --high-order configs/high_order_bay_v2.yaml
-python scripts/08_shared_history.py --experiment configs/experiment_bay_v2.yaml --order 3 --timesteps 12 --history-seed 2030
-python scripts/09_build_set_cache.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
-python scripts/10_train_sets.py --dataset pems-bay --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --epochs 60 --device cuda
-python scripts/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_<...>.json --dataset pems-bay --sets-config configs/sets_bay_v2.yaml
-python scripts/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
+python scripts/experiment1/07_high_order_analysis.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --high-order configs/high_order_bay_v2.yaml
+python scripts/experiment1/08_shared_history.py --experiment configs/experiment_bay_v2.yaml --order 3 --timesteps 12 --history-seed 2030
+python scripts/experiment1/09_build_set_cache.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
+python scripts/experiment1/10_train_sets.py --dataset pems-bay --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --epochs 60 --device cuda
+python scripts/experiment1/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_<...>.json --dataset pems-bay --sets-config configs/sets_bay_v2.yaml
+python scripts/experiment1/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
 ```
 
 Intel Lab 与三数据集完整复现命令见 [实验一 REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)，根 README 不再复制整套命令。
@@ -87,17 +87,17 @@ Intel Lab 与三数据集完整复现命令见 [实验一 REPRODUCE](experiments
 方案 C（同一环境，显式开 GPU 时加 `--device cuda`）：
 
 ```powershell
-python scripts/09_build_set_cache.py --force   # 约 40 s
-python scripts/10_train_sets.py --epochs 60 --force
+python scripts/experiment1/09_build_set_cache.py --force   # 约 40 s
+python scripts/experiment1/10_train_sets.py --epochs 60 --force
 ```
 
 ### 从原始数据重建（需要 `data/` 中的 h5）
 
 ```powershell
-python scripts/01_check_data.py --dataset metr-la
-python scripts/02_build_dataset.py --config configs/metr_la_v2.yaml
-python scripts/03_fit_reconstructor.py        # ~18 min
-python scripts/04_run_baselines.py            # ~13 min
+python scripts/data_processing/01_check_data.py --dataset metr-la
+python scripts/data_processing/02_build_dataset.py --config configs/metr_la_v2.yaml
+python scripts/experiment1/03_fit_reconstructor.py        # ~18 min
+python scripts/experiment1/04_run_baselines.py            # ~13 min
 ```
 
 ## 4. 目录
@@ -107,9 +107,9 @@ python scripts/04_run_baselines.py            # ~13 min
 | `experiments/` | 实验一冻结身份与实验二预协议身份；每个实验包含 README、MANIFEST 和 REPRODUCE |
 | `configs/` | 实验一的 17 个 YAML，以及实验二预协议配置入口（见 `configs/README.md`） |
 | `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型、Intel Lab 解析，以及实验二 `quantum/` 最小接口 |
-| `scripts/` | 按职责分组：`data_processing/` 为可复用数据入口，`experiment1/` 保留冻结的03–12编号，`experiment2/`及后续实验在各自目录内从01开始；迁移完成前以 `scripts/README.md` 为准 |
+| `scripts/` | 已按职责分组：`data_processing/` 为可复用数据入口，`experiment1/` 保留冻结的03–12编号，`experiment2/`及后续实验在各自目录内从01开始 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
-| `tests/` | 133 个通过测试；含 PennyLane 环境兼容性及实验二特征/PQC/MLP 最小接口检查 |
+| `tests/` | 当前 134 passed + 2 skipped；含 PennyLane 兼容性、实验二未见组合预处理隔离及 PQC/MLP 最小接口检查 |
 | `docs/` | 根目录为协议与台账；`experiment1/` 为实验一入口；`experiment2/` 为实验二协议、缓存和环境核验入口；另含指南与历史阶段材料 |
 | `requirements*.txt` | 核心、PyTorch 与量子扩展三层依赖；正式实验统一安装进 `des_qe_ds` |
 | `reports/` | 实验一机器结果与冻结集合缓存，按 README 分组；三个数据集以文件名前缀区分 |

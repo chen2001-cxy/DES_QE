@@ -21,27 +21,28 @@
 | --- | --- |
 | 阶段 | 实验一已冻结；实验二处于预协议阶段，正式协议尚未冻结 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
-| 实验二（预协议） | METR-LA 缓存审计、PQC V1 协议草稿、PennyLane 兼容性检查及最小模型接口已完成；正式训练/评价循环尚未实现或运行 |
-| 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；`scripts/01–12` 为既有实验链，`scripts/experiment2/01_pqc_smoke.py` 为实验二接线检查 |
+| 实验二（预协议） | METR-LA 缓存审计、PQC V1 协议草稿、PennyLane 兼容性检查及批量最小模型接口已完成；正式训练/评价循环尚未实现或运行，线路重上传语义仍待协议一致性复核 |
+| 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；数据入口位于 `scripts/data_processing/`，实验一入口位于 `scripts/experiment1/`，实验二接线检查位于 `scripts/experiment2/` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **133 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PennyLane 环境兼容性及实验二特征、PQC/MLP 空集锚定与梯度检查） |
+| 测试 | **134 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含 PennyLane 兼容性、实验二特征与未见组合预处理隔离、PQC/MLP 空集锚定及梯度检查） |
 | 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
 恢复已清理的历史过程文档。
 
-### 0.1 实验之间的逻辑关系（硬规则）
+### 0.1 项目研究模块之间的逻辑关系（硬规则）
 
-- **实验一、实验二及后续实验是并列的研究模块，不是必须依次证明的流水步骤。** 后一实验可以复用前一实验的数据、任务接口、标签和评价口径，但不以此前实验得到正结果为启动条件。
+- 正式实验、探索实验、消融、数据集适配和方法分支默认是可独立成立的研究模块，不是必须依次得到正结果的流水步骤。时间顺序和“实验一、二、三”等名称用于组织项目，不自动建立科学依赖。
+- 只有当某模块的正式协议明确把另一模块的冻结产物列为输入时，二者才构成工程依赖；依赖的是指定的数据、参数、缓存或接口，不是对方必须得到某种结论。
 - 实验一已经建立经典动态选择、局部集合效用和集合学习基线；其结果是“动态选择效果具有数据依赖性、稳定高阶互补证据不足、Deep Sets 未显示跨数据集稳定选择优势”。这些发现用于确定后续对照和解释背景，**不证明量子模型必要，也不否定从量子模型、量子核或组合优化等其他角度继续研究。**
 - 共享数据或代码只表示工程复用，不表示研究问题相同。每个实验都应有自己的问题定义、协议、配置、运行身份、结果与停止条件；不得把一个实验的负结果写成另一个实验不能开展的理由，也不得把一个实验的正结果直接写成另一个实验的机制证据。
 - 若不同实验后来出现可联系的现象，再通过配对分析、分层、相关性或消融研究联系；在观察和验证之前，不预设因果关系。
-- 文件夹负责表达实验归属，编号只在所属文件夹内表示内部顺序。实验一保留03–12是历史溯源要求，不表示实验二必须从13开始，也不表示实验三依赖实验二。
+- 文件夹负责表达模块归属，编号只在所属文件夹内表示内部顺序。实验一保留03–12是历史溯源要求；实验二、实验三及未来正式实验均可在各自目录从01开始，编号不得被解释为实验依赖。
 
 ## 1. 运行环境
 
@@ -56,7 +57,7 @@
 ```powershell
 conda activate des_qe_ds
 $env:PYTHONIOENCODING = 'utf-8'
-python scripts/06_bootstrap_stats.py        # 例：直接跑主链脚本
+python scripts/experiment1/06_bootstrap_stats.py        # 例：直接跑实验一主链脚本
 ```
 
 ⚠️ Windows 上未激活环境时不要用裸 `python`：PATH 里的 `python.exe` 可能是 Microsoft Store 占位符。
@@ -206,10 +207,10 @@ DES_QE/
 ├─ configs/                # 17 个 YAML（含 5 个 Intel Lab 配置）+ README
 ├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、experiment1/、experiment2/、exploration/、assets/
 ├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；METR-LA 与 PEMS-BAY 结果按前缀区分
-├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
+├─ scripts/                # data_processing/ + experiment1/ + experiment2/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 126 个测试
+├─ tests/                  # 当前 134 passed + 2 skipped
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
 ├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
@@ -233,7 +234,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）或缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 133 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 134 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
@@ -298,7 +299,7 @@ fatal: Could not read from remote repository.
 
 本节是 DS 后续新增、修改和归档文件时的放置规则。先按用途确定位置，再创建文件；不得先散落到根目录、等阶段结束再集中清理。用户当次明确指定位置时，以用户要求为准。
 
-总入口为根 `README.md`；文档入口为 `docs/00-索引.md`；结构与迁移关系见 `docs/STRUCTURE.md`。当前已批准将脚本按数据处理、实验一和实验二分组；迁移完成并验收后，不再无理由重复搬动冻结入口或结果。
+总入口为根 `README.md`；文档入口为 `docs/00-索引.md`；结构与迁移关系见 `docs/STRUCTURE.md`。脚本已按可复用数据处理与实验归属完成分组；后续正式实验沿用同一规则建立独立目录，不再把入口堆回 `scripts/` 根目录，也不无理由重复搬动冻结入口或结果。
 
 | 文件用途 | 应放位置 | 约束 |
 | --- | --- | --- |
