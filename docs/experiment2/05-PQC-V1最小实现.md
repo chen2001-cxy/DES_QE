@@ -7,7 +7,7 @@
 | 文件 | 作用 |
 | --- | --- |
 | `src/qe/quantum/features.py` | METR-LA 缓存读取、6 维组合摘要、划分、标准化、空集摘要、未见组合索引 |
-| `src/qe/quantum/pqc.py` | 6 qubit、2 轮重上传、环状 CNOT、6 个 Z 期望、仿射读出、空集锚定 |
+| `src/qe/quantum/pqc.py` | 6 qubit、2 轮重上传、环状 CNOT、6 个 Z 期望、无 bias 线性读出、空集锚定 |
 | `src/qe/quantum/classical.py` | 同输入 MLP 对照（相同 6 维摘要、空集锚定） |
 | `scripts/experiment2/01_pqc_smoke.py` | 4 个上下文、1 步优化器的接线检查 |
 | `tests/experiment2/test_quantum_features.py` | 特征形状、空集摘要、划分、未见组合索引 |
@@ -31,8 +31,9 @@
 - `PQCConfig(n_qubits=6, n_layers=2, ring=True)`；
 - `default.qubit` statevector；
 - QNode 使用 `AngleEmbedding` 批量前向，一次处理整批样本；
+- 数据编码位于每轮循环内，2 轮重上传是真正的重复编码，不是只编码一次；
 - 训练层交替 RX/RY，避免无 CNOT 时两层同轴 `RY` 退化为单层；
-- 6 个 Z 期望 → 无 bias 仿射读出；bias 在空集差分中会抵消，已移除；
+- 6 个 Z 期望 → 无 bias 无 bias 线性读出；bias 在空集差分中会抵消，已移除；
 - `forward(x, empty)` 返回 `g(q_S)-g(q_empty)`；
 - 空集行使用 `torch.unique` 去重后只算一次，再映射回批内；
 - `SameInputMLP.forward(x, empty)` 使用同一套输入与锚定；
@@ -42,7 +43,7 @@
 
 ```powershell
 python -m pytest tests/experiment2 -q -p no:cacheprovider
-# 6 passed
+# 7 passed
 ```
 
 smoke：

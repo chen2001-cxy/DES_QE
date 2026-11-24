@@ -57,8 +57,8 @@ class PQCSetModel(nn.Module):
 
         @qml.qnode(device, interface="torch", diff_method="backprop")
         def circuit(angles_batch, weights):
-            qml.AngleEmbedding(angles_batch, wires=range(n), rotation="Y")
             for layer in range(layers):
+                qml.AngleEmbedding(angles_batch, wires=range(n), rotation="Y")
                 for wire in range(n):
                     if layer % 2 == 0:
                         qml.RX(weights[layer, wire], wires=wire)

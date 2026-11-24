@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
-pytest.importorskip("pennylane")
+qml = pytest.importorskip("pennylane")
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -65,3 +65,24 @@ def test_same_input_mlp_empty_anchor():
     pred = model(x, empty)
     assert pred.shape == (4,)
     assert torch.isclose(pred[0], torch.zeros((), dtype=pred.dtype), atol=1e-6)
+
+def test_two_data_reuploads_and_cnot_ablation_are_not_identical():
+    x, empty = _inputs()
+    ring = PQCSetModel(PQCConfig(n_qubits=6, n_layers=2, ring=True))
+    plain = PQCSetModel(PQCConfig(n_qubits=6, n_layers=2, ring=False))
+    plain.load_state_dict(ring.state_dict())
+
+    angles = (np.pi / 2.0) * torch.tanh(x)
+    tape = qml.workflow.construct_tape(ring._qnode)(angles, ring.weights)
+    assert sum(op.name == "AngleEmbedding" for op in tape.operations) == 2
+
+    pred_ring = ring(x, empty)
+    pred_plain = plain(x, empty)
+    nonempty = [1, 3]
+    assert not torch.allclose(pred_ring[nonempty], pred_plain[nonempty], atol=1e-12)
+
+    ring.zero_grad()
+    plain.zero_grad()
+    pred_ring[nonempty].sum().backward()
+    pred_plain[nonempty].sum().backward()
+    assert not torch.allclose(ring.weights.grad, plain.weights.grad, atol=1e-12)
