@@ -178,3 +178,20 @@ def test_selection_manifest_uses_production_candidate_hash():
     assert manifest["selected"]["M2"]["candidate_hash"] == manifest["selected"]["M1"]["candidate_hash"]
     assert list(manifest["selected"]["M5"]["runs"]) == ["deterministic"]
     assert manifest["cstar"] == "M6"
+
+def test_m5_deterministic_can_become_cstar():
+    from qe.quantum.selection import select_manifest
+    base = dict(config_sha256="c", cache_sha256="h", index_sha256="i",
+                lr=1e-3, init_scale=0.01, hidden=32, alpha=1.0,
+                epochs=150, batch_contexts=8)
+    records = []
+    for model in ("M1", "M2", "M3", "M4", "M5", "M6"):
+        seeds = [None] if model == "M5" else [0, 1, 2]
+        score = 0.2 if model == "M5" else 0.5
+        cand = candidate_hash(**base)
+        for seed in seeds:
+            records.append({"model": model, "seed": seed, "candidate_hash": cand,
+                            "run_id": f"{model}_{seed}", "checkpoint_sha256": "a" * 64,
+                            "validation": {"mean_regret_full": score, "mae": score}})
+    manifest = select_manifest(records)
+    assert manifest["cstar"] == "M5"
