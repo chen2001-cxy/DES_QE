@@ -21,14 +21,14 @@
 | --- | --- |
 | 阶段 | 实验一已冻结；实验二处于预协议阶段，正式协议尚未冻结 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
-| 实验二（预协议） | METR-LA 集合缓存审计、PQC V1 协议草稿与 PennyLane 兼容性检查已完成；正式协议未冻结，模型未实现或训练 |
-| 代码 | `src/qe/` 公共模块（含 `intel_lab.py`）；`scripts/01–08` 主链与分析；`09/10/10b/11` 方案 C 与池内对照；`12` 可加性核验；`02` 支持 `dataset: intel_lab` |
+| 实验二（预协议） | METR-LA 缓存审计、PQC V1 协议草稿、PennyLane 兼容性检查及最小模型接口已完成；正式训练/评价循环尚未实现或运行 |
+| 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；`scripts/01–12` 为既有实验链，`scripts/experiment2/01_pqc_smoke.py` 为实验二接线检查 |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **128 passed + 2 skipped**（统一环境 `des_qe_ds`；新增 PennyLane 6 qubit 前向、Torch 梯度/更新及 Lightning 设备检查） |
+| 测试 | **133 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PennyLane 环境兼容性及实验二特征、PQC/MLP 空集锚定与梯度检查） |
 | 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
