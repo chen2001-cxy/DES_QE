@@ -32,10 +32,11 @@ pip install -r requirements-ds.txt      # requirements.txt + torch；核心版�
 - 需要支持 sm_120（RTX 5060）的 torch 构建（cu132/cu128）；
 - 版本与迁移说明见 `AGENTS.md` §1–§3 与 `docs/guides/22-环境统一与复现核验.md`；
 - 历史环境 `des_qe314` 仅归档，不再维护。
+- 实验二仍处于预协议阶段；量子框架与新增依赖尚未冻结，不在当前环境说明中提前登记。
 
 ## 2. 数据
 
-**仓库自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）与主线运行结果（`runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），装好环境即可直接跑第 3 节的“直接运行”。PEMS-BAY v2 与 Intel Lab v1 已在本地 `data_processed/` 生成；体积较大，是否随发布以 `.gitignore` 和 MANIFEST 为准。
+**仓库自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）与主线运行结果（`data_processed/metr_la_v2/runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），装好环境即可直接跑第 3 节的“直接运行”。PEMS-BAY v2 与 Intel Lab v1 已在本地 `data_processed/` 生成；体积较大，是否随发布以 `.gitignore` 和 MANIFEST 为准。
 
 三个数据集的原始文件说明（来源、结构、缺失、编号对应）见 [data/README.md](data/README.md)。
 
@@ -80,6 +81,8 @@ python scripts/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_<...>.j
 python scripts/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml
 ```
 
+Intel Lab 与三数据集完整复现命令见 [实验一 REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)，根 README 不再复制整套命令。
+
 方案 C（同一环境，显式开 GPU 时加 `--device cuda`）：
 
 ```powershell
@@ -100,13 +103,15 @@ python scripts/04_run_baselines.py            # ~13 min
 
 | 路径 | 内容 |
 | --- | --- |
-| `configs/` | 17 个 YAML：数据协议、实验配置、组合/高阶/集合参数、Intel Lab 配置（见 `configs/README.md`） |
+| `experiments/` | 实验一冻结身份与实验二预协议身份；每个实验包含 README、MANIFEST 和 REPRODUCE |
+| `configs/` | 实验一的 17 个 YAML，以及实验二预协议配置入口（见 `configs/README.md`） |
 | `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型与 Intel Lab 解析的公共模块 |
 | `scripts/` | 主链 01–06；分析 07 / 07b / 08；方案 C 09 / 10 / 10b / 11；可加性核验 12 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
 | `tests/` | 126 个测试 |
-| `docs/` | 根目录为协议与台账；`guides/` 为阅读指南；`experiment1/` 为实验一入口；`stage1/` 为第一阶段 |
-| `reports/` | 机器可读结果与 NPZ 缓存，按 README 分组；METR-LA 与 PEMS-BAY 结果平铺、按前缀区分 |
+| `docs/` | 根目录为协议与台账；`experiment1/` 为实验一入口；`experiment2/` 为实验二预协议入口；另含指南与历史阶段材料 |
+| `reports/` | 实验一机器结果与冻结集合缓存，按 README 分组；三个数据集以文件名前缀区分 |
+| `deliverables/experiment1/` | 实验一完整技术报告、精简结果报告及交付清单；修订版 PDF 待用户重转 |
 | `deliverables/stage1/` | 第一阶段交付物：报告 DOCX + PDF + MANIFEST |
 | `data/`、`data_processed/` | 原始数据、处理后数据与运行轨迹；保持现有路径 |
 
@@ -116,12 +121,12 @@ python scripts/04_run_baselines.py            # ~13 min
 
 | 实验 | 主指标 | 定义 | 方向 |
 | --- | --- | --- | --- |
-| 基线（01–06） | **固定分母任务 MAE** | 全网有效单元上的绝对误差；已观测单元误差记 0，但仍计入分母 | 交通数据集速度单位（C 当前仅交通），越低越好 |
+| 基线（01–06） | **固定分母任务 MAE** | 全网有效单元上的绝对误差；已观测单元误差记 0，但仍计入分母 | 各数据集原始单位：交通速度或 Intel Lab 温度，越低越好 |
 | 基线（次） | 未观测 MAE、RMSE、替换比例、选择耗时 | 未观测 MAE 分母随选择变化，只作描述，不跨方法比较 | 描述/参考 |
-| A/B（05/07/08） | 集合效用 `U(S)=L(∅)−L(S)` | 加入这组节点比不观测少多少误差 | 交通数据集速度单位（A/B 当前仅交通），越大越好 |
-| A/B | 边际 `m`、配对差 `D`、交互 `I2/I3` | 配对差控制节点组成差异；交互为 Möbius 反演后的纯组合效应 | 交通数据集速度单位（A/B 当前仅交通），交互越接近 0 越可加 |
-| C（09–11） | 预测 MAE / RMSE、分 K MAE | 分 K（1/2/3）避免三阶集合主导总体 | 交通数据集速度单位（C 当前仅交通），越低越好 |
-| C | **选择遗憾** `R` | 枚举最优效用 − 选中集合效用；另报池内随机遗憾与逐日/配对差 | 交通数据集速度单位（C 当前仅交通），越低越好 |
+| A/B（05/07/08） | 集合效用 `U(S)=L(∅)−L(S)` | 加入这组节点比不观测少多少误差 | 各数据集原始单位，越大越好 |
+| A/B | 边际 `m`、配对差 `D`、交互 `I2/I3` | 配对差控制节点组成差异；交互为 Möbius 反演后的纯组合效应 | 各数据集原始单位；绝对幅度越接近 0 越接近可加 |
+| C（09–11） | 预测 MAE / RMSE、分 K MAE | 分 K（1/2/3）避免三阶集合主导总体 | 各数据集原始单位，越低越好 |
+| C | **选择遗憾** `R` | 枚举最优效用 − 选中集合效用；另报池内随机遗憾与逐日/配对差 | 各数据集原始单位，越低越好 |
 
 要点：
 
@@ -140,7 +145,7 @@ python scripts/04_run_baselines.py            # ~13 min
 - 环境与复现：`docs/guides/22-环境统一与复现核验.md`
 - 实验二入口：`experiments/exp2_quantum_sensor_selection/README.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
-- 第二阶段结果文档：已并入 `docs/experiment1/results/` 与 `audits/`；历史草稿由 Git 追溯
+- 实验一扩展结果：已并入 `docs/experiment1/results/` 与 `audits/`；历史阶段草稿由 Git 追溯
 
 ## 7. 常见问题
 
