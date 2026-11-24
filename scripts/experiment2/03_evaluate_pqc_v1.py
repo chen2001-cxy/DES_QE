@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -113,10 +114,15 @@ def main(argv=None) -> int:
     report_dir = ROOT / cfg["outputs"]["report_dir"] / meta["run_id"]
     if (report_dir / "metrics.json").exists():
         raise SystemExit(f"evaluation already exists, refusing overwrite: {report_dir}")
-    report_dir.mkdir(parents=True, exist_ok=False)
-    (report_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
-    np.savez_compressed(report_dir / "predictions.npz", pred_raw=pred_raw, contexts=eval_idx, days=days,
+    report_dir.mkdir(parents=True, exist_ok=True)
+    pred_tmp = report_dir / "predictions.npz.tmp"
+    metrics_tmp = report_dir / "metrics.json.tmp"
+    np.savez_compressed(pred_tmp, pred_raw=pred_raw, contexts=eval_idx, days=days,
                         **{f"regret_k{k}": v for k, v in regrets.items()})
+    os.replace(pred_tmp, report_dir / "predictions.npz")
+    metrics["predictions_sha256"] = qe_io.sha256_file(report_dir / "predictions.npz")
+    metrics_tmp.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(metrics_tmp, report_dir / "metrics.json")
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
     return 0
 

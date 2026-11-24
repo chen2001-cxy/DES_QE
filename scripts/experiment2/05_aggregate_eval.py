@@ -25,15 +25,20 @@ def load_runs(manifest: dict, root: Path, manifest_hash: str) -> dict:
             metrics = json.loads((rdir / "metrics.json").read_text(encoding="utf-8"))
             pred = np.load(rdir / "predictions.npz")
             expected_seed = None if seed == "deterministic" else int(seed)
+            ident = manifest["identity"]
             if (metrics.get("run_id") != run["run_id"] or metrics.get("model") != model
                     or metrics.get("seed") != expected_seed
                     or metrics.get("checkpoint_sha256") != run["checkpoint_sha256"]
-                    or metrics.get("selection_manifest_sha256") != manifest_hash):
+                    or metrics.get("selection_manifest_sha256") != manifest_hash
+                    or metrics.get("config_sha256") != ident["config_sha256"]
+                    or metrics.get("cache_sha256") != ident["cache_sha256"]
+                    or metrics.get("index_sha256") != ident["index_sha256"]
+                    or metrics.get("predictions_sha256") != qe_io.sha256_file(rdir / "predictions.npz")):
                 raise SystemExit(f"evaluation identity mismatch: {run['run_id']}")
             per_seed[seed] = {
                 "metrics": metrics,
                 "regret": (pred["regret_k1"] + pred["regret_k2"] + pred["regret_k3"]) / 3.0,
-                "days": pred["days"],
+                "contexts": pred["contexts"], "days": pred["days"],
             }
         out[model] = per_seed
     return out
@@ -55,6 +60,33 @@ def nested_mean_std(per_seed_values: list[dict]) -> dict:
     return agg(per_seed_values)
 
 
+def cnot_summary(m1_seeds: dict, m2_seeds: dict, days: np.ndarray, reps: int) -> dict:
+    m1 = np.mean([s["regret"] for s in m1_seeds.values()], axis=0)
+    m2 = np.mean([s["regret"] for s in m2_seeds.values()], axis=0)
+    diff = m2 - m1
+    per_seed = {seed: float((m2_seeds[seed]["regret"].mean() - run["regret"].mean()))
+                for seed, run in m1_seeds.items() if seed in m2_seeds}
+    return {
+        "delta_R_M2_minus_M1": float(diff.mean()),
+        "per_seed_delta_R": per_seed,
+        "positive_seeds_M1_lower": int(sum(v > 0 for v in per_seed.values())),
+        "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
+        "bootstrap": paired_day_block_bootstrap(diff, days, reps=reps),
+    }
+
+
+def assert_aligned(runs: dict) -> None:
+    ref = runs["M1"]["0"]
+    for model, seeds in runs.items():
+        for seed, run in seeds.items():
+            if not np.array_equal(run["contexts"], ref["contexts"]):
+                raise SystemExit(f"context order mismatch: {model}/{seed}")
+            if not np.array_equal(run["days"], ref["days"]):
+                raise SystemExit(f"day order mismatch: {model}/{seed}")
+            if run["regret"].shape != ref["regret"].shape:
+                raise SystemExit(f"regret shape mismatch: {model}/{seed}")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="reports/experiment2/selection_manifest.json")
@@ -66,6 +98,7 @@ def main(argv=None) -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest_hash = qe_io.sha256_file(manifest_path)
     runs = load_runs(manifest, ROOT / args.runs, manifest_hash)
+    assert_aligned(runs)
     cstar = manifest["cstar"]
     summary = {"cstar": cstar, "models": {}, "paired": {}}
     for model, seeds in runs.items():
@@ -103,18 +136,8 @@ def main(argv=None) -> int:
                 "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
             }
     if "M1" in runs and "M2" in runs:
-        m1 = np.mean([s["regret"] for s in runs["M1"].values()], axis=0)
-        m2 = np.mean([s["regret"] for s in runs["M2"].values()], axis=0)
-        diff = m2 - m1
-        per_seed = {seed: float((runs["M2"][seed]["regret"].mean() - run["regret"].mean()))
-                    for seed, run in runs["M1"].items() if seed in runs["M2"]}
-        summary["ablation"] = {"M1_vs_M2_CNOT": {
-            "delta_R_M2_minus_M1": float(diff.mean()),
-            "per_seed_delta_R": per_seed,
-            "positive_seeds_M1_lower": int(sum(v > 0 for v in per_seed.values())),
-            "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
-            "bootstrap": paired_day_block_bootstrap(diff, days, reps=args.reps),
-        }}
+        days = runs["M1"]["0"]["days"]
+        summary["ablation"] = {"M1_vs_M2_CNOT": cnot_summary(runs["M1"], runs["M2"], days, args.reps)}
     (ROOT / args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

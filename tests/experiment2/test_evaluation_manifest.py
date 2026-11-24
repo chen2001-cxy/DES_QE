@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import shutil
 import sys
@@ -17,6 +18,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 def _load_runner():
     spec = importlib.util.spec_from_file_location("eval_manifest", ROOT / "scripts/experiment2/12_evaluate_manifest.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_aggregate():
+    spec = importlib.util.spec_from_file_location("aggregate", ROOT / "scripts/experiment2/05_aggregate_eval.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -45,10 +53,37 @@ def test_runner_complete_requires_identity(workdir):
     mod.ROOT = workdir
     rdir = workdir / "reports/experiment2/M1_test"
     rdir.mkdir(parents=True)
+    pred = rdir / "predictions.npz"
+    pred.write_bytes(b"predictions")
+    ph = hashlib.sha256(pred.read_bytes()).hexdigest()
     payload = {"run_id": "M1_test", "model": "M1", "seed": 0,
-               "checkpoint_sha256": "a" * 64, "selection_manifest_sha256": "m" * 64}
+               "checkpoint_sha256": "a" * 64, "selection_manifest_sha256": "m" * 64,
+               "predictions_sha256": ph}
     (rdir / "metrics.json").write_text(json.dumps(payload), encoding="utf-8")
     assert mod.complete("M1_test", "M1", 0, "a" * 64, "m" * 64)
     assert not mod.complete("M1_test", "M1", 1, "a" * 64, "m" * 64)
     assert not mod.complete("M1_test", "M1", 0, "b" * 64, "m" * 64)
     assert not mod.complete("M1_test", "M1", 0, "a" * 64, "n" * 64)
+    pred.write_bytes(b"corrupt")
+    assert not mod.complete("M1_test", "M1", 0, "a" * 64, "m" * 64)
+    pred.unlink()
+    assert not mod.complete("M1_test", "M1", 0, "a" * 64, "m" * 64)
+
+
+def test_alignment_and_cnot_direction():
+    import numpy as np
+    mod = _load_aggregate()
+    contexts = np.arange(4)
+    days = np.array([0, 0, 1, 1])
+    base = {"regret": np.array([0.1, 0.2, 0.1, 0.2]), "contexts": contexts, "days": days}
+    runs = {"M1": {"0": base, "1": base, "2": base},
+            "M2": {"0": {**base, "regret": np.array([0.2, 0.3, 0.2, 0.3])},
+                   "1": {**base, "regret": np.array([0.2, 0.3, 0.2, 0.3])},
+                   "2": {**base, "regret": np.array([0.2, 0.3, 0.2, 0.3])}}}
+    mod.assert_aligned(runs)
+    out = mod.cnot_summary(runs["M1"], runs["M2"], days, reps=20)
+    assert out["delta_R_M2_minus_M1"] > 0
+    assert out["positive_seeds_M1_lower"] == 3
+    bad = {"M1": {"0": base}, "M2": {"0": {**base, "contexts": contexts[::-1]}}}
+    with pytest.raises(SystemExit):
+        mod.assert_aligned(bad)

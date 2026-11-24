@@ -40,10 +40,13 @@ def log(msg):
 def complete(run_id, model, seed, ckpt, manifest_hash):
     rdir = ROOT / "reports/experiment2" / run_id
     mp = rdir / "metrics.json"
-    if not mp.exists():
+    pp = rdir / "predictions.npz"
+    if not mp.exists() or not pp.exists():
         return False
     try:
         m = json.loads(mp.read_text(encoding="utf-8"))
+        if m.get("predictions_sha256") != qe_io.sha256_file(pp):
+            return False
         return (m.get("run_id") == run_id and m.get("model") == model
                 and m.get("seed") == seed and m.get("checkpoint_sha256") == ckpt
                 and m.get("selection_manifest_sha256") == manifest_hash)
