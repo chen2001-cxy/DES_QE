@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe.quantum.experiment import load_experiment_data, make_run_id, per_context_regret  # noqa: E402
+from qe.quantum.identity import candidate_hash, grid_candidates  # noqa: E402
 from qe.quantum.features import load_cache  # noqa: E402
 from qe.quantum.pqc import PQCConfig, PQCSetModel  # noqa: E402
 from qe.quantum.train import build_model, evaluate_predictions, predict_scores, regret_by_k  # noqa: E402
@@ -141,17 +142,39 @@ def test_daily_regret_is_per_context_not_global():
     assert r.tolist() == [1.0, 2.0]
 
 
-def test_selection_manifest_pairs_m1_m2_and_freezes_cstar():
+def test_candidate_hash_groups_seeds_and_pairs_m1_m2():
+    base = dict(config_sha256="c", cache_sha256="h", index_sha256="i",
+                lr=1e-3, init_scale=0.01, hidden=32, alpha=1.0,
+                epochs=150, batch_contexts=8)
+    assert candidate_hash(**base) == candidate_hash(**base)
+    assert candidate_hash(**{**base, "lr": 5e-4}) != candidate_hash(**base)
+    cfg = __import__("yaml").safe_load(Path("configs/experiment2/pqc_v1.yaml").read_text(encoding="utf-8"))
+    plan = grid_candidates(cfg, "c", "h", "i")
+    assert len(plan) == 96
+    assert len({(r["model"], r["candidate_hash"], r["seed"]) for r in plan}) == 96
+    assert sum(r["model"] == "M1" for r in plan) == 18
+    m1 = {r["candidate_hash"] for r in plan if r["model"] == "M1"}
+    m2 = {r["candidate_hash"] for r in plan if r["model"] == "M2"}
+    assert m1 == m2
+    for cand in m1:
+        assert {r["seed"] for r in plan if r["model"] == "M1" and r["candidate_hash"] == cand} == {0, 1, 2}
+
+
+def test_selection_manifest_uses_production_candidate_hash():
     from qe.quantum.selection import select_manifest
     records = []
-    for model in ("M1", "M2", "M4", "M5", "M6"):
+    base = dict(config_sha256="c", cache_sha256="h", index_sha256="i",
+                lr=1e-3, init_scale=0.01, hidden=32, alpha=1.0,
+                epochs=150, batch_contexts=8)
+    for model in ("M1", "M2", "M3", "M4", "M5", "M6"):
         seeds = [None] if model == "M5" else [0, 1, 2]
+        cand = candidate_hash(**base)
         for seed in seeds:
-            trial = "t" + ("x" if model in ("M1", "M2") else model)
-            score = 0.5 if model != "M6" else 0.4
-            records.append({"model": model, "seed": seed, "trial_hash": trial,
+            score = 0.4 if model == "M6" else 0.5
+            records.append({"model": model, "seed": seed, "candidate_hash": cand,
                             "run_id": f"{model}_{seed}", "checkpoint_sha256": "a" * 64,
-                            "validation": {"mean_regret_full": score}})
+                            "validation": {"mean_regret_full": score, "mae": score}})
     manifest = select_manifest(records)
-    assert manifest["selected"]["M2"]["trial_hash"] == manifest["selected"]["M1"]["trial_hash"]
+    assert manifest["selected"]["M2"]["candidate_hash"] == manifest["selected"]["M1"]["candidate_hash"]
+    assert list(manifest["selected"]["M5"]["runs"]) == ["deterministic"]
     assert manifest["cstar"] == "M6"

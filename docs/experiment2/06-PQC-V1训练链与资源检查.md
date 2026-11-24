@@ -13,6 +13,7 @@
 | `scripts/experiment2/04_select_manifest.py` | 验证段选模、M1/M2 配对、冻结 C*，输出带哈希 manifest |
 | `scripts/experiment2/05_aggregate_eval.py` | 跨模型三种子、逐日配对和日块 bootstrap 汇总 |
 | `scripts/experiment2/06_resource_summary.py` | 分模型资源外推求和 |
+| `scripts/experiment2/07_grid_plan.py` | 生成 96 次正式网格计划，不执行训练 |
 | `src/qe/quantum/experiment.py` | 数据接口、同阶候选域、遗憾、索引与 run_id |
 | `src/qe/quantum/train.py` | 模型构造、训练、岭回归、评价辅助 |
 
@@ -65,7 +66,31 @@ SHA-256 C9A70603123D6AE9E4335C19C680C25020148A18B0A018BFB96E2D0DDD6CC975
 
 机器口径见 `runs/experiment2/resource_check/resource_summary.json`。该外推不含评价、数据加载、early stopping 提前结束和调参选模开销。
 
-## 4. 训练链检查
+## 4. 候选身份与网格计划
+
+- `candidate_hash` 不含模型编号和种子，只含超参数、配置、缓存、索引身份；
+- `run_id` 仍由模型、`candidate_hash`、缓存哈希和种子组成；
+- 同一候选的三个种子拥有同一 `candidate_hash`；
+- M1/M2 在同一超参数下共享 `candidate_hash`；
+- M5 使用 `deterministic` 键，不伪造种子。
+
+`07_grid_plan.py` 生成：
+
+```text
+reports/experiment2/grid_plan.json
+```
+
+计划共 96 次：
+
+- M1/M2/M3/M4/M6 各 18；
+- M5 6；
+- 已校验候选、种子、运行目录无重复、无遗漏。
+
+选模入口 `04_select_manifest.py` 只读取与当前配置/缓存/索引一致的运行，校验 checkpoint 哈希，要求 M1–M6 完整；M2 使用 M1 配置但记录 M2 自己的验证指标；并列时先比验证 MAE，再比固定候选哈希。
+
+汇总入口 `05_aggregate_eval.py` 同时生成 `vs M3` 与 `vs C*` 两套配对结果，并报告每个种子的原值、均值/标准差。
+
+## 5. 训练链检查
 
 新增测试覆盖：
 
@@ -79,10 +104,10 @@ SHA-256 C9A70603123D6AE9E4335C19C680C25020148A18B0A018BFB96E2D0DDD6CC975
 执行：
 
 ```text
-tests/experiment2: 17 passed
+tests/experiment2: 18 passed
 ```
 
-## 5. 未做
+## 6. 未做
 
 - 未运行完整网格；
 - 未运行评价段，避免在预算确认前产生效果结果；

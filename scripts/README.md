@@ -19,6 +19,7 @@
 | 实验二：选模 | `experiment2/04_select_manifest.py` | 验证段选模、M1/M2 配对、冻结 C*；尚未运行 |
 | 实验二：汇总 | `experiment2/05_aggregate_eval.py` | 三种子、逐日配对与日块 bootstrap；尚未运行 |
 | 实验二：资源汇总 | `experiment2/06_resource_summary.py` | 分模型资源外推求和 |
+| 实验二：网格计划 | `experiment2/07_grid_plan.py` | 生成 96 次正式计划，不执行训练 |
 
 ## 实验一调用关系
 

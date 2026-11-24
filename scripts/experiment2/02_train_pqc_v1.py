@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
 from qe.quantum.experiment import load_experiment_data, make_run_id, save_combination_index  # noqa: E402
+from qe.quantum.identity import candidate_hash  # noqa: E402
 from qe.quantum.train import evaluate_predictions, fit_ridge_model, predict_ridge, predict_scores, train_neural  # noqa: E402
 
 
@@ -125,12 +126,11 @@ def main(argv=None) -> int:
         init_scale = args.init_scale if args.init_scale is not None else 0.01
         batch = int(cfg["training"]["batch_contexts"])
 
-    trial = {"model": model_id, "seed": seed, "epochs": epochs, "lr": lr,
-             "init_scale": init_scale, "hidden": args.hidden, "alpha": args.alpha,
-             "batch_contexts": batch, "config_sha256": config_hash,
-             "cache_sha256": cache_hash, "index_sha256": index_hash}
-    trial_hash = sha256_hex(trial)
-    rid = make_run_id(model_id, trial_hash, cache_hash, seed)
+    cand = candidate_hash(config_sha256=config_hash, cache_sha256=cache_hash,
+                          index_sha256=index_hash, lr=lr, init_scale=init_scale,
+                          hidden=args.hidden, alpha=args.alpha, epochs=epochs,
+                          batch_contexts=batch)
+    rid = make_run_id(model_id, cand, cache_hash, seed)
     base = ROOT / cfg["outputs"]["run_dir"]
     run_dir = (base / "resource_check" / rid) if args.resource_check else (base / rid)
     run_dir.mkdir(parents=True, exist_ok=False)
@@ -153,7 +153,7 @@ def main(argv=None) -> int:
     elapsed = time.perf_counter() - start
     after = peak_memory_mb()
     meta = {
-        "run_id": rid, "trial_hash": trial_hash, "model": model_id, "seed": seed,
+        "run_id": rid, "candidate_hash": cand, "model": model_id, "seed": seed,
         "epochs": epochs, "lr": lr, "init_scale": init_scale, "hidden": args.hidden,
         "alpha": args.alpha, "batch_contexts": batch,
         "config_sha256": config_hash, "cache_sha256": cache_hash, "index_sha256": index_hash,

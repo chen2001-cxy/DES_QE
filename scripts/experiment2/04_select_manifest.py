@@ -34,6 +34,13 @@ def main(argv=None) -> int:
             continue
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         val = json.loads(val_path.read_text(encoding="utf-8"))
+        if (meta.get("config_sha256") != qe_io.sha256_file_normalized(cfg_path)
+                or meta.get("cache_sha256") != cfg["cache_sha256"]
+                or meta.get("index_sha256") != cfg["index"]["sha256"]):
+            raise SystemExit(f"run identity mismatch: {path}")
+        checkpoint = path / "checkpoint.pt"
+        if not checkpoint.exists() or qe_io.sha256_file(checkpoint) != meta["checkpoint_sha256"]:
+            raise SystemExit(f"checkpoint mismatch: {path}")
         meta["validation"] = val
         records.append(meta)
     manifest = select_manifest(records)
@@ -41,7 +48,7 @@ def main(argv=None) -> int:
         "config_sha256": qe_io.sha256_file_normalized(cfg_path),
         "cache_sha256": cfg["cache_sha256"],
         "index_sha256": cfg["index"]["sha256"],
-        "selection_source": "validation only",
+        "selection_source": "validation only; all M1-M6 required",
     }
     write_manifest(ROOT / args.out, manifest)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
