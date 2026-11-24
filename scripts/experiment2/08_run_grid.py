@@ -108,12 +108,15 @@ def main(argv=None) -> int:
             state["pending"].append(row["run_id"])
         else:
             state["incomplete_existing_run"].append(row["run_id"])
-    atomic_json(STATUS, status_payload(rows, state, started_at=started_at))
+    if args.execute:
+        atomic_json(STATUS, status_payload(rows, state, started_at=started_at))
     eligible = [r for r in rows if scope is None or r["model"] in scope]
     print(f"planned={len(rows)} eligible={len(eligible)} done={len(state['done'])} "
           f"pending={len(state['pending'])} incomplete={len(state['incomplete_existing_run'])}")
     if state["incomplete_existing_run"]:
         log_event(f"incomplete_existing_run={state['incomplete_existing_run']}")
+        if args.execute:
+            atomic_json(STATUS, status_payload(rows, state, started_at=started_at))
         return 1
     if not args.execute:
         print("dry-run only; pass --execute to train pending runs")

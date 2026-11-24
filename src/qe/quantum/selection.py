@@ -43,6 +43,7 @@ def select_manifest(records: list[dict], seeds=(0, 1, 2), cstar_pool=("M4", "M5"
                 "candidate_hash": cand,
                 "score": sum(r["validation"]["mean_regret_seen"] for r in vals) / len(vals),
                 "mae": sum(r["validation"]["mae_seen"] for r in vals) / len(vals),
+                "hyper": {key: vals[0].get(key) for key in ("lr", "init_scale", "hidden", "alpha", "epochs", "batch_contexts")},
                 "runs": rows,
             })
         best = _best(candidates)
@@ -60,6 +61,7 @@ def select_manifest(records: list[dict], seeds=(0, 1, 2), cstar_pool=("M4", "M5"
         "candidate_hash": m1_cand,
         "score": sum(r["validation"]["mean_regret_seen"] for r in m2_rows) / len(m2_rows),
         "mae": sum(r["validation"]["mae_seen"] for r in m2_rows) / len(m2_rows),
+        "hyper": {key: m2_rows[0].get(key) for key in ("lr", "init_scale", "hidden", "alpha", "epochs", "batch_contexts")},
         "runs": {r["seed_key"]: r for r in m2_rows},
         "paired_with": "M1",
         "selection_note": "candidate copied from M1; validation metrics are M2's own",
@@ -75,7 +77,10 @@ def select_manifest(records: list[dict], seeds=(0, 1, 2), cstar_pool=("M4", "M5"
             "candidate_hash": sel["candidate_hash"],
             "validation_mean_regret_seen": sel["score"],
             "validation_mae_seen": sel["mae"],
-            "runs": {seed: {"run_id": r["run_id"], "checkpoint_sha256": r["checkpoint_sha256"]}
+            "hyperparameters": sel["hyper"],
+            "runs": {seed: {"run_id": r["run_id"], "checkpoint_sha256": r["checkpoint_sha256"],
+                            "validation_mean_regret_seen": r["validation"]["mean_regret_seen"],
+                            "validation_mae_seen": r["validation"]["mae_seen"]}
                      for seed, r in sorted(sel["runs"].items())},
         }
         if "paired_with" in sel:

@@ -31,8 +31,9 @@ def main(argv=None) -> int:
             or plan["index_sha256"] != cfg["index"]["sha256"]):
         raise SystemExit("grid plan identity mismatch")
     expected = {r["run_id"] for r in plan["runs"]}
+    non_run = {"resource_check", "runtime_preflight", "server_preflight", "incomplete", "logs"}
     actual = {p.name for p in (ROOT / args.runs_dir).iterdir()
-              if p.is_dir() and p.name != "resource_check"}
+              if p.is_dir() and p.name not in non_run}
     if expected != actual:
         missing = sorted(expected - actual)
         extra = sorted(actual - expected)

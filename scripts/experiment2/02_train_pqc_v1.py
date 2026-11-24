@@ -184,6 +184,9 @@ def main(argv=None) -> int:
     val_metrics["mae_full"] = float(np.mean(np.abs(val_raw - data.labels[val_idx])))
     (run_dir / "validation.json").write_text(json.dumps(val_metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     meta["validation"] = val_metrics
+    history = extra.get("history", [])
+    meta["epochs_ran"] = len(history) if model_id != "M5" else None
+    meta["best_epoch"] = (min(history, key=lambda h: h["val_regret"])["epoch"] if history else None)
     (run_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.resource_check:
         history = extra.get("history", [])
