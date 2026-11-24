@@ -173,7 +173,7 @@ def test_selection_manifest_uses_production_candidate_hash():
             score = 0.4 if model == "M6" else 0.5
             records.append({"model": model, "seed": seed, "candidate_hash": cand,
                             "run_id": f"{model}_{seed}", "checkpoint_sha256": "a" * 64,
-                            "validation": {"mean_regret_seen": score, "mae": score, "mean_regret_full": score}})
+                            "validation": {"mean_regret_seen": score, "mae_seen": score, "mean_regret_full": score}})
     manifest = select_manifest(records)
     assert manifest["selected"]["M2"]["candidate_hash"] == manifest["selected"]["M1"]["candidate_hash"]
     assert list(manifest["selected"]["M5"]["runs"]) == ["deterministic"]
@@ -192,7 +192,7 @@ def test_m5_deterministic_can_become_cstar():
         for seed in seeds:
             records.append({"model": model, "seed": seed, "candidate_hash": cand,
                             "run_id": f"{model}_{seed}", "checkpoint_sha256": "a" * 64,
-                            "validation": {"mean_regret_seen": score, "mae": score, "mean_regret_full": score}})
+                            "validation": {"mean_regret_seen": score, "mae_seen": score, "mean_regret_full": score}})
     manifest = select_manifest(records)
     assert manifest["cstar"] == "M5"
 
@@ -209,8 +209,8 @@ def test_unseen_validation_cannot_change_selection():
             for cand, full in ((c1, 0.0), (c2, 100.0)):
                 records.append({"model": model, "seed": seed, "candidate_hash": cand,
                                 "run_id": f"{model}_{seed}_{cand[:4]}", "checkpoint_sha256": "a" * 64,
-                                "validation": {"mean_regret_seen": 0.5, "mae": 0.5,
-                                               "mean_regret_full": full}})
+                                "validation": {"mean_regret_seen": 0.5, "mae_seen": 0.5,
+                                               "mae": 100.0, "mean_regret_full": full}})
     manifest = select_manifest(records)
     assert manifest["selected"]["M1"]["candidate_hash"] == min(c1, c2)
     assert manifest["selected"]["M1"]["validation_mean_regret_seen"] == 0.5

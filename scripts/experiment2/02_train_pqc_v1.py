@@ -178,6 +178,10 @@ def main(argv=None) -> int:
     val_metrics = evaluate_predictions(data, val_pred, val_idx, scaled=True)
     val_metrics["mean_regret_seen"] = float(np.mean(list(val_metrics["regret_seen"].values())))
     val_metrics["mean_regret_full"] = float(np.mean(list(val_metrics["regret_full"].values())))
+    val_raw = val_pred * data.label_scale
+    seen_idx = np.flatnonzero(data.seen)
+    val_metrics["mae_seen"] = float(np.mean(np.abs(val_raw[:, seen_idx] - data.labels[val_idx][:, seen_idx])))
+    val_metrics["mae_full"] = float(np.mean(np.abs(val_raw - data.labels[val_idx])))
     (run_dir / "validation.json").write_text(json.dumps(val_metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     meta["validation"] = val_metrics
     (run_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

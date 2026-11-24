@@ -105,7 +105,7 @@ reports/experiment2/grid_plan.json
 执行：
 
 ```text
-tests/experiment2: 21 passed
+tests/experiment2: 24 passed
 ```
 
 ## 6. 未做
