@@ -184,7 +184,12 @@ def main(argv=None) -> int:
         history = extra.get("history", [])
         model_runs = 6 if model_id == "M5" else 18
         model_epoch_budget = 0 if model_id == "M5" else model_runs * 150
-        estimated = elapsed * 6 if model_id == "M5" else elapsed * model_epoch_budget / max(epochs, 1)
+        if model_id == "M5":
+            estimated = elapsed * 6
+        else:
+            stable = history[1:] if len(history) > 1 else history
+            stable_seconds = sum(h["seconds"] for h in stable) / max(len(stable), 1)
+            estimated = stable_seconds * model_epoch_budget
         resource_report = {
             "run_id": rid, "model": model_id, "epochs": epochs,
             "epoch_seconds": [h["seconds"] for h in history],
