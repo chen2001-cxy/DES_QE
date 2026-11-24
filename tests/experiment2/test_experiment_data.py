@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from qe.quantum.experiment import load_experiment_data, make_run_id  # noqa: E402
 from qe.quantum.features import load_cache  # noqa: E402
 from qe.quantum.pqc import PQCConfig, PQCSetModel  # noqa: E402
-from qe.quantum.train import regret_by_k  # noqa: E402
+from qe.quantum.train import build_model, evaluate_predictions, predict_scores, regret_by_k  # noqa: E402
 
 CACHE = ROOT / "reports" / "09_set_cache_full_088cac8d.npz"
 
@@ -73,3 +73,31 @@ def test_checkpoint_roundtrip_preserves_forward():
 def test_run_id_includes_model_and_seed():
     assert make_run_id("M1", "a" * 64, "b" * 64, 0) == "M1_aaaaaaaa_bbbbbbbb_s0"
     assert make_run_id("M5", "a" * 64, "b" * 64, None) == "M5_aaaaaaaa_bbbbbbbb"
+
+def test_set_models_batch_and_full_prediction():
+    data = _data()
+    ctx = np.arange(2)
+    for model_id in ("M4", "M6"):
+        model = build_model(model_id, hidden=8)
+        scores = predict_scores(model_id, model, data, ctx, np.arange(3))
+        assert scores.shape == (2, 3)
+
+        full = predict_scores(model_id, model, data, ctx, np.arange(176))
+        assert full.shape == (2, 176)
+
+        empty_mask = np.zeros((2, 1, 10), dtype=bool)
+        empty_scores = model(
+            torch.tensor(np.repeat(data.z[ctx][:, None, :, :], 1, axis=1).reshape(-1, 10, 16), dtype=torch.float64),
+            torch.tensor(np.repeat(data.ctx[ctx], 1, axis=0), dtype=torch.float64),
+            torch.tensor(empty_mask.reshape(-1, 10), dtype=torch.bool),
+        )
+        assert torch.allclose(empty_scores, torch.zeros_like(empty_scores), atol=1e-12)
+
+
+def test_evaluation_restores_raw_utility_scale():
+    data = _data()
+    scaled = data.labels[:2] / data.label_scale
+    raw = evaluate_predictions(data, scaled, np.array([0, 1]), scaled=True)
+    assert raw["mae"] < 1e-12
+    assert np.isclose(raw["mae"], 0.0)
+    assert not np.isclose(np.mean(np.abs(scaled - data.labels[:2])), 0.0)

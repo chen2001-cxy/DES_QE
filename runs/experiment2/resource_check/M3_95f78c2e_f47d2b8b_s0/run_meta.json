@@ -1,0 +1,46 @@
+{
+  "run_id": "M3_95f78c2e_f47d2b8b_s0",
+  "trial_hash": "95f78c2e784c46cb0c92ccfc81cb482b64d687b0e2a447a6b172a4e10f55d31d",
+  "model": "M3",
+  "seed": 0,
+  "epochs": 3,
+  "lr": 0.001,
+  "init_scale": 0.01,
+  "hidden": 32,
+  "alpha": 1.0,
+  "batch_contexts": 8,
+  "config_sha256": "ad6afdf9a17441dc4126b7a37458c8dcdbd847b87e14b6f9c5e0821dd82adb87",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "index_sha256": "c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975",
+  "checkpoint_sha256": "79c56c31d1099d73c44b1e7623fbbb7012eb1cd1cded0a80c680fd4a4701d9c2",
+  "git_commit": "d65cb09d203f95a9ae31fb64d647b49024561609",
+  "command": "scripts\\experiment2\\02_train_pqc_v1.py --resource-check --model M3",
+  "python": "3.14.7",
+  "torch": "2.15.0+cu132",
+  "split": {
+    "train": 216,
+    "val": 108,
+    "eval": 90
+  },
+  "domains": {
+    "1": {
+      "full": 10,
+      "seen": 8,
+      "unseen": 2
+    },
+    "2": {
+      "full": 45,
+      "seen": 36,
+      "unseen": 9
+    },
+    "3": {
+      "full": 120,
+      "seen": 96,
+      "unseen": 24
+    }
+  },
+  "label_scale": 0.08030262130741726,
+  "elapsed_seconds": 4.239231400002609,
+  "peak_memory_mb": 952.91796875,
+  "best_val_regret": 0.06749216834708847
+}

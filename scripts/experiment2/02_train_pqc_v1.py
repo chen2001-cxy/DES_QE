@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -12,8 +16,6 @@ import torch
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-import sys
-
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
@@ -43,6 +45,18 @@ def peak_memory_mb() -> float:
         return 0.0
 
 
+def sha256_hex(payload) -> str:
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def git_head() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    except Exception:
+        return ""
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
@@ -62,23 +76,43 @@ def main(argv=None) -> int:
     cache_path = ROOT / cfg["cache"]
     if not cache_path.exists():
         raise FileNotFoundError(cache_path)
-    data = load_experiment_data(cache_path, cfg["holdout"]["seed"], cfg["holdout"]["fraction"])
     cache_hash = qe_io.sha256_file(cache_path)
+    if cache_hash.lower() != cfg["cache_sha256"].lower():
+        raise SystemExit(f"cache hash mismatch: {cache_hash} != {cfg['cache_sha256']}")
+    data = load_experiment_data(cache_path, cfg["holdout"]["seed"], cfg["holdout"]["fraction"])
     config_hash = qe_io.sha256_file_normalized(cfg_path)
 
-    index_path = ROOT / cfg["outputs"]["index_dir"] / f"combination_index_seed{cfg['holdout']['seed']}.npz"
-    save_combination_index(index_path, data, cache_hash, int(cfg["holdout"]["seed"]))
-    print(f"index: {index_path} holdout={int(data.holdout.sum())} seen={int(data.seen.sum())}")
+    index_path = ROOT / cfg["index"]["path"]
     if args.build_index_only:
+        if index_path.exists():
+            actual = qe_io.sha256_file(index_path)
+            if actual.lower() != cfg["index"]["sha256"].lower():
+                raise SystemExit(f"existing index hash mismatch: {actual}")
+            print(f"index already frozen: {index_path}")
+            return 0
+        save_combination_index(index_path, data, cache_hash, int(cfg["holdout"]["seed"]))
+        print(f"index written: {index_path}")
         return 0
+    if not index_path.exists():
+        raise SystemExit(f"frozen index missing: {index_path}")
+    index_hash = qe_io.sha256_file(index_path)
+    if index_hash.lower() != cfg["index"]["sha256"].lower():
+        raise SystemExit(f"index hash mismatch: {index_hash} != {cfg['index']['sha256']}")
+    print(f"index pinned: {index_path} holdout={int(data.holdout.sum())} seen={int(data.seen.sum())}")
 
     resource_cfg = cfg["training"]["resource_check"]
     if args.resource_check:
-        model_id = resource_cfg["model"]
-        seed = int(resource_cfg["seed"])
-        epochs = int(resource_cfg["epochs"])
-        lr = float(resource_cfg["lr"])
-        init_scale = float(resource_cfg["init_scale"])
+        model_id = args.model or resource_cfg["model"]
+        if model_id == "M5":
+            seed = None
+            epochs = 0
+            lr = 0.0
+            init_scale = 0.0
+        else:
+            seed = int(resource_cfg["seed"])
+            epochs = int(resource_cfg["epochs"])
+            lr = float(resource_cfg["lr"])
+            init_scale = float(resource_cfg["init_scale"])
         batch = int(resource_cfg["batch_contexts"])
     else:
         model_id = args.model
@@ -90,8 +124,14 @@ def main(argv=None) -> int:
         init_scale = args.init_scale if args.init_scale is not None else 0.01
         batch = int(cfg["training"]["batch_contexts"])
 
-    rid = make_run_id(model_id, config_hash, cache_hash, seed)
-    run_dir = ROOT / cfg["outputs"]["run_dir"] / rid
+    trial = {"model": model_id, "seed": seed, "epochs": epochs, "lr": lr,
+             "init_scale": init_scale, "hidden": args.hidden, "alpha": args.alpha,
+             "batch_contexts": batch, "config_sha256": config_hash,
+             "cache_sha256": cache_hash, "index_sha256": index_hash}
+    trial_hash = sha256_hex(trial)
+    rid = make_run_id(model_id, trial_hash, cache_hash, seed)
+    base = ROOT / cfg["outputs"]["run_dir"]
+    run_dir = (base / "resource_check" / rid) if args.resource_check else (base / rid)
     run_dir.mkdir(parents=True, exist_ok=False)
     before = peak_memory_mb()
     start = time.perf_counter()
@@ -99,7 +139,7 @@ def main(argv=None) -> int:
     if model_id == "M5":
         model = fit_ridge_model(data, args.alpha)
         torch.save({"alpha": args.alpha, "model": model}, run_dir / "checkpoint.pt")
-        extra = {"alpha": args.alpha}
+        extra = {"alpha": args.alpha, "history": []}
     else:
         model, extra = train_neural(
             model_id, data, seed=seed, epochs=epochs, batch_contexts=batch,
@@ -112,27 +152,37 @@ def main(argv=None) -> int:
     elapsed = time.perf_counter() - start
     after = peak_memory_mb()
     meta = {
-        "run_id": rid, "model": model_id, "seed": seed, "epochs": epochs, "lr": lr,
-        "init_scale": init_scale, "hidden": args.hidden, "batch_contexts": batch,
-        "config_sha256": config_hash, "cache_sha256": cache_hash,
-        "index_sha256": qe_io.sha256_file(index_path),
+        "run_id": rid, "trial_hash": trial_hash, "model": model_id, "seed": seed,
+        "epochs": epochs, "lr": lr, "init_scale": init_scale, "hidden": args.hidden,
+        "alpha": args.alpha, "batch_contexts": batch,
+        "config_sha256": config_hash, "cache_sha256": cache_hash, "index_sha256": index_hash,
+        "checkpoint_sha256": qe_io.sha256_file(run_dir / "checkpoint.pt"),
+        "git_commit": git_head(), "command": " ".join(sys.argv),
+        "python": platform.python_version(), "torch": torch.__version__,
+        "split": {"train": int(data.split.train.sum()), "val": int(data.split.val.sum()),
+                  "eval": int(data.split.eval.sum())},
+        "domains": {str(k): {w: int(len(v)) for w, v in data.domains[k].items()} for k in (1, 2, 3)},
+        "label_scale": float(data.label_scale),
         "elapsed_seconds": elapsed, "peak_memory_mb": max(after, before),
         **{k: v for k, v in extra.items() if k != "history"},
     }
     (run_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.resource_check:
         history = extra.get("history", [])
+        n_neural_runs = 5 * 6 * 3
+        n_ridge_runs = 6
+        budget_epochs = n_neural_runs * 150
         resource_report = {
             "run_id": rid, "model": model_id, "epochs": epochs,
             "epoch_seconds": [h["seconds"] for h in history],
             "total_seconds": elapsed, "peak_memory_mb": max(after, before),
-            "full_grid_runs": 6 * 6 * 3,
-            "full_epoch_budget": 6 * 6 * 3 * 150,
-            "estimated_full_seconds": elapsed * (6 * 6 * 3 * 150) / max(epochs, 1),
+            "candidate_runs": n_neural_runs + n_ridge_runs,
+            "neural_runs": n_neural_runs, "ridge_runs": n_ridge_runs,
+            "full_epoch_budget": budget_epochs,
+            "estimated_full_seconds": elapsed * budget_epochs / max(epochs, 1),
         }
         (run_dir / "resource_check.json").write_text(json.dumps(resource_report, indent=2), encoding="utf-8")
-        shutil_json = json.dumps(resource_report, indent=2)
-        print(shutil_json)
+        print(json.dumps(resource_report, indent=2))
     print(f"run: {run_dir}")
     return 0
 

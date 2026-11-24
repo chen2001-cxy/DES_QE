@@ -10,30 +10,19 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from scipy.stats import kendalltau, spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
 from qe.quantum.experiment import load_experiment_data  # noqa: E402
+from qe.quantum.reporting import (  # noqa: E402
+    paired_day_block_bootstrap,
+    per_k_metrics,
+    ranking_metrics,
+    top1_rate,
+)
 from qe.quantum.train import build_model, evaluate_predictions, predict_ridge, predict_scores  # noqa: E402
-
-
-def ranking_metrics(pred: np.ndarray, labels: np.ndarray, domains: dict) -> dict:
-    out = {}
-    for k in (1, 2, 3):
-        idx = domains[k]["full"]
-        p = pred[:, idx]
-        y = labels[:, idx]
-        if np.allclose(p, p[:, :1]):
-            out[f"k{k}"] = {"spearman": None, "kendall": None}
-            continue
-        out[f"k{k}"] = {
-            "spearman": float(spearmanr(p.ravel(), y.ravel()).statistic),
-            "kendall": float(kendalltau(p.ravel(), y.ravel()).statistic),
-        }
-    return out
 
 
 def main(argv=None) -> int:
@@ -41,31 +30,61 @@ def main(argv=None) -> int:
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
     parser.add_argument("--run-dir", required=True)
     args = parser.parse_args(argv)
-    cfg = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
-    data = load_experiment_data(ROOT / cfg["cache"], cfg["holdout"]["seed"], cfg["holdout"]["fraction"])
+    cfg_path = ROOT / args.config
+    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    cache_path = ROOT / cfg["cache"]
+    index_path = ROOT / cfg["index"]["path"]
     run_dir = Path(args.run_dir)
     meta = json.loads((run_dir / "run_meta.json").read_text(encoding="utf-8"))
+
+    checks = {
+        "config_sha256": qe_io.sha256_file_normalized(cfg_path),
+        "cache_sha256": qe_io.sha256_file(cache_path),
+        "index_sha256": qe_io.sha256_file(index_path),
+        "checkpoint_sha256": qe_io.sha256_file(run_dir / "checkpoint.pt"),
+    }
+    for key, actual in checks.items():
+        if actual.lower() != meta[key].lower():
+            raise SystemExit(f"{key} mismatch: {actual} != {meta[key]}")
+
+    data = load_experiment_data(cache_path, cfg["holdout"]["seed"], cfg["holdout"]["fraction"])
     model_id = meta["model"]
     eval_idx = np.flatnonzero(data.split.eval)
 
     if model_id == "M5":
         payload = torch.load(run_dir / "checkpoint.pt", weights_only=False)
-        pred = predict_ridge(payload["model"], data, eval_idx)
+        pred_scaled = predict_ridge(payload["model"], data, eval_idx)
     else:
         model = build_model(model_id, hidden=meta["hidden"], init_scale=meta["init_scale"])
         model.load_state_dict(torch.load(run_dir / "checkpoint.pt", weights_only=True))
-        pred = predict_scores(model_id, model, data, eval_idx, np.arange(176))
+        pred_scaled = predict_scores(model_id, model, data, eval_idx, np.arange(176))
 
-    metrics = evaluate_predictions(data, pred, eval_idx)
-    metrics["ranking"] = ranking_metrics(pred, data.labels[eval_idx], data.domains)
-    metrics["run_id"] = meta["run_id"]
-    metrics["model"] = model_id
-    metrics["seed"] = meta["seed"]
-    metrics["index_sha256"] = meta["index_sha256"]
-    out = run_dir / "evaluation.json"
-    out.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-    np.savez_compressed(run_dir / "predictions.npz", pred=pred, contexts=eval_idx)
-    print(json.dumps(metrics, indent=2))
+    metrics = evaluate_predictions(data, pred_scaled, eval_idx, scaled=True)
+    pred_raw = pred_scaled * data.label_scale
+    labels = data.labels[eval_idx]
+    metrics.update({
+        "per_k": per_k_metrics(pred_raw, labels, data.domains),
+        "ranking": ranking_metrics(pred_raw, labels, data.domains),
+        "top1": top1_rate(pred_raw, labels, data.domains),
+        "run_id": meta["run_id"],
+        "model": model_id,
+        "seed": meta["seed"],
+        "label_scale": float(data.label_scale),
+    })
+    days = np.rint(data.ctx[eval_idx, 0] * 11).astype(int)
+    metrics["days"] = sorted(set(days.tolist()))
+    metrics["daily"] = {
+        str(int(d)): {
+            "mae": float(np.mean(np.abs(pred_raw[days == d] - labels[days == d]))),
+            "regret_full": metrics["regret_full"],
+        } for d in metrics["days"]
+    }
+    metrics["bootstrap"] = None
+    report_dir = ROOT / cfg["outputs"]["report_dir"] / meta["run_id"]
+    report_dir.mkdir(parents=True, exist_ok=False)
+    (report_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    np.savez_compressed(report_dir / "predictions.npz", pred_raw=pred_raw, contexts=eval_idx, days=days)
+    print(json.dumps(metrics, ensure_ascii=False, indent=2))
     return 0
 
 

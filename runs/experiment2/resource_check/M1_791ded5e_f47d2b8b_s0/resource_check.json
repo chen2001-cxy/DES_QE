@@ -1,0 +1,17 @@
+{
+  "run_id": "M1_791ded5e_f47d2b8b_s0",
+  "model": "M1",
+  "epochs": 3,
+  "epoch_seconds": [
+    4.782846800007974,
+    2.24584090001008,
+    2.1331992000050377
+  ],
+  "total_seconds": 10.806230500005768,
+  "peak_memory_mb": 1040.1484375,
+  "candidate_runs": 96,
+  "neural_runs": 90,
+  "ridge_runs": 6,
+  "full_epoch_budget": 13500,
+  "estimated_full_seconds": 48628.037250025955
+}

@@ -40,11 +40,11 @@ def predict_scores(model_id: str, model, data: ExperimentData, context_idx: np.n
         empty = np.repeat(data.qempty[context_idx], s, axis=0)
         with torch.no_grad():
             return model(_tensor(x), _tensor(empty)).reshape(b, s).numpy()
-    z = data.z[context_idx]
-    c = data.ctx[context_idx]
-    m = data.masks[context_idx][:, subset_idx, :]
+    z = np.repeat(data.z[context_idx][:, None, :, :], s, axis=1).reshape(b * s, 10, 16)
+    c = np.repeat(data.ctx[context_idx], s, axis=0)
+    m = data.masks[context_idx][:, subset_idx, :].reshape(b * s, 10)
     with torch.no_grad():
-        return model(_tensor(z), _tensor(c), torch.tensor(m, dtype=torch.bool)).numpy()
+        return model(_tensor(z), _tensor(c), torch.tensor(m, dtype=torch.bool)).reshape(b, s).numpy()
 
 
 def train_neural(
@@ -84,11 +84,11 @@ def train_neural(
                 empty = np.repeat(data.qempty[ctx_idx], len(seen_idx), axis=0)
                 pred = model(_tensor(x), _tensor(empty)).reshape(len(ctx_idx), len(seen_idx))
             else:
-                pred = model(
-                    _tensor(data.z[ctx_idx]),
-                    _tensor(data.ctx[ctx_idx]),
-                    torch.tensor(data.masks[ctx_idx][:, seen_idx, :], dtype=torch.bool),
-                )
+                b = len(ctx_idx); s = len(seen_idx)
+                z = np.repeat(data.z[ctx_idx][:, None, :, :], s, axis=1).reshape(b * s, 10, 16)
+                c = np.repeat(data.ctx[ctx_idx], s, axis=0)
+                m = data.masks[ctx_idx][:, seen_idx, :].reshape(b * s, 10)
+                pred = model(_tensor(z), _tensor(c), torch.tensor(m, dtype=torch.bool)).reshape(b, s)
             target = _tensor(y_all[ctx_idx][:, seen_idx])
             loss = torch.mean((pred - target) ** 2)
             opt.zero_grad()
@@ -96,7 +96,7 @@ def train_neural(
             opt.step()
 
         model.eval()
-        val_pred = predict_scores(model_id, model, data, val_idx, np.arange(176))
+        val_pred = predict_scores(model_id, model, data, val_idx, np.arange(176)) * data.label_scale
         score = mean_regret(val_pred, data.labels[val_idx], data.domains, "seen")
         history.append({"epoch": epoch, "seconds": time.perf_counter() - epoch_start,
                         "val_regret": score, "train_loss": float(loss.item())})
@@ -133,7 +133,9 @@ def validation_regret(data: ExperimentData, pred: np.ndarray) -> float:
     return mean_regret(pred, data.labels[np.flatnonzero(data.split.val)], data.domains, "seen")
 
 
-def evaluate_predictions(data: ExperimentData, pred: np.ndarray, context_idx: np.ndarray) -> dict:
+def evaluate_predictions(data: ExperimentData, pred: np.ndarray, context_idx: np.ndarray, *, scaled: bool = True) -> dict:
+    if scaled:
+        pred = pred * data.label_scale
     labels = data.labels[context_idx]
     out = {"regret_full": regret_by_k(pred, labels, data.domains, "full"),
            "regret_seen": regret_by_k(pred, labels, data.domains, "seen"),

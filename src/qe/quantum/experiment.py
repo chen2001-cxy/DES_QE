@@ -48,9 +48,9 @@ def context_vector(ctx: np.ndarray, z: np.ndarray) -> np.ndarray:
     return np.stack([day, slot, time_sin, time_cos, pool], axis=1)
 
 
-def make_run_id(model_id: str, config_hash: str, cache_hash: str, seed: int | None) -> str:
+def make_run_id(model_id: str, trial_hash: str, cache_hash: str, seed: int | None) -> str:
     suffix = f"_s{seed}" if seed is not None else ""
-    return f"{model_id}_{config_hash[:8]}_{cache_hash[:8]}{suffix}"
+    return f"{model_id}_{trial_hash[:8]}_{cache_hash[:8]}{suffix}"
 
 
 def load_experiment_data(cache_path: str | Path, holdout_seed: int = 2026, fraction: float = 0.2) -> ExperimentData:

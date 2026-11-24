@@ -58,6 +58,10 @@ thresholds:
   absolute: 0.005
   min_positive_seeds: 2
 
+index:
+  path: data_processed/experiment2/metr_la/combinations/combination_index_seed2026.npz
+  sha256: c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975
+
 outputs:
   index_dir: data_processed/experiment2/metr_la/combinations
   run_dir: runs/experiment2
