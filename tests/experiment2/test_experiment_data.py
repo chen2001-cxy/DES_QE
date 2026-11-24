@@ -1,0 +1,75 @@
+"""Data/index/checkpoint checks for the PQC V1 training chain."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from qe.quantum.experiment import load_experiment_data, make_run_id  # noqa: E402
+from qe.quantum.features import load_cache  # noqa: E402
+from qe.quantum.pqc import PQCConfig, PQCSetModel  # noqa: E402
+from qe.quantum.train import regret_by_k  # noqa: E402
+
+CACHE = ROOT / "reports" / "09_set_cache_full_088cac8d.npz"
+
+
+def _data():
+    if not CACHE.exists():
+        pytest.skip("METR-LA set cache is not available")
+    return load_experiment_data(CACHE)
+
+
+def test_index_domains_exclude_unseen_from_training():
+    data = _data()
+    assert int(data.holdout.sum()) == 35
+    assert int(data.seen.sum()) == 141
+    assert [len(data.domains[k]["full"]) for k in (1, 2, 3)] == [10, 45, 120]
+    assert [len(data.domains[k]["seen"]) for k in (1, 2, 3)] == [8, 36, 96]
+    assert [len(data.domains[k]["unseen"]) for k in (1, 2, 3)] == [2, 9, 24]
+    assert not data.seen[data.holdout].any()
+
+
+def test_standardizer_uses_only_seen_train_data():
+    data = _data()
+    raw = np.load(CACHE, allow_pickle=True)
+    from qe.quantum.features import build_quantum_features, split_cache, Standardizer
+    q = build_quantum_features(raw["z"], raw["masks"])
+    split = split_cache(raw["ctx"])
+    expected = q[split.train][:, data.seen].mean(axis=(0, 1), keepdims=True)
+    assert np.allclose(data.qscaler.mean.reshape(1, -1), expected.reshape(1, -1))
+
+
+def test_tie_break_uses_fixed_candidate_index():
+    labels = np.zeros((1, 176))
+    labels[0, 3] = 1.0
+    domains = {1: {"full": np.arange(10), "seen": np.arange(10), "unseen": np.array([], int)},
+               2: {"full": np.arange(10, 55)},
+               3: {"full": np.arange(55, 175)}}
+    pred = np.zeros((1, 176))
+    result = regret_by_k(pred, labels, domains, "full")
+    assert result[1] == pytest.approx(1.0)
+
+
+def test_checkpoint_roundtrip_preserves_forward():
+    data = _data()
+    x = torch.tensor(data.qfeatures[:2, 1], dtype=torch.float64)
+    empty = torch.tensor(data.qempty[:2], dtype=torch.float64)
+    model = PQCSetModel(PQCConfig(n_qubits=6, n_layers=2, ring=True))
+    before = model(x, empty).detach()
+    state = model.state_dict()
+    restored = PQCSetModel(PQCConfig(n_qubits=6, n_layers=2, ring=True))
+    restored.load_state_dict(state)
+    after = restored(x, empty).detach()
+    assert torch.allclose(before, after)
+
+
+def test_run_id_includes_model_and_seed():
+    assert make_run_id("M1", "a" * 64, "b" * 64, 0) == "M1_aaaaaaaa_bbbbbbbb_s0"
+    assert make_run_id("M5", "a" * 64, "b" * 64, None) == "M5_aaaaaaaa_bbbbbbbb"

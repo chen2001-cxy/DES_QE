@@ -22,6 +22,7 @@ class PQCConfig:
     n_qubits: int = 6
     n_layers: int = 2
     ring: bool = True
+    init_scale: float = 0.01
     device: str = "default.qubit"
 
 
@@ -45,7 +46,7 @@ class PQCSetModel(nn.Module):
             torch.zeros(self.config.n_layers, self.config.n_qubits, dtype=torch.float64)
         )
         with torch.no_grad():
-            self.weights.normal_(0.0, 0.01)
+            self.weights.normal_(0.0, self.config.init_scale)
         self.w_q = nn.Parameter(torch.ones(self.config.n_qubits, dtype=torch.float64))
         device = qml.device(self.config.device, wires=self.config.n_qubits)
         self._qnode = self._make_qnode(device)

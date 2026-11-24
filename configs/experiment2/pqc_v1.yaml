@@ -1,0 +1,64 @@
+# 实验二 PQC V1 正式配置（候选冻结）
+experiment: exp2_quantum_sensor_selection
+dataset: metr-la
+cache: reports/09_set_cache_full_088cac8d.npz
+cache_sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+
+holdout:
+  seed: 2026
+  fraction: 0.2
+
+split:
+  train_days: 6
+  val_days: 3
+  eval_days: 3
+
+features:
+  quantum:
+    - last_value_mean
+    - age_mean
+    - variability_mean
+    - degree_mean
+    - k_over_3
+    - time_sin
+
+models:
+  M1: {kind: pqc, ring: true}
+  M2: {kind: pqc, ring: false}
+  M3: {kind: mlp}
+  M4: {kind: additive}
+  M5: {kind: ridge}
+  M6: {kind: deepsets}
+
+training:
+  loss: mse
+  batch_contexts: 8
+  epochs: 150
+  early_stopping_patience: 15
+  early_stopping_min_delta: 1.0e-6
+  learning_rates: [5.0e-4, 1.0e-3]
+  weight_decay: 0.0
+  dropout: 0.0
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-8
+  seeds: [0, 1, 2]
+  pqc_init_scales: [0.005, 0.01, 0.02]
+  hidden_dims: [16, 32, 64]
+  ridge_alphas: [0.1, 0.3, 1.0, 3.0, 10.0, 30.0]
+  resource_check:
+    model: M1
+    lr: 1.0e-3
+    init_scale: 0.01
+    seed: 0
+    epochs: 3
+    batch_contexts: 8
+
+thresholds:
+  relative: 0.05
+  absolute: 0.005
+  min_positive_seeds: 2
+
+outputs:
+  index_dir: data_processed/experiment2/metr_la/combinations
+  run_dir: runs/experiment2
+  report_dir: reports/experiment2

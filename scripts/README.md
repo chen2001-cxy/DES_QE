@@ -13,7 +13,9 @@
 | 实验一：局部重算 | `experiment1/10b_ridge_recompute.py` | 复用神经结果，仅重算二阶及汇总 |
 | 实验一：池内规则 | `experiment1/11_pool_baselines.py` | 同池、同预算下的规则策略比较 |
 | 实验一：可加性核验 | `experiment1/12_additivity_check.py` | α=0 时共同历史当步效用的加性检查（检查点 D，非高阶实验） |
-| 实验二：PQC | `experiment2/01_pqc_smoke.py` | PQC V1 6 qubit 接线、前向/梯度与单步 smoke，不产生正式结果 |
+| 实验二：PQC smoke | `experiment2/01_pqc_smoke.py` | PQC V1 接线、前向/梯度与单步检查，不产生正式结果 |
+| 实验二：训练链 | `experiment2/02_train_pqc_v1.py` | 固定组合索引、单模型训练、3 epoch 资源检查；正式网格尚未运行 |
+| 实验二：评价 | `experiment2/03_evaluate_pqc_v1.py` | 读取冻结 run 的 checkpoint，输出评价指标；尚未运行 |
 
 ## 实验一调用关系
 
