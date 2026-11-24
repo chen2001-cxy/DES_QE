@@ -76,6 +76,7 @@ def main(argv=None) -> int:
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--models", default=None, help="comma-separated model filter")
+    parser.add_argument("--max-minutes", type=float, default=None, help="stop starting new runs after N minutes")
     args = parser.parse_args(argv)
     scope = {m.strip() for m in args.models.split(",")} if args.models else None
     plan = json.loads((ROOT / args.plan).read_text(encoding="utf-8"))
@@ -91,6 +92,7 @@ def main(argv=None) -> int:
     }
     if plan_identity(plan) != identity:
         raise SystemExit("planned identity no longer matches current config/cache/index")
+    deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
     signal.signal(signal.SIGINT, on_signal)
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, on_signal)
@@ -119,6 +121,9 @@ def main(argv=None) -> int:
 
     LOGDIR.mkdir(parents=True, exist_ok=True)
     for run_id in list(state["pending"]):
+        if deadline is not None and time.time() >= deadline:
+            log_event("max-minutes deadline reached; stopping before next run")
+            break
         row = next(r for r in rows if r["run_id"] == run_id)
         if scope is not None and row["model"] not in scope:
             continue
