@@ -13,6 +13,7 @@
 | C 局部重算 | `10b_ridge_recompute.py` | 复用神经结果，仅重算二阶及汇总 |
 | 池内规则对照 | `11_pool_baselines.py` | 同池、同预算下的规则策略比较 |
 | 可加性核验 | `12_additivity_check.py` | α=0 时共同历史当步效用的加性检查（检查点 D，非高阶实验） |
+| 实验二 PQC | `experiment2/01_pqc_smoke.py` | PQC V1 6 qubit 接线、前向/梯度与单步 smoke，不产生正式结果 |
 
 以上箭头表示依赖关系，不是要求每次全部执行。01–11 统一使用 `des_qe_ds` 环境；需要 GPU 的脚本显式加 `--device cuda`。
 
