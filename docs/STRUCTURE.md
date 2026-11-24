@@ -1,6 +1,6 @@
 # 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模和 16 个评价任务已经完成，机器汇总与初步结果位于 `reports/experiment2/` 和 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md`。当前待补资源成本后关闭试点。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模、16 个评价任务和资源成本已经完成，机器汇总与结果位于 `reports/experiment2/` 和 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md`。METR-LA 试点已闭环。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -14,7 +14,7 @@
 DES_QE/
 ├─ experiments/
 │  ├─ exp1_dynamic_sensor_selection/   # 实验一身份
-│  └─ exp2_quantum_sensor_selection/   # 实验二预协议身份
+│  └─ exp2_quantum_sensor_selection/   # 实验二 METR-LA PQC V1 试点身份
 ├─ configs/                            # 实验一配置；experiment2/ 含 PQC V1 候选配置
 ├─ scripts/
 │  ├─ data_processing/                # 可复用数据核验与加工（01–02）
@@ -71,4 +71,4 @@ DES_QE/
 - 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
 - 配置进入 `configs/expN/`，不再继续平铺；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- 实验二当前已建立身份、索引、协议、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查；METR-LA 的 96 个候选训练 run、验证段选模、16 个评价结果和初步报告已生成，资源成本补充与阶段交付尚未完成。
+- 实验二当前已建立身份、索引、协议、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查；METR-LA 的 96 个候选训练 run、验证段选模、16 个评价结果、资源成本和初步报告已生成，试点身份见对应 MANIFEST。

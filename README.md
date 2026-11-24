@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模和 16 个评价任务已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。当前仅余协议预登记的推理与线路成本补充。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模、16 个评价任务和资源成本已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。METR-LA 试点已闭环，PEMS-BAY 与 Intel Lab 的后续作用待定。
 
 ## 0. 当前入口（实验一 / 实验二）
 
@@ -104,8 +104,8 @@ python scripts/experiment1/04_run_baselines.py            # ~13 min
 
 | 路径 | 内容 |
 | --- | --- |
-| `experiments/` | 实验一冻结身份与实验二预协议身份；每个实验包含 README、MANIFEST 和 REPRODUCE |
-| `configs/` | 实验一的 17 个 YAML，以及实验二预协议配置入口（见 `configs/README.md`） |
+| `experiments/` | 实验一冻结身份与实验二 METR-LA 试点身份；每个实验包含 README、MANIFEST 和 REPRODUCE |
+| `configs/` | 实验一的 17 个 YAML，以及实验二 METR-LA PQC V1 配置入口（见 `configs/README.md`） |
 | `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型、Intel Lab 解析，以及实验二 `quantum/` 最小接口 |
 | `scripts/` | 已按职责分组：`data_processing/` 为可复用数据入口，`experiment1/` 保留冻结的03–12编号，`experiment2/`及后续实验在各自目录内从01开始 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
