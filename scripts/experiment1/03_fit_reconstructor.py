@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np  # noqa: E402
@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     config_hash_frozen = qe_io.sha256_file_normalized(ROOT / args.config)
     data_ok, data_message, data_fingerprint = registry.verify_data_artifacts(ROOT / cfg["processed_dir"])
     if not data_ok:
-        print(f"数据产物校验失败：{data_message}\n请先重跑 scripts/02_build_dataset.py。", file=sys.stderr)
+        print(f"数据产物校验失败：{data_message}\n请先重跑 scripts/data_processing/02_build_dataset.py。", file=sys.stderr)
         return 1
     data_meta = json.loads((ROOT / cfg["processed_dir"] / "dataset_meta.json").read_text(encoding="utf-8"))
     data_config_sha256 = data_meta.get("config_sha256")
@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         "data_fingerprint": data_fingerprint,
         "data_config_sha256": data_config_sha256,
         "config_sha256": config_hash_frozen,
-        "generated_by": "scripts/03_fit_reconstructor.py",
+        "generated_by": "scripts/experiment1/03_fit_reconstructor.py",
     }
     (out_dir / "params.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 

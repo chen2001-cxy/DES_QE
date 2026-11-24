@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from qe.quantum.features import (  # noqa: E402
     angle_map,
     build_quantum_features,
+    fit_label_scale_train,
     fit_standardizer,
     load_cache,
     split_cache,
@@ -51,6 +52,22 @@ def test_split_counts_and_unseen_index():
     assert int((holdout & (sizes == 1)).sum()) == 2
     assert int((holdout & (sizes == 2)).sum()) == 9
     assert int((holdout & (sizes == 3)).sum()) == 24
+
+
+def test_unseen_preprocessing_is_isolated():
+    data = _cache()
+    features = build_quantum_features(data["z"], data["masks"])
+    split = split_cache(data["ctx"])
+    holdout = unseen_combination_index(data["masks"])
+    seen = ~holdout
+    full = fit_standardizer(features[split.train])
+    isolated = fit_standardizer(features[split.train], keep_subsets=seen)
+    assert not np.allclose(full.mean, isolated.mean)
+    expected = features[split.train][:, seen].mean(axis=(0, 1), keepdims=True)
+    assert np.allclose(isolated.mean, expected)
+    scale_full = fit_label_scale_train(data["labels"][split.train])
+    scale_seen = fit_label_scale_train(data["labels"][split.train], keep_subsets=seen)
+    assert not np.isclose(scale_full, scale_seen)
 
 
 def test_standardizer_and_angle_map_are_finite():

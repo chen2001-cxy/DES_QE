@@ -1,8 +1,8 @@
 """构建 METR-LA 预处理产物（时间划分、双重掩码、标准化、统一图）。
 
 运行：
-    python scripts/02_build_dataset.py
-    python scripts/02_build_dataset.py --config configs/metr_la.yaml --force
+    python scripts/data_processing/02_build_dataset.py
+    python scripts/data_processing/02_build_dataset.py --config configs/metr_la.yaml --force
 
 产物写入 config 里的 output_dir（默认 data_processed/metr_la/），
 并在结束时执行一组不变量校验；任何一项失败即以非零码退出。
@@ -23,7 +23,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np  # noqa: E402
@@ -427,7 +427,7 @@ def save(art: dict, out_dir: Path, config_path: Path) -> dict:
         "scaler_mode": art["scaler"].get("mode", "global"),
         "excluded_from_combination": art.get("excluded_nodes", []),
         "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "generated_by": "scripts/02_build_dataset.py",
+        "generated_by": "scripts/data_processing/02_build_dataset.py",
         "config": {k: v for k, v in art["config"].items() if not k.startswith("_")},
         "config_path": str(config_path.relative_to(ROOT)) if config_path.is_relative_to(ROOT) else str(config_path),
         "config_sha256": qe_io.sha256_file_normalized(config_path),

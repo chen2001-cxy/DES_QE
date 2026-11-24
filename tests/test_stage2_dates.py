@@ -66,7 +66,7 @@ def test_pems_val_dates_are_first_twelve_days() -> None:
 
 def test_pems_pools_nine_of_ten() -> None:
     spec = importlib.util.spec_from_file_location(
-        "combo05", ROOT / "scripts/05_combination_utility.py"
+        "combo05", ROOT / "scripts/experiment1/05_combination_utility.py"
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -18,59 +18,59 @@ cd ..\DES_QE-exp1
 ## 1. METR-LA
 
 ```powershell
-python scripts/02_build_dataset.py --config configs/metr_la_v2.yaml --force
-python scripts/03_fit_reconstructor.py --config configs/experiment_la_v2.yaml --force
-python scripts/04_run_baselines.py --config configs/experiment_la_v2.yaml --force
-python scripts/06_bootstrap_stats.py --dataset metr-la --force
+python scripts/data_processing/02_build_dataset.py --config configs/metr_la_v2.yaml --force
+python scripts/experiment1/03_fit_reconstructor.py --config configs/experiment_la_v2.yaml --force
+python scripts/experiment1/04_run_baselines.py --config configs/experiment_la_v2.yaml --force
+python scripts/experiment1/06_bootstrap_stats.py --dataset metr-la --force
 
-python scripts/05_combination_utility.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --force
-python scripts/07_high_order_analysis.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --high-order configs/high_order.yaml --force
-python scripts/07b_derive_stats.py --input reports/07_high_order_full_f0603f42_cd5bfabf.json --force
-python scripts/08_shared_history.py --experiment configs/experiment_la_v2.yaml --order 3 --force
+python scripts/experiment1/05_combination_utility.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --force
+python scripts/experiment1/07_high_order_analysis.py --experiment configs/experiment_la_v2.yaml --combination configs/combination.yaml --high-order configs/high_order.yaml --force
+python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_f0603f42_cd5bfabf.json --force
+python scripts/experiment1/08_shared_history.py --experiment configs/experiment_la_v2.yaml --order 3 --force
 
-python scripts/09_build_set_cache.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --force
-python scripts/10_train_sets.py --dataset metr-la --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --epochs 60 --device cuda --force
-python scripts/10b_ridge_recompute.py --input reports/10_sets_c2_f47d2b8b.json --dataset metr-la --sets-config configs/sets_c.yaml --out reports/10b_metrla_ridge.json --force
-python scripts/11_pool_baselines.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --out reports/11_pool_baselines.json
+python scripts/experiment1/09_build_set_cache.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --force
+python scripts/experiment1/10_train_sets.py --dataset metr-la --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --epochs 60 --device cuda --force
+python scripts/experiment1/10b_ridge_recompute.py --input reports/10_sets_c2_f47d2b8b.json --dataset metr-la --sets-config configs/sets_c.yaml --out reports/10b_metrla_ridge.json --force
+python scripts/experiment1/11_pool_baselines.py --experiment configs/experiment_la_v2.yaml --sets-config configs/sets_c.yaml --out reports/11_pool_baselines.json
 ```
 
 ## 2. PEMS-BAY
 
 ```powershell
-python scripts/02_build_dataset.py --config configs/pems_bay_v2.yaml --force
-python scripts/03_fit_reconstructor.py --config configs/experiment_bay_v2.yaml --force
-python scripts/04_run_baselines.py --config configs/experiment_bay_v2.yaml --force
-python scripts/06_bootstrap_stats.py --dataset pems-bay --force
+python scripts/data_processing/02_build_dataset.py --config configs/pems_bay_v2.yaml --force
+python scripts/experiment1/03_fit_reconstructor.py --config configs/experiment_bay_v2.yaml --force
+python scripts/experiment1/04_run_baselines.py --config configs/experiment_bay_v2.yaml --force
+python scripts/experiment1/06_bootstrap_stats.py --dataset pems-bay --force
 
-python scripts/05_combination_utility.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --force
-python scripts/07_high_order_analysis.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --high-order configs/high_order_bay_v2.yaml --force
-python scripts/07b_derive_stats.py --input reports/07_pemsbay_high_order_full_29e7bee1_38e3786e_20fd5d04_a3d02d45_ff72423d.json --force
-python scripts/08_shared_history.py --experiment configs/experiment_bay_v2.yaml --order 3 --timesteps 12 --history-seed 2030 --force
-python scripts/12_additivity_check.py --experiment configs/experiment_bay_v2.yaml --force
+python scripts/experiment1/05_combination_utility.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --force
+python scripts/experiment1/07_high_order_analysis.py --experiment configs/experiment_bay_v2.yaml --combination configs/combination_bay_v2.yaml --high-order configs/high_order_bay_v2.yaml --force
+python scripts/experiment1/07b_derive_stats.py --input reports/07_pemsbay_high_order_full_29e7bee1_38e3786e_20fd5d04_a3d02d45_ff72423d.json --force
+python scripts/experiment1/08_shared_history.py --experiment configs/experiment_bay_v2.yaml --order 3 --timesteps 12 --history-seed 2030 --force
+python scripts/experiment1/12_additivity_check.py --experiment configs/experiment_bay_v2.yaml --force
 
-python scripts/09_build_set_cache.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --force
-python scripts/10_train_sets.py --dataset pems-bay --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --epochs 60 --device cuda --force
-python scripts/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_9f714a54.json --dataset pems-bay --sets-config configs/sets_bay_v2.yaml --out reports/10b_pemsbay_ridge.json --force
-python scripts/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --out reports/11_pemsbay_pool_baselines.json
+python scripts/experiment1/09_build_set_cache.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --force
+python scripts/experiment1/10_train_sets.py --dataset pems-bay --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --epochs 60 --device cuda --force
+python scripts/experiment1/10b_ridge_recompute.py --input reports/10_pemsbay_sets_c2_9f714a54.json --dataset pems-bay --sets-config configs/sets_bay_v2.yaml --out reports/10b_pemsbay_ridge.json --force
+python scripts/experiment1/11_pool_baselines.py --experiment configs/experiment_bay_v2.yaml --sets-config configs/sets_bay_v2.yaml --out reports/11_pemsbay_pool_baselines.json
 ```
 
 ## 3. INTEL LAB
 
 ```powershell
-python scripts/02_build_dataset.py --config configs/intel_lab_v1.yaml --force
-python scripts/03_fit_reconstructor.py --config configs/experiment_intel_lab.yaml --force
-python scripts/04_run_baselines.py --config configs/experiment_intel_lab.yaml --force
-python scripts/06_bootstrap_stats.py --dataset intel-lab --force
+python scripts/data_processing/02_build_dataset.py --config configs/intel_lab_v1.yaml --force
+python scripts/experiment1/03_fit_reconstructor.py --config configs/experiment_intel_lab.yaml --force
+python scripts/experiment1/04_run_baselines.py --config configs/experiment_intel_lab.yaml --force
+python scripts/experiment1/06_bootstrap_stats.py --dataset intel-lab --force
 
-python scripts/05_combination_utility.py --experiment configs/experiment_intel_lab.yaml --combination configs/combination_intel_v1.yaml --force
-python scripts/07_high_order_analysis.py --experiment configs/experiment_intel_lab.yaml --combination configs/combination_intel_v1.yaml --high-order configs/high_order_intel_v1.yaml --force
-python scripts/07b_derive_stats.py --input reports/07_intellab_high_order_full_85473c3c_8e26f676_9064dc72_e7ab70af_a161dd2e.json --force
-python scripts/08_shared_history.py --experiment configs/experiment_intel_lab.yaml --order 3 --timesteps 12 --history-seed 2030 --force
+python scripts/experiment1/05_combination_utility.py --experiment configs/experiment_intel_lab.yaml --combination configs/combination_intel_v1.yaml --force
+python scripts/experiment1/07_high_order_analysis.py --experiment configs/experiment_intel_lab.yaml --combination configs/combination_intel_v1.yaml --high-order configs/high_order_intel_v1.yaml --force
+python scripts/experiment1/07b_derive_stats.py --input reports/07_intellab_high_order_full_85473c3c_8e26f676_9064dc72_e7ab70af_a161dd2e.json --force
+python scripts/experiment1/08_shared_history.py --experiment configs/experiment_intel_lab.yaml --order 3 --timesteps 12 --history-seed 2030 --force
 
-python scripts/09_build_set_cache.py --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --force
-python scripts/10_train_sets.py --dataset intel-lab --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --epochs 60 --device cuda --force
-python scripts/10b_ridge_recompute.py --input reports/10_intellab_sets_c2_c3ae93e1.json --dataset intel-lab --sets-config configs/sets_intel_v1.yaml --out reports/10b_intellab_ridge.json --force
-python scripts/11_pool_baselines.py --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --cache reports/09_set_cache_intellab_full_aa4903a0_e7ab70af.npz --results reports/10_intellab_sets_c2_c3ae93e1.json --out reports/11_intellab_pool_baselines.json
+python scripts/experiment1/09_build_set_cache.py --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --force
+python scripts/experiment1/10_train_sets.py --dataset intel-lab --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --epochs 60 --device cuda --force
+python scripts/experiment1/10b_ridge_recompute.py --input reports/10_intellab_sets_c2_c3ae93e1.json --dataset intel-lab --sets-config configs/sets_intel_v1.yaml --out reports/10b_intellab_ridge.json --force
+python scripts/experiment1/11_pool_baselines.py --experiment configs/experiment_intel_lab.yaml --sets-config configs/sets_intel_v1.yaml --cache reports/09_set_cache_intellab_full_aa4903a0_e7ab70af.npz --results reports/10_intellab_sets_c2_c3ae93e1.json --out reports/11_intellab_pool_baselines.json
 ```
 
 ## 4. 对照

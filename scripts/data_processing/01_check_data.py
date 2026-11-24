@@ -1,8 +1,8 @@
 """只读数据核验：把 data/ 里的原始文件看一遍并写出 JSON 摘要。
 
 运行：
-    python scripts/01_check_data.py
-    python scripts/01_check_data.py --dataset pems-bay
+    python scripts/data_processing/01_check_data.py
+    python scripts/data_processing/01_check_data.py --dataset pems-bay
 
 本脚本不写任何 data/ 下的文件，只读原始数据；输出写到 reports/。
 
@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np  # noqa: E402
@@ -56,7 +56,7 @@ def build_report(dataset: str) -> dict:
 
     report = {
         "dataset": dataset,
-        "generated_by": "scripts/01_check_data.py",
+        "generated_by": "scripts/data_processing/01_check_data.py",
         "project_root": str(ROOT),
         "raw_files": {name: checks.file_fingerprint(path) for name, path in paths.items()},
         "sensor_frame": {

@@ -1,12 +1,12 @@
 """方案 A（边际效用）+ 方案 B（二阶/三阶交互分解）的补充分析。
 
 独立脚本：不改数据协议、不改重建器、不覆盖 04/05/06 的产物。
-复用 `scripts/05_combination_utility.py` 的池构造与因果轨迹评价，
+复用 `scripts/experiment1/05_combination_utility.py` 的池构造与因果轨迹评价，
 在 ≤3 阶集合上做 Möbius 分解、上下文边际效用、交通状态分层与阈值敏感性。
 
 用法：
-    python scripts/07_high_order_analysis.py --smoke --force
-    python scripts/07_high_order_analysis.py --force
+    python scripts/experiment1/07_high_order_analysis.py --smoke --force
+    python scripts/experiment1/07_high_order_analysis.py --force
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np  # noqa: E402
@@ -34,7 +34,7 @@ from qe.splits import natural_day_labels  # noqa: E402
 
 
 def load_script(name: str, filename: str):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / "experiment1" / filename)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -323,7 +323,7 @@ def main(argv=None) -> int:
         "script_sha256": qe_io.sha256_file(Path(__file__)),
         "code_identity": {
             "combine": qe_io.sha256_file(ROOT / "src/qe/combine.py"),
-            "05_combination_utility": qe_io.sha256_file(ROOT / "scripts/05_combination_utility.py"),
+            "05_combination_utility": qe_io.sha256_file(ROOT / "scripts/experiment1/05_combination_utility.py"),
             "recon": qe_io.sha256_file(ROOT / "src/qe/recon.py"),
             "metrics": qe_io.sha256_file(ROOT / "src/qe/metrics.py"),
         },

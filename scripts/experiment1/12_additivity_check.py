@@ -13,7 +13,7 @@
 容差只用于验证数值实现，不对应任何业务阈值。
 
 用法：
-    python scripts/12_additivity_check.py --config configs/experiment_bay_v2.yaml
+    python scripts/experiment1/12_additivity_check.py --config configs/experiment_bay_v2.yaml
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np  # noqa: E402

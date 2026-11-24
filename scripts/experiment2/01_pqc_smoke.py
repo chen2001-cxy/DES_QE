@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from qe.quantum.classical import SameInputMLP  # noqa: E402
 from qe.quantum.features import (  # noqa: E402
     build_quantum_features,
+    unseen_combination_index,
     fit_label_scale_train,
     fit_standardizer,
     load_cache,
@@ -45,11 +46,14 @@ def main(argv=None) -> int:
     data = load_cache(cache_path)
     features = build_quantum_features(data["z"], data["masks"])
     split = split_cache(data["ctx"])
-    scaler = fit_standardizer(features[split.train])
-    x = scaler.transform(features[split.train][: args.contexts, args.subset])
+    holdout = unseen_combination_index(data["masks"])
+    seen = ~holdout
+    subset = args.subset if seen[args.subset] else int(np.flatnonzero(seen & (data["masks"][0].sum(axis=1) > 0))[0])
+    scaler = fit_standardizer(features[split.train], keep_subsets=seen)
+    x = scaler.transform(features[split.train][: args.contexts, subset])
     empty = scaler.transform(features[split.train][: args.contexts, 0])
-    y = data["labels"][split.train][: args.contexts, args.subset]
-    scale = fit_label_scale_train(data["labels"][split.train])
+    y = data["labels"][split.train][: args.contexts, subset]
+    scale = fit_label_scale_train(data["labels"][split.train], keep_subsets=seen)
     xt = torch.tensor(x, dtype=torch.float64)
     et = torch.tensor(empty, dtype=torch.float64)
     yt = torch.tensor(to_scaled(y, scale), dtype=torch.float64)
@@ -64,7 +68,7 @@ def main(argv=None) -> int:
         loss.backward()
         grad = next(p for p in model.parameters() if p.grad is not None).grad
         opt.step()
-        print(f"{name}: n={len(x)} loss={loss.item():.6f} grad_norm={grad.norm().item():.6f}")
+        print(f"{name}: subset={subset} n={len(x)} loss={loss.item():.6f} grad_norm={grad.norm().item():.6f}")
     print("smoke only; no formal result")
     return 0
 

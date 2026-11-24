@@ -150,7 +150,7 @@ def test_dense_scattered_pool_fills_and_sparse_keeps_behavior():
     import types
     import numpy as np
 
-    spec = importlib.util.spec_from_file_location("combo05", ROOT / "scripts/05_combination_utility.py")
+    spec = importlib.util.spec_from_file_location("combo05", ROOT / "scripts/experiment1/05_combination_utility.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 

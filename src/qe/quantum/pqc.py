@@ -26,10 +26,12 @@ class PQCConfig:
 
 
 class PQCSetModel(nn.Module):
-    """Angle-encoded PQC with empty-set anchoring.
+    """Batched angle-encoded PQC with empty-set anchoring.
 
-    Input x is standardized (N, 6); angles are pi/2*tanh(x). The readout is
-    affine on six Z expectations, and the empty-set prediction is subtracted.
+    Input x is standardized (N, 6); angles are pi/2*tanh(x). Input encoding is
+    batched with AngleEmbedding. Trainable layers alternate RX/RY so the
+    no-CNOT arm is not a pair of identical-axis rotations. The readout has no
+    bias: it would cancel in the empty-set difference.
     """
 
     def __init__(self, config: PQCConfig | None = None):
@@ -45,7 +47,6 @@ class PQCSetModel(nn.Module):
         with torch.no_grad():
             self.weights.normal_(0.0, 0.01)
         self.w_q = nn.Parameter(torch.ones(self.config.n_qubits, dtype=torch.float64))
-        self.bias = nn.Parameter(torch.zeros((), dtype=torch.float64))
         device = qml.device(self.config.device, wires=self.config.n_qubits)
         self._qnode = self._make_qnode(device)
 
@@ -55,12 +56,14 @@ class PQCSetModel(nn.Module):
         ring = self.config.ring
 
         @qml.qnode(device, interface="torch", diff_method="backprop")
-        def circuit(angles, weights):
+        def circuit(angles_batch, weights):
+            qml.AngleEmbedding(angles_batch, wires=range(n), rotation="Y")
             for layer in range(layers):
                 for wire in range(n):
-                    qml.RY(angles[wire], wires=wire)
-                for wire in range(n):
-                    qml.RY(weights[layer, wire], wires=wire)
+                    if layer % 2 == 0:
+                        qml.RX(weights[layer, wire], wires=wire)
+                    else:
+                        qml.RY(weights[layer, wire], wires=wire)
                 if ring:
                     for wire in range(n):
                         qml.CNOT(wires=[wire, (wire + 1) % n])
@@ -70,8 +73,8 @@ class PQCSetModel(nn.Module):
 
     def _expectations(self, x_standardized: torch.Tensor) -> torch.Tensor:
         angles = (np.pi / 2.0) * torch.tanh(x_standardized)
-        rows = [torch.stack(self._qnode(angles[i], self.weights)) for i in range(angles.shape[0])]
-        return torch.stack(rows)
+        q = torch.stack(self._qnode(angles, self.weights))  # (n_qubits, batch)
+        return q.transpose(0, 1)  # (batch, n_qubits)
 
     def forward(self, x_standardized: torch.Tensor, empty_standardized: torch.Tensor) -> torch.Tensor:
         if x_standardized.ndim != 2 or x_standardized.shape[1] != 6:
@@ -79,7 +82,9 @@ class PQCSetModel(nn.Module):
         if empty_standardized.shape != x_standardized.shape:
             raise ValueError("empty_standardized must have the same shape as x_standardized")
         q = self._expectations(x_standardized)
-        q_empty = self._expectations(empty_standardized)
-        g = q @ self.w_q + self.bias
-        g_empty = q_empty @ self.w_q + self.bias
-        return g - g_empty
+        # All 176 sets in a context share the same empty row; deduplicate the
+        # empty circuit evaluation before mapping it back.
+        empty_unique, inverse = torch.unique(empty_standardized, dim=0, return_inverse=True)
+        q_empty_unique = self._expectations(empty_unique)
+        q_empty = q_empty_unique[inverse]
+        return q @ self.w_q - q_empty @ self.w_q

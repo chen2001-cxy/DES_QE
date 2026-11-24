@@ -84,7 +84,9 @@ class Standardizer:
         return (x - self.mean) / self.std
 
 
-def fit_standardizer(x_train: np.ndarray) -> Standardizer:
+def fit_standardizer(x_train: np.ndarray, keep_subsets: np.ndarray | None = None) -> Standardizer:
+    if keep_subsets is not None:
+        x_train = x_train[:, keep_subsets.astype(bool), :]
     mean = x_train.mean(axis=(0, 1), keepdims=True)
     std = x_train.std(axis=(0, 1), keepdims=True)
     std = np.where(std < 1e-8, 1.0, std)
@@ -96,7 +98,9 @@ def angle_map(x_standardized: np.ndarray) -> np.ndarray:
     return (np.pi / 2.0) * np.tanh(x_standardized)
 
 
-def fit_label_scale_train(labels_train: np.ndarray) -> float:
+def fit_label_scale_train(labels_train: np.ndarray, keep_subsets: np.ndarray | None = None) -> float:
+    if keep_subsets is not None:
+        labels_train = labels_train[:, keep_subsets.astype(bool)]
     return fit_label_scale(labels_train)
 
 

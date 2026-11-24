@@ -79,7 +79,7 @@ def check_scripts(problems: list[str]) -> None:
         problems.append("缺少 scripts/README.md")
         return
     text = readme.read_text(encoding="utf-8")
-    for script in sorted((ROOT / "scripts").glob("*.py")):
+    for script in sorted((ROOT / "scripts").rglob("*.py")):
         if script.name not in text:
             problems.append(f"scripts/README.md 未登记：{script.name}")
 

@@ -110,7 +110,7 @@ def test_runner_refuses_when_config_changed(workdir: Path) -> None:
     tampered.write_text(source.read_text(encoding="utf-8") + "\n# tampered\n", encoding="utf-8")
 
     result = subprocess.run(
-        [sys.executable, "scripts/04_run_baselines.py", "--config", str(tampered)],
+        [sys.executable, "scripts/experiment1/04_run_baselines.py", "--config", str(tampered)],
         cwd=ROOT,
         capture_output=True,
         encoding="utf-8",
@@ -172,7 +172,7 @@ def test_verify_data_artifacts_rejects_empty_manifest(workdir: Path) -> None:
 # ------------------------------------------------------------ 旧参数归档
 def _load_fit_script():
     spec = importlib.util.spec_from_file_location(
-        "fit03", ROOT / "scripts" / "03_fit_reconstructor.py"
+        "fit03", ROOT / "scripts" / "experiment1" / "03_fit_reconstructor.py"
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

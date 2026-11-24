@@ -1,8 +1,8 @@
 """四种选择基线 × 四档观测预算，在测试段上跑完并汇总。
 
 运行：
-    python scripts/04_run_baselines.py
-    python scripts/04_run_baselines.py --budgets 0.1 0.5   # 只跑部分预算（调试）
+    python scripts/experiment1/04_run_baselines.py
+    python scripts/experiment1/04_run_baselines.py --budgets 0.1 0.5   # 只跑部分预算（调试）
 
 所有方法共用 03 号脚本冻结的同一个重建器；测试段只在这里被评价，不参与任何拟合。
 
@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np  # noqa: E402
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     runs_root = ROOT / cfg["output_root"]
     fit_dir = runs_root / "recon_fit"
     if not (fit_dir / "params.json").is_file():
-        print("缺少重建器参数，请先运行 scripts/03_fit_reconstructor.py", file=sys.stderr)
+        print("缺少重建器参数，请先运行 scripts/experiment1/03_fit_reconstructor.py", file=sys.stderr)
         return 1
 
     params = json.loads((fit_dir / "params.json").read_text(encoding="utf-8"))
@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         params.get("data_fingerprint"), ROOT / cfg["processed_dir"]
     )
     if not data_ok:
-        print(f"数据一致性校验失败：{data_message}\n请先重跑 scripts/03_fit_reconstructor.py。", file=sys.stderr)
+        print(f"数据一致性校验失败：{data_message}\n请先重跑 scripts/experiment1/03_fit_reconstructor.py。", file=sys.stderr)
         return 1
     run_id = args.run_id or registry.make_run_id(
         data_hash, qe_io.sha256_file_normalized(ROOT / args.config), params_hash, tag

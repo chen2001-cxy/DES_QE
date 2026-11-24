@@ -21,7 +21,7 @@
 [last_value_mean, age_mean, variability_mean, degree_mean, k/3, time_sin]
 ```
 
-- 只用训练段拟合标准化参数；
+- 只用训练段且只用已见组合拟合标准化参数；
 - 角度映射：`pi/2 * tanh(standardized)`；
 - 空集原始摘要：前五项为 0，`time_sin` 保留当前上下文；
 - 空集锚定使用“标准化后的空集摘要”单独传入，不在模型内把标准化输入直接清零。
@@ -30,24 +30,28 @@
 
 - `PQCConfig(n_qubits=6, n_layers=2, ring=True)`；
 - `default.qubit` statevector；
-- 6 个 Z 期望 → 仿射读出；
-- `forward(x, empty_x)` 返回 `g(q_S)-g(q_empty)`；
-- `SameInputMLP.forward(x, empty)` 使用同一套输入与锚定。
+- QNode 使用 `AngleEmbedding` 批量前向，一次处理整批样本；
+- 训练层交替 RX/RY，避免无 CNOT 时两层同轴 `RY` 退化为单层；
+- 6 个 Z 期望 → 无 bias 仿射读出；bias 在空集差分中会抵消，已移除；
+- `forward(x, empty)` 返回 `g(q_S)-g(q_empty)`；
+- 空集行使用 `torch.unique` 去重后只算一次，再映射回批内；
+- `SameInputMLP.forward(x, empty)` 使用同一套输入与锚定；
+- 未见组合的标准化与标签尺度只用“训练段 + 已见组合”拟合，留出组合不参与预处理。
 
 ## 3. 测试
 
 ```powershell
 python -m pytest tests/experiment2 -q -p no:cacheprovider
-# 5 passed
+# 6 passed
 ```
 
 smoke：
 
 ```powershell
 python scripts/experiment2/01_pqc_smoke.py --contexts 4
-# pqc: n=4 loss=13.128070 grad_norm=15.108778
-# mlp: n=4 loss=0.123072 grad_norm=0.708161
-# smoke only; no formal result
+# pqc: subset=1 n=4 forward/backward/update completed
+# mlp: subset=1 n=4 forward/backward/update completed
+# smoke only; losses vary with initialization and are not reported as results
 ```
 
 smoke 只验证接线、前向、反向与一次更新；loss 数值不构成模型比较。
