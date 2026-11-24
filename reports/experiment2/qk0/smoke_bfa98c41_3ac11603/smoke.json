@@ -1,0 +1,99 @@
+{
+  "run_id": "smoke_bfa98c41_3ac11603",
+  "config_sha256": "bfa98c4139c311e7d809c2cba90587037956fc54d6d23a78f9b6abc57df1e55c",
+  "index_sha256": "3ac11603b5ea446a3b2873435d25e38709fc10f5a6bc8879d1ab9659a144ea6f",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "n_train": 32,
+  "n_validation": 16,
+  "n_landmarks": 8,
+  "validation_contexts": [
+    81,
+    215,
+    355
+  ],
+  "kernels": [
+    {
+      "kernel": "qk_a",
+      "mae": 0.09061377145944095,
+      "mean_regret": 0.10567445565074528,
+      "fit_seconds": 0.4543779999949038,
+      "predict_seconds": 6.11812590000045,
+      "total_seconds": 6.572503899995354,
+      "kernel_rows": 32,
+      "landmarks": 8,
+      "kernel_pairs": 4672,
+      "state_preparations_approx": 9344,
+      "kernel_mm_symmetric": true,
+      "kernel_mm_diag": 0.9999999999999998,
+      "kernel_mm_min_eig": -2.5661528981491393e-22
+    },
+    {
+      "kernel": "qk_b",
+      "mae": 0.08055620669581869,
+      "mean_regret": 0.10845894917910041,
+      "fit_seconds": 0.8733425999962492,
+      "predict_seconds": 11.572385500010569,
+      "total_seconds": 12.445728100006818,
+      "kernel_rows": 32,
+      "landmarks": 8,
+      "kernel_pairs": 4672,
+      "state_preparations_approx": 9344,
+      "kernel_mm_symmetric": true,
+      "kernel_mm_diag": 0.9999999999999998,
+      "kernel_mm_min_eig": -3.3306690738755234e-16
+    },
+    {
+      "kernel": "rbf",
+      "mae": 0.04670596654741792,
+      "mean_regret": 0.109608698685337,
+      "fit_seconds": 0.0001390999968862161,
+      "predict_seconds": 0.0003563000063877553,
+      "total_seconds": 0.0004954000032739714,
+      "kernel_rows": 32,
+      "landmarks": 8,
+      "kernel_pairs": 4672,
+      "state_preparations_approx": 0,
+      "kernel_mm_symmetric": true,
+      "kernel_mm_diag": 1.0,
+      "kernel_mm_min_eig": -1.0148132334620642e-16
+    },
+    {
+      "kernel": "poly",
+      "mae": 0.04985537720348337,
+      "mean_regret": 0.10583065883294063,
+      "fit_seconds": 2.2099993657320738e-05,
+      "predict_seconds": 0.00010370000381954014,
+      "total_seconds": 0.00012579999747686088,
+      "kernel_rows": 32,
+      "landmarks": 8,
+      "kernel_pairs": 4672,
+      "state_preparations_approx": 0,
+      "kernel_mm_symmetric": true,
+      "kernel_mm_diag": 42.05185386595056,
+      "kernel_mm_min_eig": 2.708944180083564e-14
+    },
+    {
+      "kernel": "linear",
+      "mae": 0.07708833392542117,
+      "mean_regret": 0.10541943519063778,
+      "fit_seconds": 5.399997462518513e-06,
+      "predict_seconds": 7.660000119358301e-05,
+      "total_seconds": 8.199999865610152e-05,
+      "kernel_rows": 32,
+      "landmarks": 8,
+      "kernel_pairs": 4672,
+      "state_preparations_approx": 0,
+      "kernel_mm_symmetric": true,
+      "kernel_mm_diag": 25.584212111927762,
+      "kernel_mm_min_eig": -1.3688539328173322e-14
+    }
+  ],
+  "qk_ab_max_abs_diff": 0.07466762648673664,
+  "peak_memory_mb": 731.46875,
+  "smoke_only": true,
+  "qk_ab_kernel_matrix_max_abs_diff": 0.329688060370647,
+  "extrapolated_full_qk0_seconds": {
+    "qk_a": 446.5701279996843,
+    "qk_b": 845.6275530963536
+  }
+}

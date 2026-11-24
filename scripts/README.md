@@ -28,6 +28,7 @@
 | 实验二：清单评价 | `experiment2/12_evaluate_manifest.py` | 只评价选模清单 16 个 checkpoint；默认 dry-run，不训练 |
 | 实验二：资源成本 | `experiment2/13_resource_cost.py` | 推理计时、参数量与 M1/M2 线路规格；不训练 |
 | 实验二：PQC 诊断 | `experiment2/14_pqc_diagnostics.py` | 只读 CNOT 来源、失败拆解与 QK-0 接口审计 |
+| 实验二：QK-0 入口 | `experiment2/15_run_qk0.py` | 建固定索引或运行五核 smoke；默认不跑完整 QK-0 |
 
 ## 实验一调用关系
 

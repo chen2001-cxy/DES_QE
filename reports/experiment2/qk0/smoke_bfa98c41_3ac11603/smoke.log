@@ -1,0 +1,5 @@
+qk_a mae=0.090614 regret=0.105674 seconds=6.573
+qk_b mae=0.080556 regret=0.108459 seconds=12.446
+rbf mae=0.046706 regret=0.109609 seconds=0.000
+poly mae=0.049855 regret=0.105831 seconds=0.000
+linear mae=0.077088 regret=0.105419 seconds=0.000
