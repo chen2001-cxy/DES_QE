@@ -27,6 +27,7 @@
 | 实验二：20 epoch 耐久 | `experiment2/11_endurance_check.py` | 独立 runtime_preflight 目录，不占正式 run ID |
 | 实验二：清单评价 | `experiment2/12_evaluate_manifest.py` | 只评价选模清单 16 个 checkpoint；默认 dry-run，不训练 |
 | 实验二：资源成本 | `experiment2/13_resource_cost.py` | 推理计时、参数量与 M1/M2 线路规格；不训练 |
+| 实验二：PQC 诊断 | `experiment2/14_pqc_diagnostics.py` | 只读 CNOT 来源、失败拆解与 QK-0 接口审计 |
 
 ## 实验一调用关系
 
