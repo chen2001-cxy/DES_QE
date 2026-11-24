@@ -21,14 +21,14 @@
 | --- | --- |
 | 阶段 | 实验一已冻结；实验二已进入 PQC V1 训练链审核阶段，正式协议与正式网格尚未冻结 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
-| 实验二（PQC V1） | E2-T1R 已完成逐日指标、选模/汇总入口与干净提交下的六类模型资源定标；正式网格和评价段均未运行，真实运行身份与选模分组接口仍待修正 |
+| 实验二（PQC V1） | E2-T1R2 已完成候选身份、M1/M2 配对、M5 确定性汇总与96次网格计划；正式网格和评价段均未运行，验证选模域仍需改为仅已见组合 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；数据入口位于 `scripts/data_processing/`，实验一入口位于 `scripts/experiment1/`，实验二接线检查位于 `scripts/experiment2/` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **145 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含 PennyLane 兼容性、未见组合预处理隔离、两轮重上传、集合模型 batch/更新/checkpoint 与逐上下文遗憾检查） |
+| 测试 | **147 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；含生产 candidate hash、M1/M2 配对、M5 确定性 C* 与96次计划检查） |
 | 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -210,7 +210,7 @@ DES_QE/
 ├─ scripts/                # data_processing/ + experiment1/ + experiment2/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 当前 145 passed + 2 skipped（DS 报告）
+├─ tests/                  # 当前 147 passed + 2 skipped（DS 报告）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
 ├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
