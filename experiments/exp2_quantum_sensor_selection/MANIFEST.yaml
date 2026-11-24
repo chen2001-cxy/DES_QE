@@ -1,8 +1,8 @@
 experiment: exp2_quantum_sensor_selection
-status: grid_completed_awaiting_selection
+status: selection_complete_eval_closed
 created: 2026-11-24
 problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
 inputs: []
 outputs:
   - reports/experiment2/selection_manifest.json
-notes: 96 个候选 run 已完成；验证段选模清单待审核；评价段未运行。
+notes: 96 个候选 run 与验证段选模清单已完成；评价入口已实现但未运行，评价段关闭。

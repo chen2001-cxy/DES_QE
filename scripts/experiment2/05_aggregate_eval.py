@@ -12,10 +12,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+from qe import io as qe_io  # noqa: E402
 from qe.quantum.reporting import paired_day_block_bootstrap  # noqa: E402
 
 
-def load_runs(manifest: dict, root: Path) -> dict:
+def load_runs(manifest: dict, root: Path, manifest_hash: str) -> dict:
     out = {}
     for model, info in manifest["selected"].items():
         per_seed = {}
@@ -23,6 +24,12 @@ def load_runs(manifest: dict, root: Path) -> dict:
             rdir = root / run["run_id"]
             metrics = json.loads((rdir / "metrics.json").read_text(encoding="utf-8"))
             pred = np.load(rdir / "predictions.npz")
+            expected_seed = None if seed == "deterministic" else int(seed)
+            if (metrics.get("run_id") != run["run_id"] or metrics.get("model") != model
+                    or metrics.get("seed") != expected_seed
+                    or metrics.get("checkpoint_sha256") != run["checkpoint_sha256"]
+                    or metrics.get("selection_manifest_sha256") != manifest_hash):
+                raise SystemExit(f"evaluation identity mismatch: {run['run_id']}")
             per_seed[seed] = {
                 "metrics": metrics,
                 "regret": (pred["regret_k1"] + pred["regret_k2"] + pred["regret_k3"]) / 3.0,
@@ -55,8 +62,10 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default="reports/experiment2/evaluation_summary.json")
     parser.add_argument("--reps", type=int, default=10000)
     args = parser.parse_args(argv)
-    manifest = json.loads((ROOT / args.manifest).read_text(encoding="utf-8"))
-    runs = load_runs(manifest, ROOT / args.runs)
+    manifest_path = ROOT / args.manifest
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_hash = qe_io.sha256_file(manifest_path)
+    runs = load_runs(manifest, ROOT / args.runs, manifest_hash)
     cstar = manifest["cstar"]
     summary = {"cstar": cstar, "models": {}, "paired": {}}
     for model, seeds in runs.items():
@@ -93,6 +102,19 @@ def main(argv=None) -> int:
                 "bootstrap": paired_day_block_bootstrap(diff, days, reps=args.reps),
                 "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
             }
+    if "M1" in runs and "M2" in runs:
+        m1 = np.mean([s["regret"] for s in runs["M1"].values()], axis=0)
+        m2 = np.mean([s["regret"] for s in runs["M2"].values()], axis=0)
+        diff = m2 - m1
+        per_seed = {seed: float((runs["M2"][seed]["regret"].mean() - run["regret"].mean()))
+                    for seed, run in runs["M1"].items() if seed in runs["M2"]}
+        summary["ablation"] = {"M1_vs_M2_CNOT": {
+            "delta_R_M2_minus_M1": float(diff.mean()),
+            "per_seed_delta_R": per_seed,
+            "positive_seeds_M1_lower": int(sum(v > 0 for v in per_seed.values())),
+            "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
+            "bootstrap": paired_day_block_bootstrap(diff, days, reps=args.reps),
+        }}
     (ROOT / args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

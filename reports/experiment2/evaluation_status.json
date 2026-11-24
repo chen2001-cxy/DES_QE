@@ -1,0 +1,26 @@
+{
+  "planned": 16,
+  "done": [],
+  "pending": [
+    "M1_95c2654a_f47d2b8b_s0",
+    "M1_95c2654a_f47d2b8b_s1",
+    "M1_95c2654a_f47d2b8b_s2",
+    "M2_95c2654a_f47d2b8b_s0",
+    "M2_95c2654a_f47d2b8b_s1",
+    "M2_95c2654a_f47d2b8b_s2",
+    "M3_b0367b6a_f47d2b8b_s0",
+    "M3_b0367b6a_f47d2b8b_s1",
+    "M3_b0367b6a_f47d2b8b_s2",
+    "M4_f79ffd25_f47d2b8b_s0",
+    "M4_f79ffd25_f47d2b8b_s1",
+    "M4_f79ffd25_f47d2b8b_s2",
+    "M5_3449f26f_f47d2b8b",
+    "M6_aaf1fbfb_f47d2b8b_s0",
+    "M6_aaf1fbfb_f47d2b8b_s1",
+    "M6_aaf1fbfb_f47d2b8b_s2"
+  ],
+  "incomplete_existing_run": [],
+  "failed": [],
+  "started_at": "2026-11-24T14:33:03.490931+00:00",
+  "updated_at": "2026-11-24T14:33:03.490942+00:00"
+}

@@ -28,22 +28,40 @@ from qe.quantum.train import build_model, evaluate_predictions, predict_ridge, p
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
-    parser.add_argument("--run-dir", required=True)
+    parser.add_argument("--manifest", default="reports/experiment2/selection_manifest.json")
+    parser.add_argument("--run-id", required=True)
     args = parser.parse_args(argv)
     cfg_path = ROOT / args.config
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     cache_path = ROOT / cfg["cache"]
     index_path = ROOT / cfg["index"]["path"]
-    run_dir = Path(args.run_dir)
+    manifest_path = ROOT / args.manifest
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    selected = {rid: (model, seed, info)
+                for model, info in manifest["selected"].items()
+                for seed, run in info["runs"].items()
+                for rid in [run["run_id"]]}
+    if args.run_id not in selected:
+        raise SystemExit(f"run not in frozen selection manifest: {args.run_id}")
+    model_id, seed_key, entry = selected[args.run_id]
+    run_dir = ROOT / "runs/experiment2" / args.run_id
     meta = json.loads((run_dir / "run_meta.json").read_text(encoding="utf-8"))
+    if meta["run_id"] != args.run_id or meta["checkpoint_sha256"] != entry["checkpoint_sha256"]:
+        raise SystemExit("manifest/run identity mismatch")
+    expected_seed = None if model_id == "M5" else int(seed_key)
+    if meta["seed"] != expected_seed:
+        raise SystemExit("manifest seed mismatch")
 
     checks = {
         "config_sha256": qe_io.sha256_file_normalized(cfg_path),
         "cache_sha256": qe_io.sha256_file(cache_path),
         "index_sha256": qe_io.sha256_file(index_path),
         "checkpoint_sha256": qe_io.sha256_file(run_dir / "checkpoint.pt"),
+        "selection_manifest_sha256": qe_io.sha256_file(manifest_path),
     }
     for key, actual in checks.items():
+        if key == "selection_manifest_sha256":
+            continue
         if actual.lower() != meta[key].lower():
             raise SystemExit(f"{key} mismatch: {actual} != {meta[key]}")
 
@@ -69,6 +87,11 @@ def main(argv=None) -> int:
         "run_id": meta["run_id"],
         "model": model_id,
         "seed": meta["seed"],
+        "selection_manifest_sha256": checks["selection_manifest_sha256"],
+        "config_sha256": checks["config_sha256"],
+        "cache_sha256": checks["cache_sha256"],
+        "index_sha256": checks["index_sha256"],
+        "checkpoint_sha256": checks["checkpoint_sha256"],
         "label_scale": float(data.label_scale),
     })
     days = np.rint(data.ctx[eval_idx, 0] * 11).astype(int)
@@ -88,6 +111,8 @@ def main(argv=None) -> int:
         }
     metrics["bootstrap"] = None
     report_dir = ROOT / cfg["outputs"]["report_dir"] / meta["run_id"]
+    if (report_dir / "metrics.json").exists():
+        raise SystemExit(f"evaluation already exists, refusing overwrite: {report_dir}")
     report_dir.mkdir(parents=True, exist_ok=False)
     (report_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     np.savez_compressed(report_dir / "predictions.npz", pred_raw=pred_raw, contexts=eval_idx, days=days,
