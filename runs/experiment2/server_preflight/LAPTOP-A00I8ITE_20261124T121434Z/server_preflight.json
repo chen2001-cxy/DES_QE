@@ -1,0 +1,88 @@
+{
+  "environment": {
+    "host_id": "LAPTOP-A00I8ITE_20261124T121434Z",
+    "timestamp_utc": "2026-11-24T12:14:34.205458+00:00",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count": 24,
+    "memory_mb": 16107.8671875,
+    "disk_free_gb": 426.1730537414551,
+    "python": "3.14.7 | packaged by Anaconda, Inc. | (main, Aug 14 2026, 10:12:46) [MSC v.1942 64 bit (AMD64)]",
+    "numpy": "2.5.4",
+    "torch": "2.15.0+cu132",
+    "pennylane": "0.45.1",
+    "pennylane_lightning": "0.45.0",
+    "git_commit": "85622401d34c379e605d6becef3974e5485a87f0",
+    "worktree_dirty": false,
+    "gpu": {
+      "nvidia_smi": {
+        "returncode": 0,
+        "stdout": "NVIDIA GeForce RTX 5060 Laptop GPU, 621.24, 8151 MiB",
+        "stderr": ""
+      },
+      "torch_cuda": "13.2",
+      "cuda_available": true
+    },
+    "pip_check": {
+      "returncode": 0,
+      "stdout": "No broken requirements found.",
+      "stderr": ""
+    }
+  },
+  "hashes": {
+    "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+    "index_sha256": "c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975",
+    "config_sha256": "ad6afdf9a17441dc4126b7a37458c8dcdbd847b87e14b6f9c5e0821dd82adb87",
+    "grid_plan_sha256": "ec61aa23c587673814abad94db84b935613c5c2918379f46e3e8b21d9e3057d6"
+  },
+  "circuit_ok": true,
+  "models": [
+    {
+      "model": "M1",
+      "epochs": 3,
+      "seconds": 6.834637599997222,
+      "stable_epoch_seconds": 2.3909789500103216,
+      "recovery": "complete"
+    },
+    {
+      "model": "M2",
+      "epochs": 3,
+      "seconds": 5.596028899992234,
+      "stable_epoch_seconds": 1.8598380999974324,
+      "recovery": "complete"
+    },
+    {
+      "model": "M3",
+      "epochs": 1,
+      "seconds": 0.041369200000190176,
+      "stable_epoch_seconds": null,
+      "recovery": "complete"
+    },
+    {
+      "model": "M4",
+      "epochs": 1,
+      "seconds": 0.1739242000039667,
+      "stable_epoch_seconds": null,
+      "recovery": "complete"
+    },
+    {
+      "model": "M6",
+      "epochs": 1,
+      "seconds": 0.2146881999942707,
+      "stable_epoch_seconds": null,
+      "recovery": "complete"
+    },
+    {
+      "model": "M5",
+      "seconds": 0.20299350000277627,
+      "recovery": "complete"
+    }
+  ],
+  "grid_dry_run": {
+    "returncode": 0,
+    "stdout": "planned=96 done=0 pending=96 incomplete=0\ndry-run only; pass --execute to train pending runs",
+    "stderr": ""
+  },
+  "all_recovery_complete": true
+}
