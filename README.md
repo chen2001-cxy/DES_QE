@@ -29,14 +29,12 @@ pip install -r requirements-ds.txt      # requirements.txt + torch；核心版�
 
 - 只跑主链（01–08）时也可以只装 `requirements.txt`，但日常统一用 `des_qe_ds`；
 - 需要支持 sm_120（RTX 5060）的 torch 构建（cu132/cu128）；
-- 版本与迁移说明见 `AGENTS.md` §1–§3 与 `docs/guides/22-环境统一与迁移记录.md`；
+- 版本与迁移说明见 `AGENTS.md` §1–§3 与 `docs/guides/22-环境统一与复现核验.md`；
 - 历史环境 `des_qe314` 仅归档，不再维护。
 
 ## 2. 数据
 
-**仓库已自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）
-与主线运行结果（`runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），
-装好环境即可直接跑第 3 节的“直接运行”。
+**仓库自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）与主线运行结果（`runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），装好环境即可直接跑第 3 节的“直接运行”。PEMS-BAY v2 与 Intel Lab v1 已在本地 `data_processed/` 生成；体积较大，是否随发布以 `.gitignore` 和 MANIFEST 为准。
 
 三个数据集的原始文件说明（来源、结构、缺失、编号对应）见 [data/README.md](data/README.md)。
 
@@ -138,9 +136,8 @@ python scripts/04_run_baselines.py            # ~13 min
 - 决策登记：`docs/03-分叉决策登记表.md`
 - 状态台账：`docs/09-状态台账.md`
 - 项目导读 / 代码阅读路线：`docs/guides/20-项目导读.md`、`docs/guides/21-代码阅读路线.md`
-- 环境迁移：`docs/guides/22-环境统一与迁移记录.md`
-- 全量复跑核验：`docs/guides/23-统一环境全量复跑核验.md`
-- 第二阶段交接：`docs/guides/24-第二阶段交接.md`
+- 环境与复现：`docs/guides/22-环境统一与复现核验.md`
+- 实验二入口：`experiments/exp2_quantum_sensor_selection/README.md`
 - 第一阶段整体报告：`docs/stage1/29-第一阶段整体实验报告.md` 与 `deliverables/stage1/第一阶段整体实验报告.docx`
 - 第二阶段结果文档：已并入 `docs/experiment1/results/` 与 `audits/`；历史草稿由 Git 追溯
 

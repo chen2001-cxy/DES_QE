@@ -24,7 +24,7 @@
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
 | 测试 | **126 passed + 2 skipped**（统一环境 `des_qe_ds`；含 PEMS-BAY 划分、预算、计时、试跑保护、日块重采样、可加性、等价排序与自然日测试） |
-| 文档 | 根目录 6 篇、`guides/` 2 篇、`stage1/` 1 篇；`experiment1/` 7 篇（当前入口）；`exploration/` 3 篇；`assets/` 说明 |
+| 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇、`experiment2/` 2 篇；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 **不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
@@ -95,7 +95,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
 | torch | 无 | 2.15.0+cu132 |
 
 - 第一阶段历史结果由 `des_qe314` 实际运行，**该事实不修改**；版本清单见 `docs/assets/env/des_qe314_conda_export.txt`；
-- 迁移验证（测试 + 冒烟数值对照）与迁移清单见 `docs/guides/22-环境统一与迁移记录.md`；
+- 迁移验证（测试 + 冒烟数值对照）与迁移清单见 `docs/guides/22-环境统一与复现核验.md`；
 - `des_qe314` 保留但不维护，确认无其他项目依赖后再由用户决定删除。
 
 ## 4. 一个容易踩的坑
@@ -112,7 +112,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "import numpy,pandas,h5py,scipy,yaml,p
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**量子模块暂不启动**：计划 11-23 之后先完成参考文献、电路设计与信息保存方式调研，再来定方向。
+- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**实验二预协议**：已建立身份、索引、协议草稿和配置 README，尚未实现或运行；实验二使用实验一任务接口，不修改冻结结果。
 - 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
 - 早先越界的 11.13 尝试在 `scratch/11.13_attempt/`，其代码与数字**不得恢复或引用**。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
@@ -190,15 +190,16 @@ DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
 ├─ experiments/            # 实验身份：exp1_dynamic_sensor_selection/（README、MANIFEST、REPRODUCE）
 ├─ configs/                # 17 个 YAML（含 5 个 Intel Lab 配置）+ README
-├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、experiment1/、exploration/、assets/
+├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、experiment1/、experiment2/、exploration/、assets/
 ├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；METR-LA 与 PEMS-BAY 结果按前缀区分
 ├─ scripts/                # 主链 01–06 + 分析 07 / 07b / 08 + 方案 C 09 / 10 / 10b / 11 + 可加性核验 12
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
 ├─ tests/                  # 126 个测试
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
-├─ deliverables/experiment1/ # 实验一唯一正式交付（DOCX + MANIFEST；PDF 待转换）
-├─ docs/experiment1/       # 当前实验一入口（索引、协议、报告、results、audits）
+├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
+├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
+├─ docs/experiment2/       # 实验二预协议入口
 ├─ docs/exploration/       # 未冻结探索材料
 └─ data_processed/README.md + metr_la_v2 + pems_bay_v2 + intel_lab_v1
 ```
@@ -275,7 +276,7 @@ fatal: Could not read from remote repository.
 
 - `docs/18`、`docs/19` 的 Markdown 已删除，内容只保留在 `deliverables/stage1/`；
   需要改报告时先从 git 历史取回源文件，再重新生成，不要直接改 docx 内容。
-- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22/23/24 环境与交接记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
+- `docs/stage1/` 只保留 29 号整体报告源码（阶段内分析记录已并入）；`docs/guides/` 保存 20/21 阅读指南与 22 环境与复现记录。20 已包含项目总流程、动态选点单步流程、高阶探索与集合学习关系三张 Mermaid 图；流程有变时同步维护。
 - `reports/README.md` 只列当前结果；不要再建 `archive/`。
 - 总流程图 PNG 位于 `docs/assets/stage1/DES_QE_项目总流程.png`，与项目导读中的总流程对应；流程调整时同步图片与 Mermaid 源。
 - 第一阶段交付物只放 `deliverables/stage1/`，不要把根 README、AGENTS、requirements 复制进去；该目录自己的 MANIFEST 是交付清单，应保留。
@@ -298,7 +299,7 @@ fatal: Could not read from remote repository.
 | 处理后数据、冻结参数、运行轨迹 | `data_processed/` | 沿用现有数据集及 runs 层级，不改变主线文件名和哈希身份 |
 | 机器可读结果与必要缓存 | `reports/` | JSON/CSV/NPZ 按 `reports/README.md` 分组；不放人工报告、Word/PDF 或临时截图 |
 | 长期协议与台账 | `docs/` 根目录 | 保留 00 索引、01 核验、02 交接、03 决策、09 台账及 STRUCTURE；不要将每次回复都新增到此层 |
-| 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21；同主题优先维护原文档，避免另造重复入口 |
+| 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21、22；同主题优先维护原文档，避免另造重复入口 |
 | 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
 | 正式 Word/PDF 等交付文件 | `deliverables/experiment1/`、`deliverables/stage1/` | 各阶段只保留报告与清单；报告 DOCX 由 Markdown 生成，PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |

@@ -1,43 +1,62 @@
-# 项目结构（2026-11-17）
+# 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`。本文件只描述当前结构，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二处于预协议阶段，只有身份和文档入口，尚未实现或运行。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 1. 目录
 
 ```text
 DES_QE/
-├─ experiments/                 # 实验身份（每个实验一个目录）
-│  └─ exp1_dynamic_sensor_selection/  # README、MANIFEST.yaml、REPRODUCE.md
-├─ configs/                     # 17 个 YAML，按配置包分组说明
-├─ scripts/                     # 公共流水线 01–12（三数据集参数化复用）
-├─ src/qe/                      # 公共实现
-├─ tests/                       # 126 个测试
-├─ data/                        # 原始数据（不入库）
-├─ data_processed/              # 处理后数据与运行轨迹
-├─ reports/                     # 机器结果与缓存；current 由 MANIFEST 唯一定位
+├─ experiments/
+│  ├─ exp1_dynamic_sensor_selection/   # 实验一身份
+│  └─ exp2_quantum_sensor_selection/   # 实验二预协议身份
+├─ configs/                            # 实验一配置；experiment2/ 只有 README
+├─ scripts/                            # 公共流水线 01–12
+├─ src/qe/                             # 公共实现；量子模块后续再建
+├─ tests/                              # 现有测试 126 项
+├─ data/                               # 原始数据（不入库）
+├─ data_processed/                     # 三数据集底座 + 实验一轨迹；experiment2/ 后续新建
+├─ reports/                            # 实验一机器结果与缓存；实验二结果后续另建
 ├─ docs/
-│  ├─ experiment1/              # 当前入口：索引、协议、总报告、results、audits
-│  ├─ exploration/              # 未冻结探索材料
-│  ├─ stage1/                   # 第一阶段材料
-│  ├─ guides/  assets/
+│  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
+│  ├─ experiment2/                     # 实验二索引与协议草稿
+│  ├─ exploration/                     # 未冻结探索；个人材料已移出
+│  ├─ stage1/                          # 第一阶段材料
+│  ├─ guides/                          # 20/21 阅读指南，22 环境与复现
+│  ├─ assets/
 │  └─ 00/01/02/03/09 + STRUCTURE
 ├─ deliverables/
-│  ├─ experiment1/              # 实验一唯一正式交付（DOCX + PDF + MANIFEST）
-│  └─ stage1/                   # 第一阶段交付
-└─ tools/                       # md_to_docx、check_project
+│  ├─ experiment1/                     # 完整技术报告 + 精简结果报告 + MANIFEST
+│  └─ stage1/                          # 第一阶段交付
+├─ scratch/                            # 历史尝试，LEGACY
+├─ tools/                              # md_to_docx、check_project
+└─ tmp/                                # 临时目录，不提交
 ```
 
 ## 2. 分层原则
 
 1. **身份层**：`experiments/` 只放身份与复现入口，不放代码或结果。
 2. **实现层**：`scripts/`、`src/qe/` 保持公共；实验通过参数复用，不为每个实验复制脚本。
-3. **结果层**：`reports/`、`data_processed/` 中的 current 产物不搬动、不改名；trial/superseded 由 Git 追溯。
-4. **文档层**：`docs/experiment1/` 是当前入口；历史阶段材料由 Git 追溯。
-5. **交付层**：`deliverables/experiment1/` 是实验一唯一正式交付；`stage1/` 保持冻结。
+3. **结果层**：实验一 `reports/` 与 `data_processed/*/runs/` 的冻结产物不搬动、不改名；实验二使用独立的 `data_processed/experiment2/`、`runs/experiment2/`、`reports/experiment2/`。
+4. **文档层**：`docs/experiment1/`、`docs/experiment2/` 分别是两个实验的入口；历史阶段材料由 Git 追溯。
+5. **交付层**：实验一 `deliverables/experiment1/` 中，11-17 是完整技术报告，11-18 是精简结果报告，二者角色不同；不再使用“唯一正式报告”。
 
-## 3. 新增实验
+## 3. 三个共享数据集
+
+`data_processed/metr_la_v2/`、`pems_bay_v2/`、`intel_lab_v1/` 是项目级 `DATASET`，可被多个实验复用：
+
+- 数据集文件与 `runs/recon_fit/` 是共享底座；
+- `runs/baselines/` 是实验一运行轨迹，暂不迁移；
+- 不同数据集不共享重建器参数、候选池或证据规模；
+- 实验二复用时保留原身份与划分。
+
+## 4. 实验一个人材料
+
+`实验一通俗导读_2026-11-22.md` 及 assets 已移至外层 `notebook/实验一通俗导读/`，不属于正式交付。PennyLane 学习路线及 assets 已移至外层 `test_code/`。
+
+## 5. 新增实验
 
 - 新实验建 `experiments/expN_<topic>/`，写 README、MANIFEST、REPRODUCE；
 - 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
-- 配置可进入 `configs/expN/`，不再继续平铺；
-- 未正式启动的方向放 `docs/exploration/`，不污染已冻结的实验链路。
+- 配置进入 `configs/expN/`，不再继续平铺；
+- 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
+- 实验二当前只建立身份、索引、协议草稿和配置 README；实现、数据、运行与交付目录等协议通过后再建。

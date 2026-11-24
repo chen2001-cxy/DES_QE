@@ -175,10 +175,13 @@ documents:
 deliverables:
   docx:
     path: deliverables/experiment1/三数据集整体实验报告_2026-11-17.docx
+    role: complete_technical_report
     sha256: 5c1307024d5d59313764bafa24dbd93397f607f4839d854ae104fb7611771663
   result_report_docx:
     path: deliverables/experiment1/实验一三数据集结果报告_2026-11-18.docx
-    sha256: f2dc8865483b143b43c58ea7d06a44847997bee95887be92de548c73b3e9b7a1
+    role: concise_result_report
+    sha256: 2e8bc7a37014762cb0d868fd1abf91b8702b3ad12a5ddc6aaac0478144e1945f
   result_report_pdf:
     path: deliverables/experiment1/实验一三数据集结果报告_2026-11-18.pdf
+    status: stale_pending_reconvert
     sha256: 6115e4f65b6a447b6e9e8acbc009a56368fbe944d96697e017c46ce1c7dfacd8
