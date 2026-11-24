@@ -1,0 +1,9 @@
+# 实验二量子依赖：经典主链 + PyTorch + PennyLane
+# 用法：在统一环境 des_qe_ds 中安装
+#   python -m pip install -r requirements-quantum.txt
+# 传递依赖由 pip 解析；实际环境清单另存用于复现。
+
+-r requirements-ds.txt
+
+pennylane==0.45.1
+pennylane-lightning==0.45.0

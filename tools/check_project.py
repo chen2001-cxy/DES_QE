@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {
     "README.md", "AGENTS.md", "requirements.txt", "requirements-ds.txt",
-    "pytest.ini", ".gitignore", ".gitattributes",
+    "requirements-quantum.txt", "pytest.ini", ".gitignore", ".gitattributes",
 }
 REQUIRED_DIRS = ["configs", "docs", "reports", "scripts", "src", "tests", "tools", "deliverables/stage1"]
 DOCS_ROOT = {"00-索引.md", "01-数据核验报告.md", "02-预处理与交接说明.md", "03-分叉决策登记表.md", "09-状态台账.md", "STRUCTURE.md"}

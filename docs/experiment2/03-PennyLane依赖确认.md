@@ -1,8 +1,7 @@
 # PennyLane 依赖确认（DES_QE）
 
-> 状态：只读核对，不安装、不修改 requirements。  
-> 目的：确认在统一环境 `des_qe_ds` 中运行 PennyLane 需要新增哪些包。  
-> 结论：`des_qe_ds` 当前没有 PennyLane；PennyLane 0.45.1 在同样的 Python 3.14.7 下已在 `des_qe_pl` 中实际导入成功，兼容性无版本冲突迹象。
+> 状态：已获批准并在 `des_qe_ds` 安装；本文件保留安装前依赖差异与版本边界。  
+> 安装与兼容性结果见 [PennyLane 兼容性检查](04-PennyLane兼容性检查.md)。
 
 ## 1. 当前环境
 
@@ -13,81 +12,66 @@
 | scipy | 1.18.1 |
 | networkx | 3.6.1 |
 | packaging | 26.3 |
-| PennyLane | **未安装** |
-| PennyLane-Lightning | **未安装** |
+| PennyLane | **0.45.1（已安装）** |
+| PennyLane-Lightning | **0.45.0（已安装）** |
+| PyTorch | 2.15.0+cu132 |
 
-`python -m pip check`：无损坏依赖。
+`pip check`：无损坏依赖。
 
-## 2. 参照环境
+## 2. 依赖文件
 
-`des_qe_pl` 与 `des_qe_ds` 使用相同 Python 3.14.7；其中 PennyLane 0.45.1 已成功导入：
-
-```text
-pennylane 0.45.1
-default.qubit (pennylane-0.45.1)
-lightning.qubit (pennylane_lightning-0.45.0)
-```
-
-## 3. 需要新增的包
-
-### 直接依赖
-
-| 包 | 参照版本 | 当前 ds | 说明 |
-| --- | --- | --- | --- |
-| `pennylane` | 0.45.1 | 缺 | 主包 |
-| `pennylane-lightning` | 0.45.0 | 缺 | PennyLane 元数据依赖；V1 用 `default.qubit` 不直接调用它，但标准安装会带入 |
-
-### 传递依赖（当前 ds 缺）
-
-| 包 | 参照版本 |
-| --- | --- |
-| `autoray` | 0.8.4 |
-| `autograd` | 1.8.0 |
-| `appdirs` | 1.4.4 |
-| `cachetools` | 8.0.0 |
-| `diastatic-malt` | 2.15.3 |
-| `gast` | 0.7.0 |
-| `requests` | 2.34.2 |
-| `rustworkx` | 0.18.1 |
-| `scipy-openblas32` | 0.3.34.481.3 |
-| `tomlkit` | 0.15.2 |
-| `typing_extensions` | 4.16.0 |
-
-### 已满足，无需新增
-
-| 包 | 当前 ds |
-| --- | --- |
-| `numpy` | 2.5.4 |
-| `scipy` | 1.18.1 |
-| `networkx` | 3.6.1 |
-| `packaging` | 26.3 |
-
-## 4. 建议安装方式
-
-标准安装：
-
-```powershell
-D:\anaconda3\envs\des_qe_ds\python.exe -m pip install pennylane==0.45.1
-```
-
-该命令会拉取 `pennylane-lightning==0.45.0` 及其传递依赖。若希望严格复现参照环境，可同时钉：
+新增独立文件：
 
 ```text
+requirements-quantum.txt
+
+-r requirements-ds.txt
+
 pennylane==0.45.1
 pennylane-lightning==0.45.0
 ```
 
-不建议用 `--no-deps` 绕过依赖；V1 虽只用 `default.qubit`，但缺少元数据依赖会留下不可复现的环境。
+层次：
 
-## 5. 风险与边界
+- `requirements.txt`：经典主链；
+- `requirements-ds.txt`：经典主链 + PyTorch；
+- `requirements-quantum.txt`：上述全部 + PennyLane/Lightning。
 
-- 当前只验证了“同 Python 版本下可导入”；尚未在 `des_qe_ds` 实际安装后跑门、梯度、期望值和 6 qubit 线路；
-- 安装属于依赖变更，必须先获得用户同意，再同步环境、`requirements.txt`/可选量子依赖文件和 `AGENTS.md` 的版本表；
+实际环境快照：`docs/assets/env/des_qe_ds_quantum_pip_freeze.txt`。
+
+## 3. 安装前缺少的包（记录）
+
+### 直接依赖
+
+| 包 | 安装版本 |
+| --- | --- |
+| `pennylane` | 0.45.1 |
+| `pennylane-lightning` | 0.45.0 |
+
+`pennylane-lightning` 是 PennyLane 元数据依赖；V1 使用 `default.qubit`，不直接调用 Lightning，但标准安装会带入。
+
+### 传递依赖
+
+`autoray==0.8.4`、`autograd==1.8.0`、`appdirs==1.4.4`、`cachetools==8.0.2`、`diastatic-malt==2.15.3`、`gast==0.7.0`、`requests==2.34.2`、`rustworkx==0.18.1`、`scipy-openblas32==0.3.34.481.3`、`tomlkit==0.15.2`、`typing_extensions==4.16.0`。
+
+### 已满足
+
+`numpy==2.5.4`、`scipy==1.18.1`、`networkx==3.6.1`、`packaging==26.3`。
+
+## 4. 安装命令
+
+```powershell
+D:\anaconda3\envs\des_qe_ds\python.exe -m pip install pennylane==0.45.1 pennylane-lightning==0.45.0
+```
+
+已执行；结果：
+
+- `pip check` 通过；
+- `default.qubit` 6 qubit 前向、Torch 梯度、一次 Adam 更新通过；
+- `lightning.qubit` 可创建设备，但不支持本测试线路的 Torch `backprop`；V1 不依赖 Lightning 梯度。
+
+## 5. 边界
+
 - 不在 `des_qe_pl` 继续正式实验；该环境仅作练习参照；
-- V1 只需要 `default.qubit` 的 statevector 解析期望；`lightning.qubit` 不是本轮必需，但会作为标准依赖安装。
-
-## 6. 待批准
-
-1. 是否允许把 PennyLane 0.45.1 纳入 `des_qe_ds`；
-2. 采用新增 `requirements-quantum.txt`，还是并入 `requirements-ds.txt`；
-3. 是否接受 `pennylane-lightning==0.45.0` 作为依赖一并安装。
+- V1 只需要 `default.qubit` 的 statevector 解析期望；`lightning.qubit` 不是本轮必需，但作为标准依赖安装；
+- 依赖已批准；项目总入口的环境/依赖结构由 Codex 维护。
