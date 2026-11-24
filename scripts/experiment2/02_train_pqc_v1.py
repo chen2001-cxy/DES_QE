@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import importlib.metadata
 import platform
 import subprocess
 import sys
@@ -20,7 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
 from qe.quantum.experiment import load_experiment_data, make_run_id, save_combination_index  # noqa: E402
-from qe.quantum.train import fit_ridge_model, train_neural  # noqa: E402
+from qe.quantum.train import evaluate_predictions, fit_ridge_model, predict_ridge, predict_scores, train_neural  # noqa: E402
 
 
 def peak_memory_mb() -> float:
@@ -159,6 +160,9 @@ def main(argv=None) -> int:
         "checkpoint_sha256": qe_io.sha256_file(run_dir / "checkpoint.pt"),
         "git_commit": git_head(), "command": " ".join(sys.argv),
         "python": platform.python_version(), "torch": torch.__version__,
+        "numpy": np.__version__, "pennylane": importlib.metadata.version("pennylane"),
+        "worktree_dirty": bool(subprocess.run(["git", "diff", "--quiet"], cwd=ROOT).returncode or
+                                  subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode),
         "split": {"train": int(data.split.train.sum()), "val": int(data.split.val.sum()),
                   "eval": int(data.split.eval.sum())},
         "domains": {str(k): {w: int(len(v)) for w, v in data.domains[k].items()} for k in (1, 2, 3)},
@@ -166,20 +170,28 @@ def main(argv=None) -> int:
         "elapsed_seconds": elapsed, "peak_memory_mb": max(after, before),
         **{k: v for k, v in extra.items() if k != "history"},
     }
+    val_idx = np.flatnonzero(data.split.val)
+    if model_id == "M5":
+        val_pred = predict_ridge(model, data, val_idx)
+    else:
+        val_pred = predict_scores(model_id, model, data, val_idx, np.arange(176))
+    val_metrics = evaluate_predictions(data, val_pred, val_idx, scaled=True)
+    val_metrics["mean_regret_full"] = float(np.mean(list(val_metrics["regret_full"].values())))
+    (run_dir / "validation.json").write_text(json.dumps(val_metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    meta["validation"] = val_metrics
     (run_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.resource_check:
         history = extra.get("history", [])
-        n_neural_runs = 5 * 6 * 3
-        n_ridge_runs = 6
-        budget_epochs = n_neural_runs * 150
+        model_runs = 6 if model_id == "M5" else 18
+        model_epoch_budget = 0 if model_id == "M5" else model_runs * 150
+        estimated = elapsed * 6 if model_id == "M5" else elapsed * model_epoch_budget / max(epochs, 1)
         resource_report = {
             "run_id": rid, "model": model_id, "epochs": epochs,
             "epoch_seconds": [h["seconds"] for h in history],
             "total_seconds": elapsed, "peak_memory_mb": max(after, before),
-            "candidate_runs": n_neural_runs + n_ridge_runs,
-            "neural_runs": n_neural_runs, "ridge_runs": n_ridge_runs,
-            "full_epoch_budget": budget_epochs,
-            "estimated_full_seconds": elapsed * budget_epochs / max(epochs, 1),
+            "model_runs": model_runs, "model_epoch_budget": model_epoch_budget,
+            "estimated_model_seconds": estimated,
+            "estimated_model_hours": estimated / 3600.0,
         }
         (run_dir / "resource_check.json").write_text(json.dumps(resource_report, indent=2), encoding="utf-8")
         print(json.dumps(resource_report, indent=2))

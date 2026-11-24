@@ -1,7 +1,7 @@
 experiment: exp2_quantum_sensor_selection
-status: minimal_implementation
+status: training_chain_candidate
 created: 2026-11-24
 problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
 inputs: []
 outputs: []
-notes: 最小实现与 smoke 已完成；正式协议和训练/评价尚未开始。不预建数据、运行、结果与交付目录。
+notes: 训练链候选已实现；正式协议、96 次候选网格和评价段尚未运行。

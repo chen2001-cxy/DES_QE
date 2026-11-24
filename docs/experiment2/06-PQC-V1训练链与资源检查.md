@@ -9,7 +9,10 @@
 | `configs/experiment2/pqc_v1.yaml` | V1 候选配置：留出、模型、训练、调参、阈值、输出路径 |
 | `data_processed/experiment2/metr_la/combinations/combination_index_seed2026.npz` | 固定未见组合索引 |
 | `scripts/experiment2/02_train_pqc_v1.py` | 组合索引、单模型训练、checkpoint、资源检查 |
-| `scripts/experiment2/03_evaluate_pqc_v1.py` | 读取冻结 checkpoint，输出评价指标 |
+| `scripts/experiment2/03_evaluate_pqc_v1.py` | 读取冻结 checkpoint，输出逐上下文/逐日评价指标 |
+| `scripts/experiment2/04_select_manifest.py` | 验证段选模、M1/M2 配对、冻结 C*，输出带哈希 manifest |
+| `scripts/experiment2/05_aggregate_eval.py` | 跨模型三种子、逐日配对和日块 bootstrap 汇总 |
+| `scripts/experiment2/06_resource_summary.py` | 分模型资源外推求和 |
 | `src/qe/quantum/experiment.py` | 数据接口、同阶候选域、遗憾、索引与 run_id |
 | `src/qe/quantum/train.py` | 模型构造、训练、岭回归、评价辅助 |
 
@@ -76,7 +79,7 @@ SHA-256 C9A70603123D6AE9E4335C19C680C25020148A18B0A018BFB96E2D0DDD6CC975
 执行：
 
 ```text
-tests/experiment2: 14 passed
+tests/experiment2: 17 passed
 ```
 
 ## 5. 未做

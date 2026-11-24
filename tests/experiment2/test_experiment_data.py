@@ -12,7 +12,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from qe.quantum.experiment import load_experiment_data, make_run_id  # noqa: E402
+from qe.quantum.experiment import load_experiment_data, make_run_id, per_context_regret  # noqa: E402
 from qe.quantum.features import load_cache  # noqa: E402
 from qe.quantum.pqc import PQCConfig, PQCSetModel  # noqa: E402
 from qe.quantum.train import build_model, evaluate_predictions, predict_scores, regret_by_k  # noqa: E402
@@ -101,3 +101,57 @@ def test_evaluation_restores_raw_utility_scale():
     assert raw["mae"] < 1e-12
     assert np.isclose(raw["mae"], 0.0)
     assert not np.isclose(np.mean(np.abs(scaled - data.labels[:2])), 0.0)
+
+def test_set_models_optimizer_step_and_checkpoint_roundtrip():
+    data = _data()
+    ctx = np.array([0, 1])
+    for model_id in ("M4", "M6"):
+        model = build_model(model_id, hidden=8)
+        z = np.repeat(data.z[ctx][:, None, :, :], 2, axis=1).reshape(-1, 10, 16)
+        c = np.repeat(data.ctx[ctx], 2, axis=0)
+        m = data.masks[ctx][:, :2, :].reshape(-1, 10)
+        before = [p.detach().clone() for p in model.parameters()]
+        pred = model(torch.tensor(z, dtype=torch.float64), torch.tensor(c, dtype=torch.float64),
+                     torch.tensor(m, dtype=torch.bool))
+        loss = pred.mean()
+        loss.backward()
+        assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())
+        torch.optim.Adam(model.parameters(), lr=1e-3).step()
+        assert any(not torch.equal(a, b) for a, b in zip(before, model.parameters()))
+        with torch.no_grad():
+            pred_after = model(torch.tensor(z, dtype=torch.float64), torch.tensor(c, dtype=torch.float64),
+                               torch.tensor(m, dtype=torch.bool))
+
+        state = model.state_dict()
+        restored = build_model(model_id, hidden=8)
+        restored.load_state_dict(state)
+        with torch.no_grad():
+            out = restored(torch.tensor(z, dtype=torch.float64), torch.tensor(c, dtype=torch.float64),
+                           torch.tensor(m, dtype=torch.bool))
+        assert torch.allclose(out, pred_after)
+
+
+def test_daily_regret_is_per_context_not_global():
+    labels = np.zeros((2, 10))
+    labels[0, 3] = 1.0
+    labels[1, 7] = 2.0
+    domains = {1: {"full": np.arange(10)}}
+    pred = np.zeros((2, 10))
+    r = per_context_regret(pred, labels, domains[1]["full"])
+    assert r.tolist() == [1.0, 2.0]
+
+
+def test_selection_manifest_pairs_m1_m2_and_freezes_cstar():
+    from qe.quantum.selection import select_manifest
+    records = []
+    for model in ("M1", "M2", "M4", "M5", "M6"):
+        seeds = [None] if model == "M5" else [0, 1, 2]
+        for seed in seeds:
+            trial = "t" + ("x" if model in ("M1", "M2") else model)
+            score = 0.5 if model != "M6" else 0.4
+            records.append({"model": model, "seed": seed, "trial_hash": trial,
+                            "run_id": f"{model}_{seed}", "checkpoint_sha256": "a" * 64,
+                            "validation": {"mean_regret_full": score}})
+    manifest = select_manifest(records)
+    assert manifest["selected"]["M2"]["trial_hash"] == manifest["selected"]["M1"]["trial_hash"]
+    assert manifest["cstar"] == "M6"

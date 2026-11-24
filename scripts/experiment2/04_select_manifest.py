@@ -1,0 +1,52 @@
+"""Build the validation-only selection manifest for PQC V1."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from qe import io as qe_io  # noqa: E402
+from qe.quantum.selection import select_manifest, write_manifest  # noqa: E402
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
+    parser.add_argument("--runs-dir", default="runs/experiment2")
+    parser.add_argument("--out", default="reports/experiment2/selection_manifest.json")
+    args = parser.parse_args(argv)
+    cfg_path = ROOT / args.config
+    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    records = []
+    for path in sorted((ROOT / args.runs_dir).iterdir()):
+        if not path.is_dir() or path.name == "resource_check":
+            continue
+        meta_path = path / "run_meta.json"
+        val_path = path / "validation.json"
+        if not meta_path.exists() or not val_path.exists():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        val = json.loads(val_path.read_text(encoding="utf-8"))
+        meta["validation"] = val
+        records.append(meta)
+    manifest = select_manifest(records)
+    manifest["identity"] = {
+        "config_sha256": qe_io.sha256_file_normalized(cfg_path),
+        "cache_sha256": cfg["cache_sha256"],
+        "index_sha256": cfg["index"]["sha256"],
+        "selection_source": "validation only",
+    }
+    write_manifest(ROOT / args.out, manifest)
+    print(json.dumps(manifest, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

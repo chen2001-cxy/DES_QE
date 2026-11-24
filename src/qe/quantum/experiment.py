@@ -100,6 +100,14 @@ def load_experiment_data(cache_path: str | Path, holdout_seed: int = 2026, fract
     )
 
 
+def per_context_regret(pred: np.ndarray, labels: np.ndarray, idx: np.ndarray) -> np.ndarray:
+    """Per-context regret; ties resolved by the fixed candidate index."""
+    picked = idx[np.argmax(pred[:, idx], axis=1)]
+    best = idx[np.argmax(labels[:, idx], axis=1)]
+    rows = np.arange(len(picked))
+    return labels[rows, best] - labels[rows, picked]
+
+
 def regret_by_k(pred: np.ndarray, labels: np.ndarray, domains: dict, which: str = "full") -> dict:
     """Mean regret per k; ties resolved by the fixed candidate index."""
     out = {}
@@ -107,9 +115,7 @@ def regret_by_k(pred: np.ndarray, labels: np.ndarray, domains: dict, which: str 
         idx = domains[k][which]
         if idx.size == 0:
             continue
-        picked = idx[np.argmax(pred[:, idx], axis=1)]
-        best = idx[np.argmax(labels[:, idx], axis=1)]
-        out[k] = float(np.mean(labels[np.arange(len(picked)), best] - labels[np.arange(len(picked)), picked]))
+        out[k] = float(np.mean(per_context_regret(pred, labels, idx)))
     return out
 
 

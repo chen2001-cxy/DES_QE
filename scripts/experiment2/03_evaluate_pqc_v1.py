@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
-from qe.quantum.experiment import load_experiment_data  # noqa: E402
+from qe.quantum.experiment import load_experiment_data, per_context_regret  # noqa: E402
 from qe.quantum.reporting import (  # noqa: E402
     paired_day_block_bootstrap,
     per_k_metrics,
@@ -72,18 +72,26 @@ def main(argv=None) -> int:
         "label_scale": float(data.label_scale),
     })
     days = np.rint(data.ctx[eval_idx, 0] * 11).astype(int)
+    row = np.arange(len(eval_idx))
+    regrets = {k: per_context_regret(pred_raw, labels, data.domains[k]["full"]) for k in (1, 2, 3)}
+    regrets_seen = {k: per_context_regret(pred_raw, labels, data.domains[k]["seen"]) for k in (1, 2, 3)}
+    regrets_unseen = {k: per_context_regret(pred_raw, labels, data.domains[k]["unseen"]) for k in (1, 2, 3)}
     metrics["days"] = sorted(set(days.tolist()))
-    metrics["daily"] = {
-        str(int(d)): {
-            "mae": float(np.mean(np.abs(pred_raw[days == d] - labels[days == d]))),
-            "regret_full": metrics["regret_full"],
-        } for d in metrics["days"]
-    }
+    metrics["daily"] = {}
+    for d in metrics["days"]:
+        mask = days == d
+        metrics["daily"][str(int(d))] = {
+            "mae": float(np.mean(np.abs(pred_raw[mask] - labels[mask]))),
+            "regret_full": {str(k): float(np.mean(regrets[k][mask])) for k in (1, 2, 3)},
+            "regret_seen": {str(k): float(np.mean(regrets_seen[k][mask])) for k in (1, 2, 3)},
+            "regret_unseen": {str(k): float(np.mean(regrets_unseen[k][mask])) for k in (1, 2, 3)},
+        }
     metrics["bootstrap"] = None
     report_dir = ROOT / cfg["outputs"]["report_dir"] / meta["run_id"]
     report_dir.mkdir(parents=True, exist_ok=False)
     (report_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
-    np.savez_compressed(report_dir / "predictions.npz", pred_raw=pred_raw, contexts=eval_idx, days=days)
+    np.savez_compressed(report_dir / "predictions.npz", pred_raw=pred_raw, contexts=eval_idx, days=days,
+                        **{f"regret_k{k}": v for k, v in regrets.items()})
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
     return 0
 
