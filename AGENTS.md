@@ -119,9 +119,8 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**实验二预协议**：已建立身份、索引、协议草稿和配置 README，尚未实现或运行；实验二使用实验一任务接口，不修改冻结结果。
+- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**实验二预协议**：已完成缓存审计、PennyLane 环境核验和最小模型接口，正式训练/评价尚未开始；实验二使用实验一任务接口，不修改冻结结果。
 - 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
-- 早先越界的 11.13 尝试在 `scratch/11.13_attempt/`，其代码与数字**不得恢复或引用**。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
 
 ### 5.1 什么改动需要重跑（避免无谓等待）
@@ -219,15 +218,14 @@ DES_QE/
 | `data/intel_lab/` | 外部原始数据 34 MB；已加入 `.gitignore`，不得手工加入提交 |
 | `data_processed/metr_la/**`（历史 v1 输出，当前不存在） | 仅在运行 `configs/metr_la.yaml` 时重新生成；旧协议且体积大，保持忽略 |
 | `data_processed/pems_bay_v2/**` | 实验一 PEMS-BAY 加工数据与轨迹，体积较大；单独目录、暂不入库 |
-| `scratch/` | 越界尝试留档 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/`、`tmp/` | 缓存与临时 |
 | `.idea/` | IDE 配置 |
 
 ### 8.3 上传检查清单
 
-1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）、`scratch/`、缓存；
+1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）或缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 126 passed + 2 skipped；
+3. `pytest -q -p no:cacheprovider` 为 133 passed + 2 skipped；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
@@ -311,7 +309,6 @@ fatal: Could not read from remote repository.
 | 正式 Word/PDF 等交付文件 | `deliverables/experiment1/`、`deliverables/stage1/` | 各阶段只保留报告与清单；报告 DOCX 由 Markdown 生成，PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
 | 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
 | 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
-| 既有历史尝试 | `scratch/` | 本地留档，不恢复为当前主线，不引用其中作废结果；也不作为新文件的默认收纳处 |
 
 说明：`reports/` 是机器结果，`docs/stage1/` 是可读说明与报告源码，`deliverables/stage1/` 是正式交付版。三者按用途关联，不复制出三套同类文件。冻结配置与 `data_processed/` 历史副本里的 `docs/stage2/` 注释保留原文，用于维持哈希身份，不代表当前文件仍存在。
 
