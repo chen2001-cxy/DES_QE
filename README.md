@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二已完成 PQC V1 seen 遗憾选模、96次网格计划、可恢复执行入口与资源定标；正式网格与评价段尚未运行，并列MAE和执行恢复保护仍待最后收口。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 PQC V1 训练链已通过审核，seen-only选模、96次网格计划、可恢复执行与资源定标均已完成；正式网格与评价段尚未运行，等待用户确认约3.71小时预算。
 
 ## 0. 当前入口（实验一 / 实验二）
 
@@ -66,7 +66,7 @@ python scripts/experiment1/05_combination_utility.py --smoke     # 组合效用�
 python scripts/experiment1/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/experiment1/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider                          # 148 passed + 2 skipped（DS 最近报告）
+python -m pytest -q -p no:cacheprovider                          # 152 passed + 2 skipped（DS 最近报告）
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
