@@ -26,6 +26,14 @@ from qe.quantum.reporting import (  # noqa: E402
 from qe.quantum.train import build_model, evaluate_predictions, predict_ridge, predict_scores  # noqa: E402
 
 
+def atomic_savez(path: Path, **arrays) -> str:
+    """Write NPZ atomically; keep the temporary suffix .npz so NumPy cannot append another."""
+    tmp = path.with_name(path.stem + ".tmp" + path.suffix)
+    np.savez_compressed(tmp, **arrays)
+    os.replace(tmp, path)
+    return qe_io.sha256_file(path)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
@@ -115,12 +123,10 @@ def main(argv=None) -> int:
     if (report_dir / "metrics.json").exists():
         raise SystemExit(f"evaluation already exists, refusing overwrite: {report_dir}")
     report_dir.mkdir(parents=True, exist_ok=True)
-    pred_tmp = report_dir / "predictions.npz.tmp"
     metrics_tmp = report_dir / "metrics.json.tmp"
-    np.savez_compressed(pred_tmp, pred_raw=pred_raw, contexts=eval_idx, days=days,
-                        **{f"regret_k{k}": v for k, v in regrets.items()})
-    os.replace(pred_tmp, report_dir / "predictions.npz")
-    metrics["predictions_sha256"] = qe_io.sha256_file(report_dir / "predictions.npz")
+    metrics["predictions_sha256"] = atomic_savez(
+        report_dir / "predictions.npz", pred_raw=pred_raw, contexts=eval_idx, days=days,
+        **{f"regret_k{k}": v for k, v in regrets.items()})
     metrics_tmp.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(metrics_tmp, report_dir / "metrics.json")
     print(json.dumps(metrics, ensure_ascii=False, indent=2))

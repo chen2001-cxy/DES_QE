@@ -10,6 +10,7 @@ import sys
 import uuid
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +19,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 def _load_runner():
     spec = importlib.util.spec_from_file_location("eval_manifest", ROOT / "scripts/experiment2/12_evaluate_manifest.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_evaluate():
+    spec = importlib.util.spec_from_file_location("evaluate", ROOT / "scripts/experiment2/03_evaluate_pqc_v1.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -87,3 +95,14 @@ def test_alignment_and_cnot_direction():
     bad = {"M1": {"0": base}, "M2": {"0": {**base, "contexts": contexts[::-1]}}}
     with pytest.raises(SystemExit):
         mod.assert_aligned(bad)
+
+def test_atomic_savez_real_write_replace_and_hash(workdir):
+    mod = _load_evaluate()
+    path = workdir / "predictions.npz"
+    digest = mod.atomic_savez(path, pred_raw=np.arange(6.0), contexts=np.arange(3))
+    assert path.exists()
+    assert not (workdir / "predictions.tmp.npz").exists()
+    assert digest == hashlib.sha256(path.read_bytes()).hexdigest()
+    loaded = np.load(path)
+    assert np.array_equal(loaded["pred_raw"], np.arange(6.0))
+    assert np.array_equal(loaded["contexts"], np.arange(3))
