@@ -1,6 +1,6 @@
 # 项目结构（2026-11-24）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run 和验证段选模已经完成，`selection_manifest.json` 已冻结评价所用 checkpoint 与 `C* = M6`。评价段尚未运行。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模和评价入口审核已经完成，`selection_manifest.json` 已冻结评价所用 checkpoint 与 `C* = M6`。16 个评价任务尚未运行。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -71,4 +71,4 @@ DES_QE/
 - 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
 - 配置进入 `configs/expN/`，不再继续平铺；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- 实验二当前已建立身份、索引、协议草稿、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查；96 个候选训练 run 与验证段选模清单已生成，评价结果和交付物尚未生成。
+- 实验二当前已建立身份、索引、协议草稿、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查；96 个候选训练 run、验证段选模清单和清单驱动评价入口已完成，评价结果和交付物尚未生成。

@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 PQC V1 的 96 个候选训练 run 和验证段选模已经完成，强经典对照冻结为 M6；评价段尚未开放，因此还没有实验二效果结论。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 PQC V1 的 96 个候选训练 run、验证段选模和评价入口审核已经完成，强经典对照冻结为 M6；当前 16 个评价任务尚未执行，因此还没有实验二效果结论。
 
 ## 0. 当前入口（实验一 / 实验二）
 
