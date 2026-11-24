@@ -79,9 +79,17 @@ def main(argv=None) -> int:
                 continue
             arr = np.mean([s["regret"] for s in seeds.values()], axis=0)
             diff = base - arr
+            per_seed = {}
+            for seed, seed_run in seeds.items():
+                ref_run = runs[reference].get(seed) or runs[reference].get("deterministic")
+                if ref_run is None:
+                    continue
+                per_seed[seed] = float((ref_run["regret"] - seed_run["regret"]).mean())
             summary["paired"][f"{model}_vs_{reference}"] = {
                 "reference": reference,
                 "delta_R": float(diff.mean()),
+                "per_seed_delta_R": per_seed,
+                "positive_seeds": int(sum(v > 0 for v in per_seed.values())),
                 "bootstrap": paired_day_block_bootstrap(diff, days, reps=args.reps),
                 "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
             }

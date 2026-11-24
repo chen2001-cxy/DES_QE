@@ -20,6 +20,7 @@
 | 实验二：汇总 | `experiment2/05_aggregate_eval.py` | 三种子、逐日配对与日块 bootstrap；尚未运行 |
 | 实验二：资源汇总 | `experiment2/06_resource_summary.py` | 分模型资源外推求和 |
 | 实验二：网格计划 | `experiment2/07_grid_plan.py` | 生成 96 次正式计划，不执行训练 |
+| 实验二：可恢复执行 | `experiment2/08_run_grid.py` | 默认 dry-run；只执行训练，不进入评价 |
 
 ## 实验一调用关系
 

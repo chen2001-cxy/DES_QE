@@ -14,6 +14,7 @@
 | `scripts/experiment2/05_aggregate_eval.py` | 跨模型三种子、逐日配对和日块 bootstrap 汇总 |
 | `scripts/experiment2/06_resource_summary.py` | 分模型资源外推求和 |
 | `scripts/experiment2/07_grid_plan.py` | 生成 96 次正式网格计划，不执行训练 |
+| `scripts/experiment2/08_run_grid.py` | 可恢复执行网格；默认 dry-run，不进入评价段 |
 | `src/qe/quantum/experiment.py` | 数据接口、同阶候选域、遗憾、索引与 run_id |
 | `src/qe/quantum/train.py` | 模型构造、训练、岭回归、评价辅助 |
 
@@ -104,7 +105,7 @@ reports/experiment2/grid_plan.json
 执行：
 
 ```text
-tests/experiment2: 19 passed
+tests/experiment2: 21 passed
 ```
 
 ## 6. 未做

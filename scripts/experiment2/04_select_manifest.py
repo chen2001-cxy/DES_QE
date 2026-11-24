@@ -24,6 +24,19 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     cfg_path = ROOT / args.config
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    plan_path = ROOT / "reports/experiment2/grid_plan.json"
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    cfg_hash = qe_io.sha256_file_normalized(cfg_path)
+    if (plan["config_sha256"] != cfg_hash or plan["cache_sha256"] != cfg["cache_sha256"]
+            or plan["index_sha256"] != cfg["index"]["sha256"]):
+        raise SystemExit("grid plan identity mismatch")
+    expected = {r["run_id"] for r in plan["runs"]}
+    actual = {p.name for p in (ROOT / args.runs_dir).iterdir()
+              if p.is_dir() and p.name != "resource_check"}
+    if expected != actual:
+        missing = sorted(expected - actual)
+        extra = sorted(actual - expected)
+        raise SystemExit(f"grid plan mismatch: missing={missing[:5]} extra={extra[:5]}")
     records = []
     for path in sorted((ROOT / args.runs_dir).iterdir()):
         if not path.is_dir() or path.name == "resource_check":
@@ -45,7 +58,7 @@ def main(argv=None) -> int:
         records.append(meta)
     manifest = select_manifest(records)
     manifest["identity"] = {
-        "config_sha256": qe_io.sha256_file_normalized(cfg_path),
+        "config_sha256": cfg_hash,
         "cache_sha256": cfg["cache_sha256"],
         "index_sha256": cfg["index"]["sha256"],
         "selection_source": "validation only; all M1-M6 required",

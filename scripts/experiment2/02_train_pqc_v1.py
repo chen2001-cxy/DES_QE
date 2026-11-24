@@ -176,6 +176,7 @@ def main(argv=None) -> int:
     else:
         val_pred = predict_scores(model_id, model, data, val_idx, np.arange(176))
     val_metrics = evaluate_predictions(data, val_pred, val_idx, scaled=True)
+    val_metrics["mean_regret_seen"] = float(np.mean(list(val_metrics["regret_seen"].values())))
     val_metrics["mean_regret_full"] = float(np.mean(list(val_metrics["regret_full"].values())))
     (run_dir / "validation.json").write_text(json.dumps(val_metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     meta["validation"] = val_metrics
