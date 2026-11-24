@@ -214,7 +214,7 @@ DES_QE/
 | --- | --- |
 | `data/*.h5`、`data/sensor_graph/*` | 原始数据 ~192 MB |
 | `data/intel_lab/` | 外部原始数据 34 MB；已加入 `.gitignore`，不得手工加入提交 |
-| `data_processed/metr_la/**`（v1 对照） | 旧协议，体积大 |
+| `data_processed/metr_la/**`（历史 v1 输出，当前不存在） | 仅在运行 `configs/metr_la.yaml` 时重新生成；旧协议且体积大，保持忽略 |
 | `data_processed/pems_bay_v2/**` | 实验一 PEMS-BAY 加工数据与轨迹，体积较大；单独目录、暂不入库 |
 | `scratch/` | 越界尝试留档 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/`、`tmp/` | 缓存与临时 |
