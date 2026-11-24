@@ -70,6 +70,8 @@ def cnot_summary(m1_seeds: dict, m2_seeds: dict, days: np.ndarray, reps: int) ->
         "delta_R_M2_minus_M1": float(diff.mean()),
         "per_seed_delta_R": per_seed,
         "positive_seeds_M1_lower": int(sum(v > 0 for v in per_seed.values())),
+        "per_k_delta_R": {str(k): float(np.mean([m2_seeds[s]["metrics"]["regret_full"][str(k)] - m1_seeds[s]["metrics"]["regret_full"][str(k)]
+                                                    for s in m1_seeds if s in m2_seeds])) for k in (1, 2, 3)},
         "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
         "bootstrap": paired_day_block_bootstrap(diff, days, reps=reps),
     }
@@ -110,6 +112,7 @@ def main(argv=None) -> int:
             "per_k": nested_mean_std([v["metrics"]["per_k"] for v in vals]),
             "top1": nested_mean_std([v["metrics"]["top1"] for v in vals]),
             "ranking": nested_mean_std([v["metrics"]["ranking"] for v in vals]),
+            "regret_per_k": nested_mean_std([v["metrics"]["regret_full"] for v in vals]),
         }
     for reference in ("M3", cstar):
         if reference not in runs:
@@ -132,6 +135,15 @@ def main(argv=None) -> int:
                 "delta_R": float(diff.mean()),
                 "per_seed_delta_R": per_seed,
                 "positive_seeds": int(sum(v > 0 for v in per_seed.values())),
+                "per_k_delta_R": {
+                    str(k): float(np.mean([
+                        (runs[reference].get(seed) or runs[reference].get("deterministic"))["metrics"]["regret_full"][str(k)]
+                        - seeds[seed]["metrics"]["regret_full"][str(k)]
+                        for seed in seeds
+                        if (runs[reference].get(seed) or runs[reference].get("deterministic")) is not None
+                    ]))
+                    for k in (1, 2, 3)
+                },
                 "bootstrap": paired_day_block_bootstrap(diff, days, reps=args.reps),
                 "daily": {str(int(d)): float(diff[days == d].mean()) for d in sorted(set(days.tolist()))},
             }

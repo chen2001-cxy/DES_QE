@@ -46,10 +46,9 @@ def main(argv=None) -> int:
     index_path = ROOT / cfg["index"]["path"]
     manifest_path = ROOT / args.manifest
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    selected = {rid: (model, seed, info)
+    selected = {run["run_id"]: (model, seed, run)
                 for model, info in manifest["selected"].items()
-                for seed, run in info["runs"].items()
-                for rid in [run["run_id"]]}
+                for seed, run in info["runs"].items()}
     if args.run_id not in selected:
         raise SystemExit(f"run not in frozen selection manifest: {args.run_id}")
     model_id, seed_key, entry = selected[args.run_id]

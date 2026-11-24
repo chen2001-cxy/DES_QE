@@ -1,7 +1,6 @@
 {
   "planned": 16,
-  "done": [],
-  "pending": [
+  "done": [
     "M1_95c2654a_f47d2b8b_s0",
     "M1_95c2654a_f47d2b8b_s1",
     "M1_95c2654a_f47d2b8b_s2",
@@ -19,8 +18,9 @@
     "M6_aaf1fbfb_f47d2b8b_s1",
     "M6_aaf1fbfb_f47d2b8b_s2"
   ],
+  "pending": [],
   "incomplete_existing_run": [],
   "failed": [],
-  "started_at": "2026-11-24T14:40:34.622121+00:00",
-  "updated_at": "2026-11-24T14:40:34.622132+00:00"
+  "started_at": "2026-11-24T14:50:59.899337+00:00",
+  "updated_at": "2026-11-24T14:50:59.899351+00:00"
 }

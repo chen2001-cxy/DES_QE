@@ -83,7 +83,8 @@ def test_alignment_and_cnot_direction():
     mod = _load_aggregate()
     contexts = np.arange(4)
     days = np.array([0, 0, 1, 1])
-    base = {"regret": np.array([0.1, 0.2, 0.1, 0.2]), "contexts": contexts, "days": days}
+    base = {"regret": np.array([0.1, 0.2, 0.1, 0.2]), "contexts": contexts, "days": days,
+            "metrics": {"regret_full": {"1": 0.1, "2": 0.2, "3": 0.3}}}
     runs = {"M1": {"0": base, "1": base, "2": base},
             "M2": {"0": {**base, "regret": np.array([0.2, 0.3, 0.2, 0.3])},
                    "1": {**base, "regret": np.array([0.2, 0.3, 0.2, 0.3])},
