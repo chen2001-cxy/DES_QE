@@ -2,9 +2,24 @@ experiment: exp2_quantum_sensor_selection
 status: pilot_closed_no_candidate_benefit
 created: 2026-11-24
 problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
-inputs: []
+inputs:
+  cache:
+    path: reports/09_set_cache_full_088cac8d.npz
+    sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+  combination_index:
+    path: data_processed/experiment2/metr_la/combinations/combination_index_seed2026.npz
+    sha256: c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975
 outputs:
-  - reports/experiment2/selection_manifest.json
-  - reports/experiment2/evaluation_summary.json
-  - docs/experiment2/09-METR-LA-PQC-V1初步结果.md
-notes: 96 个候选 run、选模和 16 个评价已完成；未达到预设候选任务收益，METR-LA V1 试点关闭。
+  selection_manifest:
+    path: reports/experiment2/selection_manifest.json
+    sha256: 520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f
+  evaluation_summary:
+    path: reports/experiment2/evaluation_summary.json
+    sha256: e2c649d4041eb5297b7fcee76ca1224e8e4d9e1bc67287f5d84a340ca13b36fe
+  resource_cost:
+    path: reports/experiment2/resource_cost.json
+    sha256: 08d79f7f926c26b0269003265fb00cacf73f29e17af5f9ced88b1293aa70e840
+  result_report:
+    path: docs/experiment2/09-METR-LA-PQC-V1初步结果.md
+    sha256: cb27a72f1ad2601adaefe6ddb95cf28d66a6d54f6297d7c8ab09205571dc08b6
+notes: 96 个候选 run、选模、16 个评价和资源成本已完成；未达到预设候选任务收益，METR-LA V1 试点关闭。
