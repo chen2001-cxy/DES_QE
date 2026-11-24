@@ -35,4 +35,4 @@
 - 不实现量子核、QAOA 或正式训练循环；PQC 最小接口与 smoke 已有；
 - 不创建 `data_processed/experiment2/`、`runs/experiment2/`、`reports/experiment2/`；
 - 不冻结量子比特数、线路深度、Shots、种子数或调参范围；
-- 不运行实验、不推送。
+- 不运行正式训练或正式评价、不推送。
