@@ -13,7 +13,9 @@
         "M2/1": "f71387674769e80205f9dfd62e910165237e188ec8bdcab0e4d941587546b48c",
         "M2/2": "43cb41ec7386eddc1212f99d1372cad685bbc7bdfe69b948d0e9497a5e8d271a"
       },
-      "script_sha256": "b688c6253c07bd212ea17f89288761905b90c133488b581b6f0f29ac99e2d2a2",
+      "script_sha256": "c6b69b55779e45398ca9a638308a9060dee1d45d7c4450997d11ae2bd647d67a",
+      "diagnostics_module_sha256": "b0a789bc637d7c267a8ba520be99894a3bf99d3f5f477a66bfc5f69126c29eb0",
+      "evaluation_summary_sha256": "e2c649d4041eb5297b7fcee76ca1224e8e4d9e1bc67287f5d84a340ca13b36fe",
       "contexts": 90,
       "days": [
         9,
@@ -83,74 +85,107 @@
           "day": 10,
           "pool": 0,
           "delta_M2_minus_M1": 0.17246842800320603,
-          "i3_mean_abs": 7.792153656834462e-07
+          "i3_mean_abs": 7.792153656834462e-07,
+          "i2_mean_abs": 0.0002503400991667743
         },
         {
           "context": 110,
           "day": 9,
           "pool": 0,
           "delta_M2_minus_M1": 0.15865143485373542,
-          "i3_mean_abs": 2.5835762373175677e-06
+          "i3_mean_abs": 2.5835762373175677e-06,
+          "i2_mean_abs": 0.0006330206167529242
         },
         {
           "context": 123,
           "day": 10,
           "pool": 0,
           "delta_M2_minus_M1": 0.12852758046627924,
-          "i3_mean_abs": 2.5311480080336677e-06
+          "i3_mean_abs": 2.5311480080336677e-06,
+          "i2_mean_abs": 0.0007787509583589388
         },
         {
           "context": 389,
           "day": 9,
           "pool": 2,
           "delta_M2_minus_M1": 0.11809829472889,
-          "i3_mean_abs": 3.001613772350235e-12
+          "i3_mean_abs": 3.001613772350235e-12,
+          "i2_mean_abs": 1.076200336945653e-06
         },
         {
           "context": 394,
           "day": 10,
           "pool": 2,
           "delta_M2_minus_M1": -0.11696018518877714,
-          "i3_mean_abs": 6.308472263090911e-13
+          "i3_mean_abs": 6.308472263090911e-13,
+          "i2_mean_abs": 3.427294050339924e-07
         },
         {
           "context": 124,
           "day": 10,
           "pool": 0,
           "delta_M2_minus_M1": 0.10976273662194173,
-          "i3_mean_abs": 7.526546103327665e-07
+          "i3_mean_abs": 7.526546103327665e-07,
+          "i2_mean_abs": 0.00022379756300008324
         },
         {
           "context": 249,
           "day": 9,
           "pool": 1,
           "delta_M2_minus_M1": -0.09329153207285756,
-          "i3_mean_abs": 1.3429824659757135e-10
+          "i3_mean_abs": 1.3429824659757135e-10,
+          "i2_mean_abs": 2.1138125683487865e-05
         },
         {
           "context": 251,
           "day": 9,
           "pool": 1,
           "delta_M2_minus_M1": -0.09029566594257214,
-          "i3_mean_abs": 1.74375787883226e-10
+          "i3_mean_abs": 1.74375787883226e-10,
+          "i2_mean_abs": 3.069451867728409e-05
         },
         {
           "context": 384,
           "day": 9,
           "pool": 2,
           "delta_M2_minus_M1": -0.08500398866927024,
-          "i3_mean_abs": 2.7812196989884795e-13
+          "i3_mean_abs": 2.7812196989884795e-13,
+          "i2_mean_abs": 1.5598499959344912e-07
         },
         {
           "context": 271,
           "day": 11,
           "pool": 1,
           "delta_M2_minus_M1": -0.07576232421695561,
-          "i3_mean_abs": 2.2034962743333608e-10
+          "i3_mean_abs": 2.2034962743333608e-10,
+          "i2_mean_abs": 1.3479422792409915e-05
         }
       ],
-      "spearman_delta_vs_i3": 0.16167428077540436,
-      "i3_mean_abs": 3.7002000762266763e-07
+      "same_order": {
+        "k3_vs_i3_all": -0.029427622454142537,
+        "k2_vs_i2_all": 0.4164053175289131,
+        "k3_vs_i3_by_pool": {
+          "0": 0.3246189807605359,
+          "1": -0.5546162402669632,
+          "2": 0.553281423804227
+        },
+        "k2_vs_i2_by_pool": {
+          "0": 0.6751946607341489,
+          "1": 0.33392658509454953,
+          "2": 0.2582869855394883
+        },
+        "n_per_pool": {
+          "0": 30,
+          "1": 30,
+          "2": 30
+        }
+      },
+      "cross_order_reference": {
+        "label": "cross-order aggregate reference only; not primary evidence",
+        "mean_delta_vs_i3": 0.16167428077540436
+      },
+      "i3_mean_abs": 3.7002000762266763e-07,
+      "i2_mean_abs": 7.093925282185711e-05
     },
     "comparators": {
       "M1": {
@@ -181,7 +216,11 @@
     "pqc_vs_mlp_gap": 0.014138767164551647,
     "interpretation": {
       "cnot_concentrated": false,
-      "cnot_i3_association": "descriptive only",
+      "same_order_association": {
+        "k3_vs_i3": -0.029427622454142537,
+        "k2_vs_i2": 0.4164053175289131,
+        "note": "descriptive only; per-pool n=30 and signs differ"
+      },
       "comparison_note": "M1 vs M3 share 6D input; M3 vs M6 differs in input, model structure and capacity, so it is not a controlled compression ablation.",
       "failure_source": "M1 remains worse than M3 with the same 6D input; the PQC learning/ranking gap is not explained by input information alone."
     }

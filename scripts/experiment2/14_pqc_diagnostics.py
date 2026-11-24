@@ -13,7 +13,7 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from qe.quantum.diagnostics import mean_abs_i3
+from qe.quantum.diagnostics import mean_abs_i2, mean_abs_i3
 
 ROOT_DATA = Path("reports/09_set_cache_full_088cac8d.npz")
 MANIFEST = Path("reports/experiment2/selection_manifest.json")
@@ -47,17 +47,20 @@ def main() -> int:
     first = pred_m1["0"]
     contexts = first["contexts"]
     days = first["days"]
-    for seed in pred_m1:
-        for other in (pred_m2[seed],):
-            if not np.array_equal(pred_m1[seed]["contexts"], other["contexts"]):
-                raise SystemExit("M1/M2 context order mismatch")
-            if not np.array_equal(pred_m1[seed]["days"], other["days"]):
-                raise SystemExit("M1/M2 day order mismatch")
+    ref_contexts = pred_m1["0"]["contexts"]
+    ref_days = pred_m1["0"]["days"]
+    for model, preds in (("M1", pred_m1), ("M2", pred_m2)):
+        for seed, p in preds.items():
+            if not np.array_equal(p["contexts"], ref_contexts):
+                raise SystemExit(f"{model}/{seed} context order mismatch")
+            if not np.array_equal(p["days"], ref_days):
+                raise SystemExit(f"{model}/{seed} day order mismatch")
             for k in (1, 2, 3):
-                if pred_m1[seed][f"regret_k{k}"].shape != other[f"regret_k{k}"].shape:
-                    raise SystemExit("M1/M2 regret shape mismatch")
+                if p[f"regret_k{k}"].shape != ref_contexts.shape:
+                    raise SystemExit(f"{model}/{seed} regret shape mismatch")
     pool = cache["ctx"][contexts, 4].astype(int)
     high = mean_abs_i3(cache["labels"][contexts], cache["subsets"])
+    high_i2 = mean_abs_i2(cache["labels"][contexts], cache["subsets"])
 
     seed_delta = {seed: np.mean([deltas[seed][k] for k in (1, 2, 3)], axis=0) for seed in deltas}
     delta = np.mean(list(seed_delta.values()), axis=0)
@@ -65,7 +68,8 @@ def main() -> int:
 
     order = np.argsort(-np.abs(delta))
     top = [{"context": int(contexts[i]), "day": int(days[i]), "pool": int(pool[i]),
-            "delta_M2_minus_M1": float(delta[i]), "i3_mean_abs": float(high[i])}
+            "delta_M2_minus_M1": float(delta[i]), "i3_mean_abs": float(high[i]),
+            "i2_mean_abs": float(high_i2[i])}
            for i in order[:10]]
     pos = delta > 0
     top10 = order[:10]
@@ -83,8 +87,21 @@ def main() -> int:
                             "n": int((days == d).sum())} for d in sorted(set(days.tolist()))},
         "top10_abs_share": float(np.sum(np.abs(delta[top10])) / max(np.sum(np.abs(delta)), 1e-12)),
         "top_contexts": top,
-        "spearman_delta_vs_i3": float(spearmanr(delta, high).statistic),
+        "same_order": {
+            "k3_vs_i3_all": float(spearmanr(delta_k["3"], high).statistic),
+            "k2_vs_i2_all": float(spearmanr(delta_k["2"], high_i2).statistic),
+            "k3_vs_i3_by_pool": {str(p): float(spearmanr(delta_k["3"][pool == p], high[pool == p]).statistic)
+                                  for p in sorted(set(pool.tolist()))},
+            "k2_vs_i2_by_pool": {str(p): float(spearmanr(delta_k["2"][pool == p], high_i2[pool == p]).statistic)
+                                  for p in sorted(set(pool.tolist()))},
+            "n_per_pool": {str(p): int((pool == p).sum()) for p in sorted(set(pool.tolist()))},
+        },
+        "cross_order_reference": {
+            "label": "cross-order aggregate reference only; not primary evidence",
+            "mean_delta_vs_i3": float(spearmanr(delta, high).statistic),
+        },
         "i3_mean_abs": float(high.mean()),
+        "i2_mean_abs": float(high_i2.mean()),
     }
 
     # Existing comparative results; read-only.
@@ -105,6 +122,8 @@ def main() -> int:
                      "cache_sha256": hashlib.sha256((ROOT / ROOT_DATA).read_bytes()).hexdigest(),
                      "manifest_sha256": hashlib.sha256((ROOT / MANIFEST).read_bytes()).hexdigest(),
                      "prediction_sha256": pred_hashes, "script_sha256": script_hash,
+                     "diagnostics_module_sha256": hashlib.sha256((ROOT / "src/qe/quantum/diagnostics.py").read_bytes()).hexdigest(),
+                     "evaluation_summary_sha256": hashlib.sha256((ROOT / "reports/experiment2/evaluation_summary.json").read_bytes()).hexdigest(),
                      "contexts": len(contexts), "days": sorted(set(days.tolist()))},
         "cnot": summary,
         "comparators": comparators,
@@ -112,7 +131,11 @@ def main() -> int:
                                 - eval_summary["models"]["M3"]["mean_regret"]["mean"]),
         "interpretation": {
             "cnot_concentrated": bool(summary["positive_fraction"] >= 0.65 and summary["top10_abs_share"] >= 0.5),
-            "cnot_i3_association": "descriptive only" if abs(summary["spearman_delta_vs_i3"]) < 0.3 else "weak/moderate association",
+            "same_order_association": {
+                "k3_vs_i3": summary["same_order"]["k3_vs_i3_all"],
+                "k2_vs_i2": summary["same_order"]["k2_vs_i2_all"],
+                "note": "descriptive only; per-pool n=30 and signs differ",
+            },
             "comparison_note": "M1 vs M3 share 6D input; M3 vs M6 differs in input, model structure and capacity, so it is not a controlled compression ablation.",
             "failure_source": "M1 remains worse than M3 with the same 6D input; the PQC learning/ranking gap is not explained by input information alone.",
         },

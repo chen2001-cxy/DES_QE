@@ -11,6 +11,30 @@ def subset_index_map(subsets) -> dict:
     return {tuple(sorted(int(x) for x in s)): i for i, s in enumerate(subsets)}
 
 
+def second_order_interactions(labels: np.ndarray, subsets) -> np.ndarray:
+    """Per-context absolute I2 values.
+
+    I2(i,j) = U(ij) - U(i) - U(j) + U(empty).
+    """
+    lookup = subset_index_map(subsets)
+    pairs = [key for key in lookup if len(key) == 2]
+    empty = lookup[()]
+    out = np.zeros((len(labels), len(pairs)), dtype=np.float64)
+    for row, values in enumerate(labels):
+        for col, (i, j) in enumerate(pairs):
+            out[row, col] = (
+                values[lookup[(i, j)]]
+                - values[lookup[(i,)]]
+                - values[lookup[(j,)]]
+                + values[empty]
+            )
+    return out
+
+
+def mean_abs_i2(labels: np.ndarray, subsets) -> np.ndarray:
+    return np.mean(np.abs(second_order_interactions(labels, subsets)), axis=1)
+
+
 def third_order_interactions(labels: np.ndarray, subsets) -> np.ndarray:
     """Per-context absolute I3 values.
 
