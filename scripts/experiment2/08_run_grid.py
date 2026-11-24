@@ -70,6 +70,7 @@ def status_payload(rows, state, current=None, started_at=None) -> dict:
 
 
 def main(argv=None) -> int:
+    global INTERRUPTED
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", default="reports/experiment2/grid_plan.json")
     parser.add_argument("--config", default="configs/experiment2/pqc_v1.yaml")
