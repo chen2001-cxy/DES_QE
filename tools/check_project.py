@@ -129,6 +129,25 @@ def check_manifest(problems: list[str]) -> None:
             problems.append(f"MANIFEST 未登记：{item.name}")
 
 
+
+def check_exp2_manifest(problems: list[str]) -> None:
+    manifest = ROOT / "experiments/exp2_quantum_sensor_selection/MANIFEST.yaml"
+    if not manifest.exists():
+        return
+    text = manifest.read_text(encoding="utf-8")
+    m = re.search(r"^problem_definition:\s*(.+)$", text, re.M)
+    if not m:
+        problems.append("实验二 MANIFEST 缺少 problem_definition")
+        return
+    target = (manifest.parent / m.group(1).strip()).resolve()
+    outer = ROOT.parent.parent / "11.16-11.30"
+    if not outer.exists():
+        print("提示：外层 11.16-11.30 未提供，跳过实验二问题定义检查")
+        return
+    if not target.exists():
+        problems.append(f"实验二 MANIFEST 问题定义断链：{target}")
+
+
 def check_tracked(problems: list[str]) -> None:
     for name in git_files():
         for pattern in FORBIDDEN_TRACKED:
@@ -148,6 +167,7 @@ def main(argv=None) -> int:
     check_links(problems)
     check_index(problems)
     check_manifest(problems)
+    check_exp2_manifest(problems)
     check_tracked(problems)
     if problems:
         print(f"结构自检失败（{len(problems)} 项）：")
