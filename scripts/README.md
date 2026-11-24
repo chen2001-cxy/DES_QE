@@ -21,7 +21,10 @@
 | 实验二：资源汇总 | `experiment2/06_resource_summary.py` | 分模型资源外推求和 |
 | 实验二：网格计划 | `experiment2/07_grid_plan.py` | 生成 96 次正式计划，不执行训练 |
 | 实验二：可恢复执行 | `experiment2/08_run_grid.py` | 默认 dry-run；只执行训练，不进入评价 |
-| 实验二：服务器预检 | `experiment2/09_server_preflight.py` | 环境、哈希、六类预检、恢复与 dry-run |
+| 实验二：服务器预检（可选） | `experiment2/09_server_preflight.py` | 环境、哈希、六类预检、恢复与 dry-run |
+| 实验二：本机预检 | `experiment2/09_runtime_preflight.py` | 通用环境、哈希、可写性、半成品与 dry-run |
+| 实验二：半成品归档 | `experiment2/10_archive_incomplete.py` | 显式移动半成品目录，不自动调用 |
+| 实验二：20 epoch 耐久 | `experiment2/11_endurance_check.py` | 独立 runtime_preflight 目录，不占正式 run ID |
 
 ## 实验一调用关系
 
