@@ -2,14 +2,14 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模、16 个评价任务和资源成本已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。PQC 事后诊断已完成；量子核 QK-I1 smoke 与 QK-I2 完整运行链已通过审核，完整 QK-0 尚未运行。PEMS-BAY 与 Intel Lab 的后续作用待定。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模、16 个评价任务和资源成本已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。PQC 事后诊断已完成；完整 QK-0 已运行，但 QK-A/QK-B 均未通过预设选择质量门槛，因此不进入 QK-1。结构条件化 PQC V2 当前停在 A2-0 协议审核，尚未实现或训练。PEMS-BAY 与 Intel Lab 的后续作用待定。
 
 ## 0. 当前入口（实验一 / 实验二）
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1协议](docs/experiment2/01-实验二协议_草稿.md) · [METR-LA初步结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0候选协议](docs/experiment2/11-量子核QK-0协议_草稿.md) · [QK-I1 smoke](docs/experiment2/12-QK-I1最小实现与smoke.md)
+- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1协议](docs/experiment2/01-实验二协议_草稿.md) · [METR-LA初步结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0协议](docs/experiment2/11-量子核QK-0协议_草稿.md) · [QK-I1 smoke](docs/experiment2/12-QK-I1最小实现与smoke.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2-0协议](docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
