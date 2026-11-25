@@ -17,6 +17,26 @@ data:
 
 seeds: [0, 1, 2]
 
+classic_reference:
+  M6:
+    source_manifest: reports/experiment2/selection_manifest.json
+    source_manifest_sha256: 520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f
+    candidate_hash: aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3
+    run_ids:
+      seed0: M6_aaf1fbfb_f47d2b8b_s0
+      seed1: M6_aaf1fbfb_f47d2b8b_s1
+      seed2: M6_aaf1fbfb_f47d2b8b_s2
+    checkpoint_paths:
+      seed0: runs/experiment2/M6_aaf1fbfb_f47d2b8b_s0/checkpoint.pt
+      seed1: runs/experiment2/M6_aaf1fbfb_f47d2b8b_s1/checkpoint.pt
+      seed2: runs/experiment2/M6_aaf1fbfb_f47d2b8b_s2/checkpoint.pt
+    checkpoint_sha256:
+      seed0: a1a2193276de83c3dca5aa2466986f85099a97a73be26757512227209c7dd563
+      seed1: 96935323d8fdb4cfc43e0798034204be6b977187ab9598e0153b03d2500204da
+      seed2: 579bd971ec6b7b95417c41ee0575b83f39281a33faeaa646aef8a8e6dc0b73ae
+    validation_mean_regret_seen: 0.044857006433943
+
+
 runtime:
   device: cpu
   dtype: float64
