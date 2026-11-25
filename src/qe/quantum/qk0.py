@@ -96,10 +96,10 @@ def kernel_diagnostics(K_nm: np.ndarray, K_mm: np.ndarray, y: np.ndarray, eps: f
     Phi = K_nm @ inv_sqrt
     Phi_c = Phi - Phi.mean(axis=0, keepdims=True)
     y_c = y - y.mean()
+    G = Phi_c.T @ Phi_c
     kta_num = float(np.linalg.norm(Phi_c.T @ y_c) ** 2)
-    kta_den = float(np.linalg.norm(Phi_c, "fro") ** 2 * np.linalg.norm(y_c) ** 2)
-    centered = K_mm - K_mm.mean(axis=0, keepdims=True) - K_mm.mean(axis=1, keepdims=True) + K_mm.mean()
-    ceig = np.maximum(np.linalg.eigvalsh((centered + centered.T) / 2.0), 0.0)
+    kta_den = float(np.linalg.norm(G, "fro") * np.dot(y_c, y_c))
+    ceig = np.sort(np.maximum(np.linalg.eigvalsh((G + G.T) / 2.0), 0.0))[::-1]
     total = ceig.sum()
     if total <= 0:
         effective_rank = 0

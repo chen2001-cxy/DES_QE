@@ -33,6 +33,13 @@ kernels: [qk_a, qk_b, rbf, poly, linear]
 classical_controls: [rbf, poly, linear]
 poly_definition: "((x^T y)/6 + 1)^2"
 
+gate:
+  max_seconds: 3600
+  min_offdiag_std: 0.001
+  min_effective_rank: 5
+  relative_tolerance: 0.10
+  absolute_tolerance: 0.005
+
 smoke:
   train: 32
   validation: 16

@@ -1,10 +1,10 @@
 # QK-I2 完整 QK-0 运行链（实现，未执行）
 
-> 状态：运行链实现与 dry-run 通过；完整 512/256/128 计算尚未执行，等待审核。
+> 状态：运行链实现、dry-run 和合成数据集成测试通过；完整 512/256/128 计算尚未执行，等待审核。
 
 ## 1. 本轮范围
 
-实现完整 QK-0 运行链，默认 dry-run：
+实现完整 QK-0 运行链：
 
 ```text
 scripts/experiment2/16_run_qk0_full.py
@@ -17,12 +17,32 @@ python scripts/experiment2/16_run_qk0_full.py --dry-run
 python scripts/experiment2/16_run_qk0_full.py --run
 ```
 
-- 不带 `--run`：只校验索引、核、λ 网格、调用数和输出路径，不计算核矩阵；
+- 默认 dry-run：只校验身份、索引、核列表、λ 网格、调用数和输出路径；
 - `--run`：执行完整 QK-0；
-- 输出目录已存在时拒绝运行，不覆盖；
-- `--rebuild-index` 是唯一允许写索引的入口，dry-run 不写文件。
+- `--dry-run`、`--run`、`--rebuild-index` 三者互斥；
+- `--rebuild-index` 只重建索引；
+- dry-run 不写文件；
+- 输出目录已存在时拒绝运行，不覆盖。
 
-## 2. 固定数据与索引
+## 2. 身份校验
+
+正式运行前核对：
+
+- 配置 SHA-256；
+- 实际缓存与配置中的 `cache_sha256` 必须一致，否则拒绝；
+- 固定索引计数 512/256/128/9/0；
+- 索引 `orders=[1,2,3]`；
+- 代码身份：脚本、`kernel.py`、`qk0.py`、`experiment.py`。
+
+`run_id` 由以下内容共同决定：
+
+```text
+config + cache + index + code_identity
+```
+
+代码修正后不会沿用旧目录名。
+
+## 3. 固定数据与索引
 
 | 项 | 值 |
 | --- | ---: |
@@ -34,20 +54,20 @@ python scripts/experiment2/16_run_qk0_full.py --run
 | 抽样阶数 | k=1/2/3 |
 | 每量子核调用数 | 351,360 |
 
-五种核共用同一索引、同一训练/验证样本、同一 landmarks 和同一 RBF `gamma`。
+五种核共用同一索引、训练/验证样本、landmarks 和 RBF `gamma`。
 
-## 3. 选参
+## 4. 选参
 
 - λ 网格：`0.001, 0.01, 0.1, 1.0, 10.0`；
-- 对每个核，核矩阵只计算一次；
-- 每个 λ 复用同一组 `K_nm / K_mm / K_val / K_val0 / K_ctx / K_ctx0`；
-- 只在验证段选择：
-  1. 9 个完整验证上下文的 k=1/2/3 平均选择遗憾；
-  2. 并列时比较 256 个验证样本的预测 MAE；
-  3. 再按 λ 预设顺序决定。
+- 每个核的核矩阵只计算一次；
+- 所有 λ 复用同一组核块；
+- 只在 9 个验证上下文上选择：
+  1. k=1/2/3 平均选择遗憾；
+  2. 并列时比较 256 个验证样本 MAE；
+  3. 再按 λ 预设顺序。
 - 评价段不参与任何选择。
 
-## 4. 核诊断
+## 5. 核诊断
 
 每个核输出：
 
@@ -55,13 +75,22 @@ python scripts/experiment2/16_run_qk0_full.py --run
 - 对角线均值；
 - 最小特征值；
 - 加 jitter 后的条件数；
-- 中心化核矩阵的有效秩（95% 方差）；
-- 中心化 kernel-target alignment；
-- 核构建时间；
-- QNode 调用数；
-- 峰值内存。
+- 基于 Nyström 特征 \(G=\Phi_c^\top\Phi_c\) 的降序有效秩（95% 方差）；
+- 中心化 KTA：
+  \[
+  \frac{\|\Phi_c^\top y_c\|^2}{\|G\|_F\|y_cy_c^\top\|_F}；
+  \]
+- 分阶段成本与存储量。
 
-## 5. 输出
+成本拆分：
+
+- 训练/landmark 核构建时间；
+- 256 验证样本及空集核时间；
+- 9 个完整上下文及空集核时间；
+- 各核块 `nbytes`；
+- 进程累计峰值内存，明确标为累计值，不作为单核峰值。
+
+## 6. 输出与原子性
 
 `--run` 完成后写入：
 
@@ -70,22 +99,41 @@ reports/experiment2/qk0/<full_run_id>/
   config.yaml
   index.npz
   predictions.npz
+  models.npz
   summary.json
   run_meta.json
 ```
 
-`run_meta.json` 记录：
+- `models.npz`：五个选中模型的 `inv_sqrt`、`w`、`lambda` 和 RBF `gamma`；
+- `summary.json`：每个核的 λ 行、选中 λ、验证指标、诊断、成本、`gate_assessment`；
+- `run_meta.json`：配置/缓存/索引/代码身份、命令、环境和模式；
+- 全部文件先写入 staging 目录，核验完整后 `os.replace` 为正式目录；
+- 中断不会留下可被误认为完整的正式目录。
 
-- 配置、索引、缓存 SHA-256；
-- 脚本、`kernel.py`、`qk0.py`、`experiment.py` SHA-256；
-- 运行命令、Python 版本、主机名；
-- 运行模式。
+## 7. 协议门槛评估
 
-`summary.json` 记录每个核的 λ 行、选中的 λ、验证指标、核诊断和成本。
+`gate_assessment` 按配置预设规则生成，不在看到结果后改判断：
 
-`predictions.npz` 只包含 9 个验证上下文的预测和标签，不含评价段。
+- 核非对角标准差 ≥ 0.001；
+- 有效秩 ≥ 5；
+- 量子核验证遗憾不超过最佳经典核：
+  - 最佳经典遗憾 ≥ 0.005 时用 10% 相对门槛；
+  - 低于 0.005 时用 0.005 绝对容差；
+- 单核累计时间不超过 3600 s。
 
-## 6. 资源预算
+## 8. 集成测试
+
+新增 `tests/experiment2/test_qk_i2.py`：
+
+- λ 选择：regret → 验证 MAE → λ 顺序；
+- 有效秩降序累计；
+- 中心化 KTA 与直接 `Kc=Phi_c Phi_c^T` 公式一致；
+- 五种核的极小端到端链：
+  - 核块构建 → KRR → 验证样本 → 完整上下文 → 空集锚定 → 遗憾；
+- dry-run 使用真实 `full_<hash>/` 输出路径且不创建目录；
+- 索引计数和 351,360 调用数。
+
+## 9. 资源预算
 
 基于 QK-I1 smoke 的线性外推：
 
@@ -98,17 +146,9 @@ reports/experiment2/qk0/<full_run_id>/
 
 实际以运行结果为准；完整计算尚未执行。
 
-## 7. 测试
+## 10. 边界
 
-新增 `tests/experiment2/test_qk_i2.py`：
-
-- λ 选择的 regret → MAE → λ 顺序；
-- 核诊断的维度和有限性；
-- dry-run 计划使用 512/256/128/9 和 351,360 调用数。
-
-## 8. 边界
-
-QK-I2 当前只完成运行链接线。
+QK-I2 当前只完成运行链实现和合成数据测试。
 
 未执行：
 
