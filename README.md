@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模、16 个评价任务和资源成本已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。PQC 事后诊断已完成；完整 QK-0 已运行，但 QK-A/QK-B 均未通过预设选择质量门槛，因此不进入 QK-1。结构条件化 PQC V2 的 A2-1R 最小实现与 smoke 已通过；下一步先冻结 A2-2 正式训练计划，尚未开放正式训练或评价。PEMS-BAY 与 Intel Lab 的后续作用待定。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二的 METR-LA PQC V1 与量子核 QK-0 两条试点分支已经关闭：PQC V1 未达到候选任务收益阈值，QK-0 未通过预设选择质量门槛。当前主线回到预设进程优先的结构条件化变分量子线路：PQC V2 的 A2-1R 最小实现及 A2-2 计划与短程预检已经通过，下一步实现正式训练、checkpoint 与验证选模链；评价仍关闭。PEMS-BAY 与 Intel Lab 的后续作用待定。
 
 ## 0. 当前入口（实验一 / 实验二）
 
