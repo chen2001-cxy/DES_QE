@@ -1,0 +1,32 @@
+{
+  "status": "resumable_chain_pilot_no_eval",
+  "encoder": {
+    "best": {
+      "epoch": 2,
+      "regret": 0.8362467309556125,
+      "mae": 0.7698157016583905
+    },
+    "completed_epochs": 3,
+    "checkpoint": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\reports\\experiment2\\a2\\chain_pilot\\encoder\\best.pt",
+    "checkpoint_sha256": "e68f7160d6a45c095162cddec59f09286614e0f726795bec772c13f59485b8a7"
+  },
+  "representation": {
+    "shape": [
+      216,
+      141,
+      6
+    ],
+    "hash": "8a9e7219256a244c3119b1d5dda04075ec0fe50955fb1575692e358d7f8d65b4"
+  },
+  "pair": {
+    "initial_parameter_hashes": {
+      "E-PQC-C": "f8425c8128258882a649b627c810f3646b07ba5c6132915bcc46aa2c78ab553b",
+      "E-PQC-0": "f8425c8128258882a649b627c810f3646b07ba5c6132915bcc46aa2c78ab553b"
+    },
+    "checkpoints": {
+      "E-PQC-C": "0a15fae7fa5fa7dd8c8c50276281852d5a739000b04d860c341bb2ccb253b07b",
+      "E-PQC-0": "81009dc9a82668f3df26f93b72d0836e1f05b3eba3d30ee9a0aeaf82de8640dc"
+    }
+  },
+  "eval_used": false
+}

@@ -35,6 +35,7 @@
 - A2-1 最小实现与 smoke：`docs/experiment2/16-A2-1最小实现与smoke.md`
 - A2-2 正式训练与选模计划：`docs/experiment2/17-A2-2正式训练与选模计划.md`
 - A2-2 计划预检报告：`docs/experiment2/18-A2-2计划预检报告.md`
+- A2-2 训练链短程预检：`docs/experiment2/19-A2-2训练链短程预检.md`
 - 配置入口：`configs/experiment2/README.md`
 
 ## 当前不做
