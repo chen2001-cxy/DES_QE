@@ -19,7 +19,7 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | 实验一已冻结；实验二 METR-LA PQC V1 的训练、选模、效果评价和资源成本已完成，试点正式闭环 |
+| 阶段 | 实验一已冻结；实验二 METR-LA PQC V1 已闭环，事后诊断已完成；量子核 QK-I1 最小实现与 smoke 已通过，完整 QK-0 尚未运行 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
 | 实验二（PQC V1） | 16/16 评价完成。M1 相对 M3、M6 的平均遗憾差分别为 −0.01414、−0.01991，均为 0/3 正向种子；CNOT 消融 `R_M2−R_M1=+0.00794`，3/3 正向但未转化为任务收益。资源成本与结果身份已冻结 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；数据入口位于 `scripts/data_processing/`，实验一入口位于 `scripts/experiment1/`，实验二接线检查位于 `scripts/experiment2/` |
@@ -28,7 +28,7 @@
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **160 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；新增二阶/三阶 Möbius 映射、同阶 CNOT 诊断与跨种子对齐检查） |
+| 测试 | **167 passed + 2 skipped**（DS 报告，统一环境 `des_qe_ds`；覆盖同阶 CNOT 诊断、量子/经典核、Nyström KRR、固定索引与资源计数） |
 | 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
@@ -128,7 +128,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**实验二 METR-LA PQC V1**：96 个候选训练、验证段选模、16 个评价任务及资源成本已完成；PQC 未达到候选任务收益阈值，试点正式闭环。PEMS-BAY/Intel Lab 是否用于复现或跨场景检验由后续协议决定，不自动迁移。实验二使用实验一任务接口，不修改冻结结果。
+- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**实验二 METR-LA**：PQC V1 的 96 个候选训练、验证段选模、16 个评价任务及资源成本已完成，未达到候选任务收益阈值；事后诊断已完成。量子核 QK-I1 最小实现与 smoke 已通过，完整 QK-0 尚未运行。PEMS-BAY/Intel Lab 是否用于复现或跨场景检验由后续协议决定，不自动迁移。实验二使用实验一任务接口，不修改冻结结果。
 - 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
 
@@ -210,7 +210,7 @@ DES_QE/
 ├─ scripts/                # data_processing/ + experiment1/ + experiment2/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 当前 160 passed + 2 skipped（DS 报告）
+├─ tests/                  # 当前 167 passed + 2 skipped（DS 报告）
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
 ├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
