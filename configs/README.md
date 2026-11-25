@@ -20,7 +20,7 @@
 | `metr_la.yaml` | 历史（v1） | 精确 70/10/20 + 全局标准化，仅作对照 |
 | `experiment_la_v1.yaml` | 历史（v1） | 旧实验配置，仅作对照 |
 | `experiment2/pqc_v1.yaml` | **实验二候选冻结** | METR-LA PQC V1：留出、模型、训练、阈值与输出身份 |
-| `experiment2/qk0.yaml` | 实验二量子核候选 | QK-0 抽样、六维输入、核与 Nyström 配置；完整 QK-0 未运行 |
+| `experiment2/qk0.yaml` | 实验二量子核 | QK-0 抽样、六维输入、核、Nyström 与 gate 配置；完整 QK-0 已运行 |
 
 ## 约定
 

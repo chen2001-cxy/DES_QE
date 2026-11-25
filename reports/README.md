@@ -10,6 +10,16 @@
 | PEMS-BAY | `04_baselines_pems_bay_summary.*`、`06_*_pems_bay_*_bootstrap_fixed.json` | `07_pemsbay_*_ff72423d.*`、`07b_derived_pemsbay_*_ff72423d_*`、`08_pemsbay_*`、`12_additivity_check_*` | `09_set_cache_pemsbay_full_*`、`10_pemsbay_sets_c2_*`、`10b_pemsbay_ridge.json`、`11_pemsbay_pool_baselines.json` |
 | INTEL LAB | `04_baselines_intel_lab_summary.*`、`06_bootstrap_stats_intel_lab_bootstrap_fixed.json` | `07_intellab_*_a161dd2e.*`、`07b_derived_intellab_*_a161dd2e_*`、`08_intellab_*` | `09_set_cache_intellab_full_*`、`10_intellab_sets_c2_*`、`10b_intellab_ridge.json`、`11_intellab_pool_baselines.json` |
 
+## 实验二（METR-LA，已闭环）
+
+| 模块 | 主要产物 |
+| --- | --- |
+| PQC V1 | `experiment2/selection_manifest.json`、`experiment2/evaluation_summary.json`、`experiment2/resource_cost.json`、`experiment2/M*_*/` |
+| QK-I1 smoke | `experiment2/qk0/smoke_4295a278_54940d63/` |
+| 完整 QK-0 | `experiment2/qk0/full_7218b9724911ffde/`（config、index、models、predictions、summary、run_meta） |
+
+实验二身份与哈希以 `experiments/exp2_quantum_sensor_selection/MANIFEST.yaml` 为准。QK-0 未通过预设 gate，QK-1 未启动。
+
 ## 已清理
 
 `smoke`、`partial_b10`、无 `_bootstrap_fixed` 的旧 bootstrap、PEMS 旧 float32 高阶结果、旧名 `10_sets_c2_9f714a54` 已从当前分支删除，可经 Git 历史追溯。不要手工改名或移动 current 产物。

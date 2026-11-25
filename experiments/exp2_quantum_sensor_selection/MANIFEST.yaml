@@ -1,6 +1,7 @@
 experiment: exp2_quantum_sensor_selection
-status: pilot_closed_no_candidate_benefit
+status: closed_metr_la_pqc_no_benefit_qk0_gate_failed
 created: 2026-11-24
+closed: 2026-11-25
 problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
 inputs:
   cache:
@@ -9,17 +10,45 @@ inputs:
   combination_index:
     path: data_processed/experiment2/metr_la/combinations/combination_index_seed2026.npz
     sha256: c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975
+  qk0_index:
+    path: data_processed/experiment2/metr_la/qk0/qk0_index_seed2026.npz
+    sha256: 54940d63bf7df7294ced6d5467e53e2b3bb90e6514eadf2e77608ae5b3a11c65
 outputs:
-  selection_manifest:
-    path: reports/experiment2/selection_manifest.json
-    sha256: 520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f
-  evaluation_summary:
-    path: reports/experiment2/evaluation_summary.json
-    sha256: e2c649d4041eb5297b7fcee76ca1224e8e4d9e1bc67287f5d84a340ca13b36fe
-  resource_cost:
-    path: reports/experiment2/resource_cost.json
-    sha256: 08d79f7f926c26b0269003265fb00cacf73f29e17af5f9ced88b1293aa70e840
-  result_report:
-    path: docs/experiment2/09-METR-LA-PQC-V1初步结果.md
-    sha256: cb27a72f1ad2601adaefe6ddb95cf28d66a6d54f6297d7c8ab09205571dc08b6
-notes: 96 个候选 run、选模、16 个评价和资源成本已完成；未达到预设候选任务收益，METR-LA V1 试点关闭。
+  pqc_v1:
+    selection_manifest:
+      path: reports/experiment2/selection_manifest.json
+      sha256: 520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f
+    evaluation_summary:
+      path: reports/experiment2/evaluation_summary.json
+      sha256: e2c649d4041eb5297b7fcee76ca1224e8e4d9e1bc67287f5d84a340ca13b36fe
+    resource_cost:
+      path: reports/experiment2/resource_cost.json
+      sha256: 08d79f7f926c26b0269003265fb00cacf73f29e17af5f9ced88b1293aa70e840
+    result_report:
+      path: docs/experiment2/09-METR-LA-PQC-V1初步结果.md
+      sha256: cb27a72f1ad2601adaefe6ddb95cf28d66a6d54f6297d7c8ab09205571dc08b6
+  qk0:
+    run_id: full_7218b9724911ffde
+    directory: reports/experiment2/qk0/full_7218b9724911ffde
+    config:
+      path: reports/experiment2/qk0/full_7218b9724911ffde/config.yaml
+      sha256: ec91e9dab4df34e9ae8579d9b07adc8e4068d834ba2f1b80a0cf5438ed12ceaf
+    index:
+      path: reports/experiment2/qk0/full_7218b9724911ffde/index.npz
+      sha256: 54940d63bf7df7294ced6d5467e53e2b3bb90e6514eadf2e77608ae5b3a11c65
+    models:
+      path: reports/experiment2/qk0/full_7218b9724911ffde/models.npz
+      sha256: de9afda591126570b90aaf401b3f8c3d3f613b52d723acb1eed9379cc43e0ec9
+    predictions:
+      path: reports/experiment2/qk0/full_7218b9724911ffde/predictions.npz
+      sha256: d09a46aa11503f82b4ee1e6f4ecbe6c06ec1863c44aec0cbf92a9a97defab01e
+    summary:
+      path: reports/experiment2/qk0/full_7218b9724911ffde/summary.json
+      sha256: 0c421df1eba60af8f47b0bfe1fedb851cd1cfe99e1f1c3b03582c2b8f89d273d
+    run_meta:
+      path: reports/experiment2/qk0/full_7218b9724911ffde/run_meta.json
+      sha256: 7de32e7db2cd91d682904e9deb314c99b8eaed2b74601659e058fec6e78b13db
+    result_report:
+      path: docs/experiment2/14-QK-0结果审核.md
+      sha256: 6e3079de72cb20cee633cdd57a8cba5ad5694f8ac1fe09e46fbdee7f55ed13d4
+notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。METR-LA 量子分支关闭。
