@@ -1,4 +1,4 @@
-# A2-2 正式训练与选模候选配置（未运行）
+# A2-2 正式训练与选模候选配置（计划，不运行）
 experiment: exp2_quantum_sensor_selection
 module: a2_formal
 status: plan_only
@@ -17,6 +17,21 @@ data:
 
 seeds: [0, 1, 2]
 
+runtime:
+  device: cpu
+  dtype: float64
+  torch_num_threads: 1
+  deterministic_algorithms: true
+  shuffle_rule: same_seed_and_permutation_for_paired_runs
+  shuffle_generator: numpy_PCG64_seed_plus_candidate_index
+
+optimizer:
+  name: Adam
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  amsgrad: false
+  weight_decay: 0.0
+
 encoder:
   hidden: 32
   latent: 6
@@ -25,38 +40,57 @@ encoder:
   early_stopping_patience: 15
   early_stopping_min_delta: 1.0e-6
   batch_contexts: 8
-  weight_decay: 0.0
   learning_rate_candidates: [5.0e-4, 1.0e-3]
   auxiliary_head_hidden: 64
-  selection:
-    primary: validation_seen_regret
+  checkpoint_selection:
+    metric: validation_seen_regret
     tie_break: validation_seen_mae
-  shared_config_selection: mean_validation_regret_across_seeds
+    scope: per_run_best_epoch
+  shared_config_selection:
+    metric: mean_validation_seen_regret_across_seeds
+    tie_break: mean_validation_seen_mae
+  no_retrain_after_config_selection: true
 
 heads:
   batch_sets: 512
   max_epochs: 150
   early_stopping_patience: 15
   early_stopping_min_delta: 1.0e-6
-  weight_decay: 0.0
-  selection:
-    primary: validation_seen_regret
+  checkpoint_selection:
+    metric: validation_seen_regret
     tie_break: validation_seen_mae
+    scope: per_candidate_per_seed_best_epoch
+  shared_config_selection:
+    metric: mean_validation_seen_regret_across_seeds
+    tie_break: mean_validation_seen_mae
   E-MLP:
     learning_rate_candidates: [5.0e-4, 1.0e-3]
-  E-PQC-0:
-    learning_rate_candidates: [5.0e-4, 1.0e-3]
-    init_scale_candidates: [0.005, 0.01, 0.02]
-  E-PQC-C:
-    learning_rate_candidates: [5.0e-4, 1.0e-3]
-    init_scale_candidates: [0.005, 0.01, 0.02]
+  pqc_pair:
+    # One candidate = (learning_rate, init_scale); both arms must use it.
+    candidates:
+      - {learning_rate: 5.0e-4, init_scale: 0.005}
+      - {learning_rate: 5.0e-4, init_scale: 0.010}
+      - {learning_rate: 5.0e-4, init_scale: 0.020}
+      - {learning_rate: 1.0e-3, init_scale: 0.005}
+      - {learning_rate: 1.0e-3, init_scale: 0.010}
+      - {learning_rate: 1.0e-3, init_scale: 0.020}
+    arms: [E-PQC-0, E-PQC-C]
+    selection_arm: E-PQC-C
+    selected_config_applies_to_both_arms: true
+    shared_initial_parameters: true
+    shared_data_order: true
+    shared_optimizer_state_rule: same_initial_params_and_optimizer_config
+    only_difference: ring_CNOT
 
 run_order:
-  - train_encoder_candidates
-  - freeze_shared_encoder_config
-  - save_frozen_encoder_seed0_1_2
-  - train_head_candidates
-  - freeze_head_configs
+  - train_encoder_candidates_per_seed_and_lr
+  - select_per_run_best_encoder_checkpoint
+  - select_shared_encoder_lr_by_three_seed_mean
+  - save_frozen_encoder_checkpoints_seed0_1_2
+  - train_E_MLP_candidates
+  - train_paired_PQC_candidates
+  - select_per_run_best_head_checkpoint
+  - select_shared_E_MLP_and_PQC_configs
   - build_selection_manifest
   - stop_for_review
   - open_evaluation_only_after_approval
@@ -66,15 +100,34 @@ identity:
     - cache_sha256
     - graph_sha256
     - config_sha256
-    - encoder_config
+    - shared_encoder_lr
     - encoder_seed
-    - encoder_checkpoint_sha256
+    - encoder_best_checkpoint_sha256
     - standardizer_sha256
-    - head_model
-    - head_config
+    - E_MLP_config
+    - PQC_shared_candidate_lr_init
+    - E_PQC_0_run_id
+    - E_PQC_C_run_id
     - head_seed
+    - head_best_checkpoint_sha256
+    - M6_frozen_identity
     - code_commit
     - command
+
+selection_manifest:
+  required:
+    - shared_encoder_lr
+    - encoder_checkpoints_sha256_by_seed
+    - standardizer_sha256_by_seed
+    - E_MLP_selected_config
+    - PQC_shared_selected_config
+    - paired_PQC_run_ids_by_seed
+    - M6_frozen_identity
+    - cache_sha256
+    - graph_sha256
+    - config_sha256
+    - code_identity
+    - evaluation_closed_true
 
 gates:
   l1:
@@ -87,6 +140,11 @@ gates:
     fixed_denominator_mae: true
     min_positive_seeds: 2
     interval_excludes_zero: true
+
+resource_note: >
+  Smoke-based linear estimate is about 5-6 hours of training steps.
+  Formal wall-clock time must be re-estimated after the training chain is implemented,
+  using one encoder candidate and one PQC pair as a short resource precheck.
 
 outputs:
   encoder_dir: runs/experiment2/a2/encoders
