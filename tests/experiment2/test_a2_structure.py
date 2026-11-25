@@ -76,6 +76,18 @@ def test_frozen_encoder_gets_no_gradient():
     assert any(p.grad is not None for p in head.parameters())
 
 
+def test_pqc_head_init_scale_and_pair_copy():
+    a = PQCHead(ring=True, init_scale=0.005).double()
+    b = PQCHead(ring=True, init_scale=0.010).double()
+    wa = a.state_dict()["model.weights"]
+    wb = b.state_dict()["model.weights"]
+    assert not torch.allclose(wa, wb)
+    paired = PQCHead(ring=False, init_scale=0.005).double()
+    paired.load_state_dict(a.state_dict())
+    assert torch.allclose(paired.state_dict()["model.weights"], wa)
+    assert torch.allclose(paired.state_dict()["model.w_q"], a.state_dict()["model.w_q"])
+
+
 def test_head_output_shapes_and_anchor():
     for head in (MLPHead().double(), PQCHead(False).double(), PQCHead(True).double()):
         x = torch.randn(4, 7, 6, dtype=torch.float64)

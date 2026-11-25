@@ -58,8 +58,11 @@ def validate_m6(cfg: dict) -> dict:
         ck = ROOT / ref["checkpoint_paths"][seed]
         if sha(ck) != ref["checkpoint_sha256"][seed]:
             raise SystemExit(f"M6 checkpoint sha mismatch: {seed}")
-        if m["selected"]["M6"]["runs"][seed[-1]]["run_id"] != run_id:
+        manifest_run = m["selected"]["M6"]["runs"][seed[-1]]
+        if manifest_run["run_id"] != run_id:
             raise SystemExit(f"M6 run_id mismatch: {seed}")
+        if manifest_run.get("checkpoint_sha256") != ref["checkpoint_sha256"][seed]:
+            raise SystemExit(f"M6 manifest checkpoint sha mismatch: {seed}")
     return {"manifest_sha256": actual_manifest, "candidate_hash": ref["candidate_hash"],
             "checkpoints": ref["checkpoint_sha256"]}
 
@@ -137,8 +140,19 @@ def train_encoder(sd, cfg, lr: float, seed: int, epochs: int) -> dict:
             "params": sum(p.numel() for p in enc.parameters())}
 
 
+def enforce_runtime(cfg: dict) -> dict:
+    if cfg["data"].get("evaluation_closed") is not True:
+        raise SystemExit("evaluation_closed must be true for A2-2")
+    torch.set_num_threads(int(cfg["runtime"]["torch_num_threads"]))
+    if bool(cfg["runtime"].get("deterministic_algorithms")):
+        torch.use_deterministic_algorithms(True)
+    return {"evaluation_closed": True,
+            "torch_num_threads": int(cfg["runtime"]["torch_num_threads"]),
+            "deterministic_algorithms": bool(torch.are_deterministic_algorithms_enabled())}
+
+
 def precheck(cfg: dict, out_path: Path) -> dict:
-    torch.set_num_threads(1)
+    runtime = enforce_runtime(cfg)
     sd = load_structure_data(ROOT / cfg["data"]["cache"], ROOT / cfg["data"]["graph"])
     m6 = validate_m6(cfg)
     runs = build_plan(cfg)
@@ -169,7 +183,7 @@ def precheck(cfg: dict, out_path: Path) -> dict:
     pair_cand = cfg["heads"]["pqc_pair"]["candidates"][0]
     pair = {}
     for arm, ring in (("E-PQC-C", True), ("E-PQC-0", False)):
-        head = PQCHead(ring=ring).double()
+        head = PQCHead(ring=ring, init_scale=float(pair_cand["init_scale"])).double()
         if arm == "E-PQC-0":
             # Initialize from the exact E-PQC-C parameters, not a fresh RNG.
             head.load_state_dict(pair["E-PQC-C"]["head"].state_dict())
@@ -216,6 +230,7 @@ def precheck(cfg: dict, out_path: Path) -> dict:
         "standardizer_nonempty": int(nonempty.sum()),
         "pair": {"candidate": pair_cand, "initial_parameter_hashes": init_hashes,
                  "order_hash": order_hash, "arms": pair_results},
+        "runtime": runtime,
         "peak_memory_mb_cumulative": peak_mb(),
         "eval_used": False,
     }
@@ -231,10 +246,11 @@ def main(argv=None) -> int:
     ap.add_argument("--precheck", action="store_true")
     args = ap.parse_args(argv)
     cfg = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
+    runtime = enforce_runtime(cfg)
     m6 = validate_m6(cfg)
     runs = build_plan(cfg)
     if args.plan or not args.precheck:
-        print(json.dumps({"mode": "plan", "m6": m6, "count": len(runs), "runs": runs},
+        print(json.dumps({"mode": "plan", "runtime": runtime, "m6": m6, "count": len(runs), "runs": runs},
                          ensure_ascii=False, indent=2))
         return 0
     out = precheck(cfg, ROOT / "reports/experiment2/a2/precheck.json")

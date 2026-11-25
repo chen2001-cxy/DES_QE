@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -35,3 +36,20 @@ def test_a2_m6_frozen_identity():
     got = mod.validate_m6(cfg)
     assert got["manifest_sha256"] == "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f"
     assert got["candidate_hash"].startswith("aaf1fbfb8366")
+    manifest = json.loads((ROOT / cfg["classic_reference"]["M6"]["source_manifest"]).read_text(encoding="utf-8"))
+    ref = cfg["classic_reference"]["M6"]
+    for seed, sha in ref["checkpoint_sha256"].items():
+        assert manifest["selected"]["M6"]["runs"][seed[-1]]["checkpoint_sha256"] == sha
+
+
+def test_runtime_hard_checks():
+    mod = _module()
+    cfg = yaml.safe_load((ROOT / "configs/experiment2/a2_formal.yaml").read_text(encoding="utf-8"))
+    assert mod.enforce_runtime(cfg)["evaluation_closed"] is True
+    bad = {**cfg, "data": {**cfg["data"], "evaluation_closed": False}}
+    try:
+        mod.enforce_runtime(bad)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("evaluation_closed=False must be rejected")

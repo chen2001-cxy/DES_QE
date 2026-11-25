@@ -18,7 +18,7 @@
   },
   "encoder": {
     "params": 17862,
-    "seconds_3ep": 17.40383510000538
+    "seconds_3ep": 21.52158130001044
   },
   "representation_shape": [
     216,
@@ -33,21 +33,26 @@
       "init_scale": 0.005
     },
     "initial_parameter_hashes": {
-      "E-PQC-C": "b5ecd4f6c31f226e887c5f13cea87adf49d637122120a92536435213cce17731",
-      "E-PQC-0": "b5ecd4f6c31f226e887c5f13cea87adf49d637122120a92536435213cce17731"
+      "E-PQC-C": "f8425c8128258882a649b627c810f3646b07ba5c6132915bcc46aa2c78ab553b",
+      "E-PQC-0": "f8425c8128258882a649b627c810f3646b07ba5c6132915bcc46aa2c78ab553b"
     },
     "order_hash": "6ca0da3210489e835946982ccaf32b2ddbefd9cd89ab29d8ab9f8ecf6f33412f",
     "arms": {
       "E-PQC-C": {
-        "seconds": 7.813991899980465,
+        "seconds": 8.292271700018318,
         "params": 18
       },
       "E-PQC-0": {
-        "seconds": 6.716545399976894,
+        "seconds": 7.413132999994559,
         "params": 18
       }
     }
   },
-  "peak_memory_mb_cumulative": 1141.625,
+  "runtime": {
+    "evaluation_closed": true,
+    "torch_num_threads": 1,
+    "deterministic_algorithms": true
+  },
+  "peak_memory_mb_cumulative": 1132.44140625,
   "eval_used": false
 }

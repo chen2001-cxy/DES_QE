@@ -157,9 +157,9 @@ class MLPHead(nn.Module):
 
 
 class PQCHead(nn.Module):
-    def __init__(self, ring: bool):
+    def __init__(self, ring: bool, init_scale: float = 0.01):
         super().__init__()
-        self.model = PQCSetModel(PQCConfig(ring=ring))
+        self.model = PQCSetModel(PQCConfig(ring=ring, init_scale=float(init_scale)))
 
     def forward(self, x, empty):
         flat = x.reshape(-1, x.shape[-1])
