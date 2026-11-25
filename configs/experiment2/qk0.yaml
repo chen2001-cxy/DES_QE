@@ -29,6 +29,7 @@ krr:
   eps: 1.0e-8
   rbf_gamma: fitted_on_train_samples_only
 
+kernels: [qk_a, qk_b, rbf, poly, linear]
 classical_controls: [rbf, poly, linear]
 poly_definition: "((x^T y)/6 + 1)^2"
 

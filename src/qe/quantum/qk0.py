@@ -75,3 +75,44 @@ def save_index(path, index: dict) -> None:
 def load_index(path) -> dict:
     d = np.load(path, allow_pickle=True)
     return {k: d[k] for k in d.files}
+
+def select_lambda(rows: list[dict], lambdas: list[float]) -> dict:
+    """Select lambda by validation regret, then validation MAE, then lambda order."""
+    order = {float(v): i for i, v in enumerate(lambdas)}
+    return min(rows, key=lambda r: (
+        float(r["validation_regret"]), float(r["validation_sample_mae"]), order[float(r["lambda"])]
+    ))
+
+
+def kernel_diagnostics(K_nm: np.ndarray, K_mm: np.ndarray, y: np.ndarray, eps: float = 1e-8) -> dict:
+    """Diagnostics for the Nyström feature map; all labels are used for KTA."""
+    K_mm = (np.asarray(K_mm, dtype=np.float64) + np.asarray(K_mm, dtype=np.float64).T) / 2.0
+    K_nm = np.asarray(K_nm, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64)
+    off = K_mm[~np.eye(len(K_mm), dtype=bool)]
+    vals, vecs = np.linalg.eigh(K_mm + eps * np.eye(len(K_mm)))
+    vals = np.maximum(vals, eps)
+    inv_sqrt = (vecs * (1.0 / np.sqrt(vals))) @ vecs.T
+    Phi = K_nm @ inv_sqrt
+    Phi_c = Phi - Phi.mean(axis=0, keepdims=True)
+    y_c = y - y.mean()
+    kta_num = float(np.linalg.norm(Phi_c.T @ y_c) ** 2)
+    kta_den = float(np.linalg.norm(Phi_c, "fro") ** 2 * np.linalg.norm(y_c) ** 2)
+    centered = K_mm - K_mm.mean(axis=0, keepdims=True) - K_mm.mean(axis=1, keepdims=True) + K_mm.mean()
+    ceig = np.maximum(np.linalg.eigvalsh((centered + centered.T) / 2.0), 0.0)
+    total = ceig.sum()
+    if total <= 0:
+        effective_rank = 0
+    else:
+        effective_rank = int(np.searchsorted(np.cumsum(ceig) / total, 0.95) + 1)
+    return {
+        "mm_offdiag_mean": float(off.mean()),
+        "mm_offdiag_std": float(off.std()),
+        "mm_diag_mean": float(np.diag(K_mm).mean()),
+        "mm_min_eig": float(np.linalg.eigvalsh(K_mm).min()),
+        "mm_condition_number_jitter": float(np.linalg.cond(K_mm + eps * np.eye(len(K_mm)))),
+        "effective_rank_95": effective_rank,
+        "centered_kta": float(kta_num / kta_den) if kta_den > 0 else 0.0,
+        "n_train": int(len(K_nm)),
+        "n_landmarks": int(len(K_mm)),
+    }
