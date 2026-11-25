@@ -1,6 +1,6 @@
 # 项目结构（2026-11-25）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模、16 个评价任务和资源成本已经完成，机器汇总与结果位于 `reports/experiment2/` 和 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md`。PQC 事后诊断已完成；完整 QK-0 已运行但未过预设选择质量门槛，结果见 `reports/experiment2/qk0/` 和 `docs/experiment2/14-QK-0结果审核.md`。结构条件化 PQC V2 的 A2-0 协议已通过，下一步仅开放 A2-1 最小实现与 smoke。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模、16 个评价任务和资源成本已经完成，机器汇总与结果位于 `reports/experiment2/` 和 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md`。PQC 事后诊断已完成；完整 QK-0 已运行但未过预设选择质量门槛，结果见 `reports/experiment2/qk0/` 和 `docs/experiment2/14-QK-0结果审核.md`。结构条件化 PQC V2 的 A2-0 协议已通过；A2-1 smoke 已提交但待修正 E-MLP 广播和图距离语义后复测，正式训练与评价仍关闭。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
