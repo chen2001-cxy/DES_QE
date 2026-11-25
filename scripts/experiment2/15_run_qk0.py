@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
 from qe.quantum.experiment import load_experiment_data, per_context_regret  # noqa: E402
-from qe.quantum.kernel import NystromKRR, kernel_matrix  # noqa: E402
+from qe.quantum.kernel import NystromKRR, kernel_matrix, rbf_gamma  # noqa: E402
 from qe.quantum.qk0 import build_index, load_index, save_index  # noqa: E402
 
 
@@ -41,16 +41,21 @@ def peak_memory_mb() -> float:
         return 0.0
 
 
-def run_kernel(kind, X_train, y_train, X_val, X_land, X_contexts, empty, labels, data, contexts):
+def run_kernel(kind, X_train, y_train, X_val, y_val, X_land, X_contexts, empty,
+               empty_val, labels, data, contexts, gamma=None):
     t0 = time.perf_counter()
-    K_nm = kernel_matrix(X_train, X_land, kind)
-    K_mm = kernel_matrix(X_land, X_land, kind)
+    K_nm = kernel_matrix(X_train, X_land, kind, gamma)
+    K_mm = kernel_matrix(X_land, X_land, kind, gamma)
     fit = time.perf_counter()
     model = NystromKRR(lam=1.0).fit(K_nm, K_mm, y_train)
+    K_val = kernel_matrix(X_val, X_land, kind, gamma)
+    K_val0 = kernel_matrix(empty_val, X_land, kind, gamma)
+    val_pred = model.predict(K_val) - model.predict(K_val0)
+    val_mae = float(np.mean(np.abs(val_pred - y_val)))
     preds = []
     for i, X in enumerate(X_contexts):
-        K = kernel_matrix(X, X_land, kind)
-        K0 = kernel_matrix(empty[i:i + 1], X_land, kind)
+        K = kernel_matrix(X, X_land, kind, gamma)
+        K0 = kernel_matrix(empty[i:i + 1], X_land, kind, gamma)
         preds.append(model.predict(K) - model.predict(K0)[0])
     pred = np.stack(preds)
     end = time.perf_counter()
@@ -63,10 +68,12 @@ def run_kernel(kind, X_train, y_train, X_val, X_land, X_contexts, empty, labels,
              + len(X_val) * len(X_land) + sum(len(x) * len(X_land) for x in X_contexts))
     return {
         "kernel": kind, "mae": mae, "mean_regret": float(reg),
+        "validation_sample_mae": val_mae,
         "fit_seconds": fit - t0, "predict_seconds": end - fit, "total_seconds": end - t0,
-        "kernel_rows": int(len(X_train)), "landmarks": int(len(X_land)),
-        "kernel_pairs": int(pairs),
-        "state_preparations_approx": int(2 * pairs) if kind.startswith("qk") else 0,
+        "kernel_rows": int(len(X_train)), "validation_samples": int(len(X_val)),
+        "landmarks": int(len(X_land)), "kernel_pairs": int(pairs),
+        "qnode_calls": int(pairs) if kind.startswith("qk") else 0,
+        "logical_state_inputs": int(2 * pairs) if kind.startswith("qk") else 0,
         "kernel_mm_symmetric": bool(np.allclose(K_mm, K_mm.T)),
         "kernel_mm_diag": float(np.mean(np.diag(K_mm))),
         "kernel_mm_min_eig": float(eig.min()),
@@ -86,7 +93,7 @@ def main(argv=None) -> int:
     data = load_experiment_data(cache_path, holdout_seed=2026)
     cache = np.load(cache_path, allow_pickle=True)
     if args.build_index_only:
-        idx = build_index(data, cache, seed=int(cfg["sample"]["seed"]))
+        idx = build_index(data, cache, seed=int(cfg["sample"]["seed"]), orders=tuple(cfg["sample"]["orders"]))
         save_index(index_path, idx)
         print(json.dumps({"index": str(index_path), "train": len(idx["train_contexts"]),
                           "validation": len(idx["validation_samples_contexts"]),
@@ -118,19 +125,23 @@ def main(argv=None) -> int:
     X_train = data.qfeatures[tr_ctx, tr_sub]
     y_train = data.labels[tr_ctx, tr_sub]
     X_val = data.qfeatures[va_ctx, va_sub]
+    y_val = data.labels[va_ctx, va_sub]
     X_land = data.qfeatures[lm_ctx, lm_sub]
     X_contexts = [data.qfeatures[c, np.arange(176)] for c in contexts]
     empty = np.stack([data.qempty[c] for c in contexts])
+    empty_val = np.stack([data.qempty[c] for c in va_ctx])
+    gamma = rbf_gamma(X_train)
     rows = []
     for kind in cfg["smoke"]["kernels"]:
-        rows.append(run_kernel(kind, X_train, y_train, X_val, X_land, X_contexts,
-                               empty, data.labels, data, contexts))
+        rows.append(run_kernel(kind, X_train, y_train, X_val, y_val, X_land, X_contexts,
+                               empty, empty_val, data.labels, data, contexts, gamma))
     qk_a = next(r for r in rows if r["kernel"] == "qk_a")
     qk_b = next(r for r in rows if r["kernel"] == "qk_b")
     report = {
         "run_id": run_id, "config_sha256": config_hash, "index_sha256": index_hash,
         "cache_sha256": qe_io.sha256_file(cache_path),
         "n_train": n_train, "n_validation": n_val, "n_landmarks": n_land,
+        "rbf_gamma": float(gamma),
         "validation_contexts": [int(c) for c in contexts],
         "kernels": [{k: v for k, v in r.items() if k != "predictions"} for r in rows],
         "qk_ab_max_abs_diff": float(np.max(np.abs(

@@ -13,6 +13,7 @@ sample:
   landmarks: 128
   validation_contexts: 9
   evaluation_contexts: 0
+  orders: [1, 2, 3]
 
 features: six_dim_summary
 encoding:
@@ -26,6 +27,7 @@ encoding:
 krr:
   lambdas: [0.001, 0.01, 0.1, 1.0, 10.0]
   eps: 1.0e-8
+  rbf_gamma: fitted_on_train_samples_only
 
 classical_controls: [rbf, poly, linear]
 poly_definition: "((x^T y)/6 + 1)^2"

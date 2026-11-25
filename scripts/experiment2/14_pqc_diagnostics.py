@@ -163,10 +163,12 @@ def main() -> int:
         "proposed_qk0": {
             "train_samples": 512,
             "validation_samples": 256,
-            "validation_contexts": 8,
+            "validation_contexts": 9,
             "validation_candidates_per_context": 176,
             "evaluation_contexts": 0,
+            "orders": [1, 2, 3],
             "landmarks": 128,
+            "rbf_gamma": "fitted on train samples only",
             "quantum_kernel": "two data-encoding rounds; QK-A no CNOT, QK-B CNOT between rounds; statevector fidelity",
             "classical_controls": ["RBF KRR", "polynomial KRR", "simple linear KRR baseline"],
             "kernel_diagnostics": ["off-diagonal mean/std", "effective rank", "target alignment", "storage", "time"],

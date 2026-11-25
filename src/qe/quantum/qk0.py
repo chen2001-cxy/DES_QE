@@ -8,11 +8,13 @@ import numpy as np
 
 
 def stratified_samples(contexts: np.ndarray, seen: np.ndarray, sizes: np.ndarray,
-                       pool: np.ndarray, n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+                       pool: np.ndarray, n: int, rng: np.random.Generator,
+                       orders: tuple[int, ...] = (1, 2, 3)) -> tuple[np.ndarray, np.ndarray]:
     buckets = defaultdict(list)
     for ctx in contexts:
         for sub in np.flatnonzero(seen):
-            buckets[(int(pool[ctx]), int(sizes[sub]))].append((int(ctx), int(sub)))
+            if int(sizes[sub]) in orders:
+                buckets[(int(pool[ctx]), int(sizes[sub]))].append((int(ctx), int(sub)))
     for key in buckets:
         rng.shuffle(buckets[key])
     keys = sorted(buckets)
@@ -27,15 +29,15 @@ def stratified_samples(contexts: np.ndarray, seen: np.ndarray, sizes: np.ndarray
     return arr[:, 0], arr[:, 1]
 
 
-def build_index(data, cache, seed: int = 2026) -> dict:
+def build_index(data, cache, seed: int = 2026, orders: tuple[int, ...] = (1, 2, 3)) -> dict:
     rng = np.random.default_rng(seed)
     sizes = data.subset_sizes
     pool = cache["ctx"][:, 4].astype(int)
     train_ctx, train_sub = stratified_samples(
-        np.flatnonzero(data.split.train), data.seen, sizes, pool, 512, rng
+        np.flatnonzero(data.split.train), data.seen, sizes, pool, 512, rng, orders
     )
     val_ctx, val_sub = stratified_samples(
-        np.flatnonzero(data.split.val), data.seen, sizes, pool, 256, rng
+        np.flatnonzero(data.split.val), data.seen, sizes, pool, 256, rng, orders
     )
     train_pairs = np.stack([train_ctx, train_sub], axis=1)
     landmark_idx = rng.choice(len(train_pairs), size=128, replace=False)
@@ -61,6 +63,7 @@ def build_index(data, cache, seed: int = 2026) -> dict:
         "landmarks": landmark_idx,
         "seed": np.array(seed),
         "evaluation_contexts": np.array([], dtype=np.int64),
+        "orders": np.asarray(orders, dtype=np.int64),
     }
 
 

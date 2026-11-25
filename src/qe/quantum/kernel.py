@@ -37,15 +37,24 @@ def quantum_kernel(x: np.ndarray, y: np.ndarray, ring: bool) -> float:
     return _kernel_circuit(encode_angles(x), encode_angles(y), ring)
 
 
-def kernel_matrix(X: np.ndarray, Y: np.ndarray, kind: str) -> np.ndarray:
+def rbf_gamma(X_train: np.ndarray) -> float:
+    """Fit one RBF bandwidth from training samples only."""
+    X = np.asarray(X_train, dtype=np.float64)
+    d = ((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2)
+    positive = d[d > 0]
+    return 1.0 / max(float(np.median(positive)) if positive.size else 1.0, 1e-12)
+
+
+def kernel_matrix(X: np.ndarray, Y: np.ndarray, kind: str, gamma: float | None = None) -> np.ndarray:
     X = np.asarray(X, dtype=np.float64)
     Y = np.asarray(Y, dtype=np.float64)
     if kind in ("qk_a", "qk_b"):
         ring = kind == "qk_b"
         return np.array([[quantum_kernel(x, y, ring) for y in Y] for x in X])
     if kind == "rbf":
+        if gamma is None:
+            raise ValueError("RBF gamma must be fitted on training samples and passed explicitly")
         d = ((X[:, None, :] - Y[None, :, :]) ** 2).sum(axis=2)
-        gamma = 1.0 / max(np.median(d[d > 0]) if np.any(d > 0) else 1.0, 1e-12)
         return np.exp(-gamma * d)
     if kind == "poly":
         return ((X @ Y.T) / 6.0 + 1.0) ** 2

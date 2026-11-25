@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe.quantum.experiment import load_experiment_data  # noqa: E402
-from qe.quantum.kernel import NystromKRR, empty_anchor, kernel_matrix  # noqa: E402
+from qe.quantum.kernel import NystromKRR, empty_anchor, kernel_matrix, rbf_gamma  # noqa: E402
 from qe.quantum.qk0 import build_index, load_index, save_index  # noqa: E402
 
 CACHE = ROOT / "reports/09_set_cache_full_088cac8d.npz"
@@ -41,12 +41,22 @@ def test_poly_definition_and_empty_anchor():
     assert anchor[0, 0] == 0.0
 
 
+def test_rbf_gamma_is_frozen_across_blocks():
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(8, 6))
+    gamma = rbf_gamma(X)
+    full = kernel_matrix(X, X, "rbf", gamma)
+    block = kernel_matrix(X[:3], X[3:], "rbf", gamma)
+    assert np.allclose(block, full[:3, 3:])
+
+
 def test_nystrom_uses_all_training_labels():
     rng = np.random.default_rng(5)
     X = rng.normal(size=(12, 4))
     L = rng.normal(size=(5, 4))
-    K_nm = kernel_matrix(X, L, "rbf")
-    K_mm = kernel_matrix(L, L, "rbf")
+    gamma = rbf_gamma(X)
+    K_nm = kernel_matrix(X, L, "rbf", gamma)
+    K_mm = kernel_matrix(L, L, "rbf", gamma)
     y = rng.normal(size=12)
     model = NystromKRR(lam=1.0).fit(K_nm, K_mm, y)
     pred = model.predict(K_nm)
@@ -58,7 +68,8 @@ def test_nystrom_uses_all_training_labels():
 def test_nystrom_save_load_prediction_consistency():
     rng = np.random.default_rng(6)
     X = rng.normal(size=(10, 4)); L = rng.normal(size=(4, 4))
-    K_nm = kernel_matrix(X, L, "rbf"); K_mm = kernel_matrix(L, L, "rbf")
+    gamma = rbf_gamma(X)
+    K_nm = kernel_matrix(X, L, "rbf", gamma); K_mm = kernel_matrix(L, L, "rbf", gamma)
     y = rng.normal(size=10)
     model = NystromKRR(lam=1.0).fit(K_nm, K_mm, y)
     buf = io.BytesIO()
@@ -83,8 +94,11 @@ def test_qk0_index_repeatable_and_excludes_evaluation():
     assert len(a["landmarks"]) == 128
     assert len(a["validation_contexts"]) == 9
     assert len(a["evaluation_contexts"]) == 0
+    assert np.array_equal(a["orders"], np.array([1, 2, 3]))
     assert set(a["train_contexts"]).issubset(set(np.flatnonzero(data.split.train)))
     assert set(a["validation_contexts"]).issubset(set(np.flatnonzero(data.split.val)))
+    assert np.all(data.subset_sizes[a["train_subsets"]] > 0)
+    assert np.all(data.subset_sizes[a["validation_samples_subsets"]] > 0)
     work = ROOT / "tmp"
     work.mkdir(exist_ok=True)
     path = work / "qk0_index_test.npz"

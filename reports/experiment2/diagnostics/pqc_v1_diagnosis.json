@@ -13,7 +13,7 @@
         "M2/1": "f71387674769e80205f9dfd62e910165237e188ec8bdcab0e4d941587546b48c",
         "M2/2": "43cb41ec7386eddc1212f99d1372cad685bbc7bdfe69b948d0e9497a5e8d271a"
       },
-      "script_sha256": "c6b69b55779e45398ca9a638308a9060dee1d45d7c4450997d11ae2bd647d67a",
+      "script_sha256": "1483576888d604dab47e32db5ed4b6e1e28b5a2bf04be680feffbb48f5dd2a8e",
       "diagnostics_module_sha256": "b0a789bc637d7c267a8ba520be99894a3bf99d3f5f477a66bfc5f69126c29eb0",
       "evaluation_summary_sha256": "e2c649d4041eb5297b7fcee76ca1224e8e4d9e1bc67287f5d84a340ca13b36fe",
       "contexts": 90,
@@ -239,10 +239,16 @@
     "proposed_qk0": {
       "train_samples": 512,
       "validation_samples": 256,
-      "validation_contexts": 8,
+      "validation_contexts": 9,
       "validation_candidates_per_context": 176,
       "evaluation_contexts": 0,
+      "orders": [
+        1,
+        2,
+        3
+      ],
       "landmarks": 128,
+      "rbf_gamma": "fitted on train samples only",
       "quantum_kernel": "two data-encoding rounds; QK-A no CNOT, QK-B CNOT between rounds; statevector fidelity",
       "classical_controls": [
         "RBF KRR",
