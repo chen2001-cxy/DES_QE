@@ -1,6 +1,6 @@
 # 项目结构（2026-11-25）
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模、16 个评价任务和资源成本已经完成，机器汇总与结果位于 `reports/experiment2/` 和 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md`。PQC 事后诊断已完成；完整 QK-0 已运行但未过预设选择质量门槛，结果见 `reports/experiment2/qk0/` 和 `docs/experiment2/14-QK-0结果审核.md`。结构条件化 PQC V2 的 A2-0 协议已通过；A2-1 smoke 已提交但待修正 E-MLP 广播和图距离语义后复测，正式训练与评价仍关闭。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`；实验二 METR-LA PQC V1 的 96 个候选训练 run、验证段选模、16 个评价任务和资源成本已经完成，机器汇总与结果位于 `reports/experiment2/` 和 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md`。PQC 事后诊断已完成；完整 QK-0 已运行但未过预设选择质量门槛，结果见 `reports/experiment2/qk0/` 和 `docs/experiment2/14-QK-0结果审核.md`。结构条件化 PQC V2 的 A2-1R 最小实现与 smoke 已通过；下一步先冻结 A2-2 正式训练、选模、身份与资源计划，正式训练与评价仍关闭。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 
 ## 维护职责
 
@@ -21,7 +21,7 @@ DES_QE/
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
 │  └─ experiment2/                    # 实验二 PQC 训练/评价/诊断与量子核 QK-I1/QK-0 入口
 ├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
-├─ tests/                              # 当前 174 passed + 2 skipped（DS 报告）
+├─ tests/                              # 当前 181 passed + 2 skipped（DS 报告）
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
 ├─ runs/experiment2/                   # 实验二 96 个候选训练 run、checkpoint 与资源定标
@@ -71,4 +71,4 @@ DES_QE/
 - 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
 - 配置进入 `configs/expN/`，不再继续平铺；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- 实验二当前已建立身份、索引、协议、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查；METR-LA 的 96 个候选训练 run、验证段选模、16 个评价结果、资源成本、PQC 诊断和初步报告已生成。量子核 QK-I1、QK-I2 与完整 QK-0 产物位于 `src/qe/quantum/`、`scripts/experiment2/16_run_qk0_full.py`、`data_processed/experiment2/metr_la/qk0/`、`reports/experiment2/qk0/` 及 `docs/experiment2/12-QK-I1最小实现与smoke.md`、`docs/experiment2/14-QK-0结果审核.md`；QK-0 未过门槛，QK-1 不启动。结构条件化 PQC V2 的 A2-0 协议位于 `docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md`，已通过审核；下一步仅开放 A2-1 最小实现与 smoke。
+- 实验二当前已建立身份、索引、协议、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查；METR-LA 的 96 个候选训练 run、验证段选模、16 个评价结果、资源成本、PQC 诊断和初步报告已生成。量子核 QK-I1、QK-I2 与完整 QK-0 产物位于 `src/qe/quantum/`、`scripts/experiment2/16_run_qk0_full.py`、`data_processed/experiment2/metr_la/qk0/`、`reports/experiment2/qk0/` 及 `docs/experiment2/12-QK-I1最小实现与smoke.md`、`docs/experiment2/14-QK-0结果审核.md`；QK-0 未过门槛，QK-1 不启动。结构条件化 PQC V2 的 A2-0 协议与 A2-1R smoke 文档位于 `docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md`、`docs/experiment2/16-A2-1最小实现与smoke.md`；A2-1R 已通过，正式训练前须先冻结 A2-2 计划。
