@@ -2,7 +2,7 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模、16 个评价任务和资源成本已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。PQC 事后诊断已完成；量子核 QK-I1 最小实现与 smoke 已通过审核，完整 QK-0 尚未运行。PEMS-BAY 与 Intel Lab 的后续作用待定。
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二 METR-LA PQC V1 的训练、选模、16 个评价任务和资源成本已经完成：PQC 未达到候选任务收益阈值，CNOT 模块在 PQC 两臂内降低了选择遗憾，但没有转化为相对经典模型的优势。PQC 事后诊断已完成；量子核 QK-I1 smoke 与 QK-I2 完整运行链已通过审核，完整 QK-0 尚未运行。PEMS-BAY 与 Intel Lab 的后续作用待定。
 
 ## 0. 当前入口（实验一 / 实验二）
 
@@ -66,7 +66,7 @@ python scripts/experiment1/05_combination_utility.py --smoke     # 组合效用�
 python scripts/experiment1/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/experiment1/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider                          # 167 passed + 2 skipped（DS 最近报告）
+python -m pytest -q -p no:cacheprovider                          # 174 passed + 2 skipped（DS 最近报告）
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
