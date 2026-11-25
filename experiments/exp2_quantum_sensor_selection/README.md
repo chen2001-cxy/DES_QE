@@ -33,6 +33,7 @@
 - 量子核 QK-0 结果：`docs/experiment2/14-QK-0结果审核.md`
 - A2-0 结构条件化 PQC V2 协议：`docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md`
 - A2-1 最小实现与 smoke：`docs/experiment2/16-A2-1最小实现与smoke.md`
+- A2-2 正式训练与选模计划：`docs/experiment2/17-A2-2正式训练与选模计划.md`
 - 配置入口：`configs/experiment2/README.md`
 
 ## 当前不做

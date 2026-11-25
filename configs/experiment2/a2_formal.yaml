@@ -1,0 +1,95 @@
+# A2-2 正式训练与选模候选配置（未运行）
+experiment: exp2_quantum_sensor_selection
+module: a2_formal
+status: plan_only
+
+data:
+  cache: reports/09_set_cache_full_088cac8d.npz
+  cache_sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+  graph: data_processed/metr_la_v2/adj_sym_noloop.npy
+  graph_sha256: 0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928
+  split:
+    train_days: 6
+    val_days: 3
+    eval_days: 3
+  holdout_seed: 2026
+  evaluation_closed: true
+
+seeds: [0, 1, 2]
+
+encoder:
+  hidden: 32
+  latent: 6
+  node_embedding: 16
+  max_epochs: 150
+  early_stopping_patience: 15
+  early_stopping_min_delta: 1.0e-6
+  batch_contexts: 8
+  weight_decay: 0.0
+  learning_rate_candidates: [5.0e-4, 1.0e-3]
+  auxiliary_head_hidden: 64
+  selection:
+    primary: validation_seen_regret
+    tie_break: validation_seen_mae
+  shared_config_selection: mean_validation_regret_across_seeds
+
+heads:
+  batch_sets: 512
+  max_epochs: 150
+  early_stopping_patience: 15
+  early_stopping_min_delta: 1.0e-6
+  weight_decay: 0.0
+  selection:
+    primary: validation_seen_regret
+    tie_break: validation_seen_mae
+  E-MLP:
+    learning_rate_candidates: [5.0e-4, 1.0e-3]
+  E-PQC-0:
+    learning_rate_candidates: [5.0e-4, 1.0e-3]
+    init_scale_candidates: [0.005, 0.01, 0.02]
+  E-PQC-C:
+    learning_rate_candidates: [5.0e-4, 1.0e-3]
+    init_scale_candidates: [0.005, 0.01, 0.02]
+
+run_order:
+  - train_encoder_candidates
+  - freeze_shared_encoder_config
+  - save_frozen_encoder_seed0_1_2
+  - train_head_candidates
+  - freeze_head_configs
+  - build_selection_manifest
+  - stop_for_review
+  - open_evaluation_only_after_approval
+
+identity:
+  required:
+    - cache_sha256
+    - graph_sha256
+    - config_sha256
+    - encoder_config
+    - encoder_seed
+    - encoder_checkpoint_sha256
+    - standardizer_sha256
+    - head_model
+    - head_config
+    - head_seed
+    - code_commit
+    - command
+
+gates:
+  l1:
+    relative: 0.05
+    absolute: 0.005
+    min_positive_seeds: 2
+    day_block_bootstrap_reps: 10000
+    low_regret_floor: 0.005
+  l2:
+    fixed_denominator_mae: true
+    min_positive_seeds: 2
+    interval_excludes_zero: true
+
+outputs:
+  encoder_dir: runs/experiment2/a2/encoders
+  head_dir: runs/experiment2/a2/heads
+  selection_manifest: reports/experiment2/a2/a2_selection_manifest.json
+  report_dir: reports/experiment2/a2
