@@ -1,0 +1,48 @@
+{
+  "cache": "reports/09_set_cache_full_088cac8d.npz",
+  "index": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\data_processed\\experiment2\\metr_la\\qk0\\qk0_index_seed2026.npz",
+  "checks": {
+    "train": 512,
+    "validation": 256,
+    "landmarks": 128,
+    "validation_contexts": 9,
+    "evaluation_contexts": 0,
+    "orders": [
+      1,
+      2,
+      3
+    ]
+  },
+  "kernels": [
+    "qk_a",
+    "qk_b",
+    "rbf",
+    "poly",
+    "linear"
+  ],
+  "lambdas": [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "kernel_calls_per_quantum_kernel": 351360,
+  "run_id": "full_7218b9724911ffde",
+  "config_sha256": "ec91e9dab4df34e9ae8579d9b07adc8e4068d834ba2f1b80a0cf5438ed12ceaf",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "index_sha256": "54940d63bf7df7294ced6d5467e53e2b3bb90e6514eadf2e77608ae5b3a11c65",
+  "code_identity": {
+    "scripts/experiment2/16_run_qk0_full.py": "c7c5c8f2b05a37a7b2d3a23aed09e1545d6ab3501fbab2e9c5872ced166e7580",
+    "src/qe/quantum/kernel.py": "de66c1ef87d5b4b36f0dc1a8800006fde4e3cdd1a8b72dff6ea9b73a99505ae8",
+    "src/qe/quantum/qk0.py": "19d467792a34196fe9fba232d72f9a80482b7c70829bedff18925a99b8f9d942",
+    "src/qe/quantum/experiment.py": "52b8af22982694e949efb99ff1a5b66de7cffd3e12a13321da616eede297d9af"
+  },
+  "output_dir": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\reports\\experiment2\\qk0\\full_7218b9724911ffde",
+  "mode": "run",
+  "generated_at": "2026-11-25T13:32:12",
+  "host": "LAPTOP-A00I8ITE",
+  "python": "3.14.7 | packaged by Anaconda, Inc. | (main, Aug 14 2026, 10:12:46) [MSC v.1942 64 bit (AMD64)]",
+  "command": "scripts\\experiment2\\16_run_qk0_full.py --run",
+  "rbf_gamma": 0.07922806079455216
+}

@@ -1,0 +1,51 @@
+# 量子核 QK-0 候选配置（未运行）
+experiment: exp2_quantum_sensor_selection
+module: qk0
+dataset: metr-la
+cache: reports/09_set_cache_full_088cac8d.npz
+cache_sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+index: data_processed/experiment2/metr_la/qk0/qk0_index_seed2026.npz
+
+sample:
+  seed: 2026
+  train: 512
+  validation: 256
+  landmarks: 128
+  validation_contexts: 9
+  evaluation_contexts: 0
+  orders: [1, 2, 3]
+
+features: six_dim_summary
+encoding:
+  qubits: 6
+  rotation: RY
+  rounds: 2
+  arms:
+    qk_a: "encode -> encode"
+    qk_b: "encode -> ring CNOT -> encode"
+
+krr:
+  lambdas: [0.001, 0.01, 0.1, 1.0, 10.0]
+  eps: 1.0e-8
+  rbf_gamma: fitted_on_train_samples_only
+
+kernels: [qk_a, qk_b, rbf, poly, linear]
+classical_controls: [rbf, poly, linear]
+poly_definition: "((x^T y)/6 + 1)^2"
+
+gate:
+  max_seconds: 3600
+  min_offdiag_std: 0.001
+  min_effective_rank: 5
+  relative_tolerance: 0.10
+  absolute_tolerance: 0.005
+
+smoke:
+  train: 32
+  validation: 16
+  landmarks: 8
+  validation_contexts: 3
+  kernels: [qk_a, qk_b, rbf, poly, linear]
+
+outputs:
+  run_dir: reports/experiment2/qk0
