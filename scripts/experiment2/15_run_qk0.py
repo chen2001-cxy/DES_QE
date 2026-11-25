@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from qe import io as qe_io  # noqa: E402
 from qe.quantum.experiment import load_experiment_data, per_context_regret  # noqa: E402
-from qe.quantum.kernel import NystromKRR, kernel_matrix, rbf_gamma  # noqa: E402
+from qe.quantum.kernel import NystromKRR, kernel_call_count, kernel_matrix, rbf_gamma  # noqa: E402
 from qe.quantum.qk0 import build_index, load_index, save_index  # noqa: E402
 
 
@@ -64,8 +64,7 @@ def run_kernel(kind, X_train, y_train, X_val, y_val, X_land, X_contexts, empty,
     reg = np.mean([np.mean(per_context_regret(pred, labels_ctx, data.domains[k]["full"]))
                    for k in (1, 2, 3)])
     eig = np.linalg.eigvalsh((K_mm + K_mm.T) / 2.0)
-    pairs = (len(X_train) * len(X_land) + len(X_land) ** 2
-             + len(X_val) * len(X_land) + sum(len(x) * len(X_land) for x in X_contexts))
+    pairs = kernel_call_count(len(X_train), len(X_val), len(X_land), len(X_contexts))
     return {
         "kernel": kind, "mae": mae, "mean_regret": float(reg),
         "validation_sample_mae": val_mae,
@@ -74,6 +73,7 @@ def run_kernel(kind, X_train, y_train, X_val, y_val, X_land, X_contexts, empty,
         "landmarks": int(len(X_land)), "kernel_pairs": int(pairs),
         "qnode_calls": int(pairs) if kind.startswith("qk") else 0,
         "logical_state_inputs": int(2 * pairs) if kind.startswith("qk") else 0,
+        "diagnostic_qnode_calls": 64 if kind.startswith("qk") else 0,
         "kernel_mm_symmetric": bool(np.allclose(K_mm, K_mm.T)),
         "kernel_mm_diag": float(np.mean(np.diag(K_mm))),
         "kernel_mm_min_eig": float(eig.min()),
@@ -154,8 +154,10 @@ def main(argv=None) -> int:
     K_a = kernel_matrix(X_land, X_land, "qk_a")
     K_b = kernel_matrix(X_land, X_land, "qk_b")
     report["qk_ab_kernel_matrix_max_abs_diff"] = float(np.max(np.abs(K_a - K_b)))
-    full_pairs = 512 * 128 + 128 ** 2 + 256 * 128 + 9 * 176 * 128
+    full_pairs = kernel_call_count(512, 256, 128, 9)
     smoke_pairs = next(r["kernel_pairs"] for r in rows if r["kernel"] == "qk_a")
+    report["diagnostic_qnode_calls_per_arm"] = 64
+    report["diagnostic_qnode_calls_total"] = 128
     report["extrapolated_full_qk0_seconds"] = {
         r["kernel"]: float(r["total_seconds"] * full_pairs / smoke_pairs)
         for r in rows if r["kernel"].startswith("qk")

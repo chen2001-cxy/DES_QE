@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe.quantum.experiment import load_experiment_data  # noqa: E402
-from qe.quantum.kernel import NystromKRR, empty_anchor, kernel_matrix, rbf_gamma  # noqa: E402
+from qe.quantum.kernel import NystromKRR, empty_anchor, kernel_call_count, kernel_matrix, rbf_gamma  # noqa: E402
 from qe.quantum.qk0 import build_index, load_index, save_index  # noqa: E402
 
 CACHE = ROOT / "reports/09_set_cache_full_088cac8d.npz"
@@ -39,6 +39,11 @@ def test_poly_definition_and_empty_anchor():
     pred = np.array([[1.0, 2.0, 3.0]])
     anchor = empty_anchor(pred, np.array([1.0]))
     assert anchor[0, 0] == 0.0
+
+
+def test_kernel_call_counts_include_empty_anchors():
+    assert kernel_call_count(32, 16, 8, 3) == 4824
+    assert kernel_call_count(512, 256, 128, 9) == 351360
 
 
 def test_rbf_gamma_is_frozen_across_blocks():

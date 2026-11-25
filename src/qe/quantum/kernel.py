@@ -63,6 +63,18 @@ def kernel_matrix(X: np.ndarray, Y: np.ndarray, kind: str, gamma: float | None =
     raise ValueError(f"unknown kernel: {kind}")
 
 
+def kernel_call_count(n_train: int, n_validation: int, n_landmarks: int,
+                      n_contexts: int, candidates_per_context: int = 176) -> int:
+    """Exact kernel calls for QK-0, including empty-set anchoring."""
+    return int(
+        n_train * n_landmarks
+        + n_landmarks ** 2
+        + 2 * n_validation * n_landmarks
+        + n_contexts * candidates_per_context * n_landmarks
+        + n_contexts * n_landmarks
+    )
+
+
 class NystromKRR:
     def __init__(self, lam: float = 1.0, eps: float = 1e-8):
         self.lam = float(lam)
