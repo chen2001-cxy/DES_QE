@@ -31,6 +31,7 @@
 | 实验二：QK-0 入口 | `experiment2/15_run_qk0.py` | 建固定索引或运行五核 smoke；默认不跑完整 QK-0 |
 | 实验二：QK-I2 完整链 | `experiment2/16_run_qk0_full.py` | 默认 dry-run；完整 QK-0 已执行一次并拒绝覆盖 |
 | 实验二：A2-1R smoke | `experiment2/17_a2_smoke.py` | 修复形状/图距离后 seed 0 三 epoch；不打开评价段 |
+| 实验二：A2-2 计划/预检 | `experiment2/18_a2_train.py` | 48-run dry-run、M6 身份与短程 precheck；不跑完整网格 |
 
 ## 实验一调用关系
 

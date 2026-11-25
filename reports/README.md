@@ -18,6 +18,7 @@
 | QK-I1 smoke | `experiment2/qk0/smoke_4295a278_54940d63/` |
 | 完整 QK-0 | `experiment2/qk0/full_7218b9724911ffde/`（config、index、models、predictions、summary、run_meta） |
 | A2-1 smoke | `experiment2/a2/smoke_seed0/` |
+| A2-2 precheck | `experiment2/a2/precheck.json` |
 
 实验二身份与哈希以 `experiments/exp2_quantum_sensor_selection/MANIFEST.yaml` 为准。QK-0 未通过预设 gate，QK-1 未启动。
 

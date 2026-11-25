@@ -1,0 +1,53 @@
+{
+  "status": "precheck_only_no_full_grid_no_eval",
+  "m6": {
+    "manifest_sha256": "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f",
+    "candidate_hash": "aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3",
+    "checkpoints": {
+      "seed0": "a1a2193276de83c3dca5aa2466986f85099a97a73be26757512227209c7dd563",
+      "seed1": "96935323d8fdb4cfc43e0798034204be6b977187ab9598e0153b03d2500204da",
+      "seed2": "579bd971ec6b7b95417c41ee0575b83f39281a33faeaa646aef8a8e6dc0b73ae"
+    }
+  },
+  "plan_count": 48,
+  "plan_counts": {
+    "encoder": 6,
+    "E-MLP": 6,
+    "E-PQC-0": 18,
+    "E-PQC-C": 18
+  },
+  "encoder": {
+    "params": 17862,
+    "seconds_3ep": 17.40383510000538
+  },
+  "representation_shape": [
+    216,
+    141,
+    6
+  ],
+  "representation_hash": "ee2522807be46edb00b0bd556156ca72e6bbfab0e9c012f1cfbb2bd8a892d2a9",
+  "standardizer_nonempty": 30240,
+  "pair": {
+    "candidate": {
+      "learning_rate": 0.0005,
+      "init_scale": 0.005
+    },
+    "initial_parameter_hashes": {
+      "E-PQC-C": "b5ecd4f6c31f226e887c5f13cea87adf49d637122120a92536435213cce17731",
+      "E-PQC-0": "b5ecd4f6c31f226e887c5f13cea87adf49d637122120a92536435213cce17731"
+    },
+    "order_hash": "6ca0da3210489e835946982ccaf32b2ddbefd9cd89ab29d8ab9f8ecf6f33412f",
+    "arms": {
+      "E-PQC-C": {
+        "seconds": 7.813991899980465,
+        "params": 18
+      },
+      "E-PQC-0": {
+        "seconds": 6.716545399976894,
+        "params": 18
+      }
+    }
+  },
+  "peak_memory_mb_cumulative": 1141.625,
+  "eval_used": false
+}
