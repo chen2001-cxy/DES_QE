@@ -2,10 +2,10 @@
   "status": "smoke_only_no_eval",
   "seed": 0,
   "encoder_parameters": 17862,
-  "encoder_seconds": 20.060836900025606,
-  "encoder_grad_norm_first_last": [
-    0.25287173172871596,
-    3.0423209036710994
+  "encoder_seconds": 17.37206690001767,
+  "encoder_grad_norm_min_max": [
+    0.25269664756720106,
+    3.0483598099499876
   ],
   "encoder_epochs": 3,
   "head_epochs": 3,
@@ -19,7 +19,7 @@
     141,
     6
   ],
-  "representation_hash": "78647f4115191f1e842b088d55e1171fce5e7d9f4640227de94a071deed86248",
+  "representation_hash": "f88ed5147a7f9a208fa21353f61aa8e38ba64e7851e7559d77e0fa4fb277462d",
   "val_representation_shape": [
     108,
     141,
@@ -28,12 +28,15 @@
   "heads": {
     "E-MLP": {
       "parameters": 4673,
-      "epoch_seconds": 368.72793799999636,
-      "loss_first_last": [
-        1.6098459184040521,
-        1.1820808077591864
+      "epoch_seconds": 0.3011051000212319,
+      "first_batch_loss": 1.6236719052689133,
+      "last_batch_loss": 0.6394049420495953,
+      "first_epoch_mean_loss": 0.6149011547628354,
+      "last_epoch_mean_loss": 0.5066764127521849,
+      "head_grad_norm_min_max": [
+        0.04236744490204281,
+        6.264858631457933
       ],
-      "head_grad_norm_last": 0.27373084443955287,
       "encoder_grads_after_backward": [
         false,
         false,
@@ -51,16 +54,19 @@
         false,
         false
       ],
-      "repr_hash": "78647f4115191f1e842b088d55e1171fce5e7d9f4640227de94a071deed86248"
+      "repr_hash": "f88ed5147a7f9a208fa21353f61aa8e38ba64e7851e7559d77e0fa4fb277462d"
     },
     "E-PQC-0": {
       "parameters": 18,
-      "epoch_seconds": 6.788216399989324,
-      "loss_first_last": [
-        32.618503728983626,
-        19.842102172067666
+      "epoch_seconds": 6.756936199992197,
+      "first_batch_loss": 32.393991618571356,
+      "last_batch_loss": 19.66701406565292,
+      "first_epoch_mean_loss": 28.252415802138504,
+      "last_epoch_mean_loss": 20.351094689350514,
+      "head_grad_norm_min_max": [
+        18.540611019661643,
+        28.8371527205208
       ],
-      "head_grad_norm_last": 21.11266897049688,
       "encoder_grads_after_backward": [
         false,
         false,
@@ -78,16 +84,19 @@
         false,
         false
       ],
-      "repr_hash": "78647f4115191f1e842b088d55e1171fce5e7d9f4640227de94a071deed86248"
+      "repr_hash": "f88ed5147a7f9a208fa21353f61aa8e38ba64e7851e7559d77e0fa4fb277462d"
     },
     "E-PQC-C": {
       "parameters": 18,
-      "epoch_seconds": 7.7858253000013065,
-      "loss_first_last": [
-        12.471389445708802,
-        5.948110540450085
+      "epoch_seconds": 7.780966599995736,
+      "first_batch_loss": 12.32656690780115,
+      "last_batch_loss": 5.845070482337247,
+      "first_epoch_mean_loss": 11.872589251594379,
+      "last_epoch_mean_loss": 7.090018473486442,
+      "head_grad_norm_min_max": [
+        8.318568663080542,
+        15.848339710410743
       ],
-      "head_grad_norm_last": 8.574121836390871,
       "encoder_grads_after_backward": [
         false,
         false,
@@ -105,9 +114,9 @@
         false,
         false
       ],
-      "repr_hash": "78647f4115191f1e842b088d55e1171fce5e7d9f4640227de94a071deed86248"
+      "repr_hash": "f88ed5147a7f9a208fa21353f61aa8e38ba64e7851e7559d77e0fa4fb277462d"
     }
   },
-  "peak_memory_mb_cumulative": 6123.33984375,
+  "peak_memory_mb_cumulative": 1148.5,
   "eval_used": false
 }

@@ -119,7 +119,7 @@ def main() -> int:
     for name, head in heads.items():
         # Keep encoder frozen and verify no gradient reaches it.
         opt = torch.optim.Adam(head.parameters(), lr=1e-3)
-        hgrads, losses = [], []
+        hgrads, losses, epoch_losses = [], [], []
         t1 = time.perf_counter()
         n = train_std.shape[0] * train_std.shape[1]
         xf = train_std.reshape(n, train_std.shape[-1]).astype(np.float64)
@@ -134,21 +134,26 @@ def main() -> int:
                 eb = torch.tensor(ef[ids], dtype=torch.float64)
                 yb = torch.tensor(yf[ids], dtype=torch.float64)
                 pred = head(xb.unsqueeze(1), eb.unsqueeze(1)).squeeze(1)
+                assert pred.shape == yb.shape, (pred.shape, yb.shape)
                 loss = torch.mean((pred - yb) ** 2)
                 opt.zero_grad(); loss.backward(); opt.step()
                 losses.append(float(loss.detach())); hgrads.append(grad_norm(list(head.parameters())))
+            epoch_losses.append(float(np.mean(losses[-((n + int(cfg["head_batch"]) - 1) // int(cfg["head_batch"])):])))
         results[name] = {
             "parameters": model_params(head),
             "epoch_seconds": time.perf_counter() - t1,
-            "loss_first_last": [losses[0], losses[-1]],
-            "head_grad_norm_last": hgrads[-1],
+            "first_batch_loss": losses[0],
+            "last_batch_loss": losses[-1],
+            "first_epoch_mean_loss": epoch_losses[0],
+            "last_epoch_mean_loss": epoch_losses[-1],
+            "head_grad_norm_min_max": [float(min(hgrads)), float(max(hgrads))],
             "encoder_grads_after_backward": [p.grad is not None for p in encoder.parameters()],
             "repr_hash": array_sha256(train_std),
         }
     out = {
         "status": "smoke_only_no_eval", "seed": 0,
         "encoder_parameters": model_params(encoder), "encoder_seconds": encoder_seconds,
-        "encoder_grad_norm_first_last": encoder_grad_range,
+        "encoder_grad_norm_min_max": encoder_grad_range,
         "encoder_epochs": int(cfg["epochs"]), "head_epochs": int(cfg["epochs"]),
         "torch_threads": 1,
         "train_contexts": len(train), "val_contexts": len(val), "train_sets_per_context": int(seen.sum()),

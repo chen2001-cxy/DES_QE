@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from qe.quantum.a2_structure import (  # noqa: E402
-    MLPHead, StructureEncoder, SymmetricPairEncoder, array_sha256,
-    fit_latent_standardizer,
+    MLPHead, PQCHead, StructureEncoder, SymmetricPairEncoder, array_sha256,
+    fit_latent_standardizer, hop_distance_pools,
 )
 
 
@@ -68,12 +68,43 @@ def test_empty_and_single_pair_pooling():
 def test_frozen_encoder_gets_no_gradient():
     enc = StructureEncoder().double().eval().requires_grad_(False)
     head = MLPHead().double()
-    x = torch.randn(4, 6, dtype=torch.float64)
+    x = torch.randn(4, 1, 6, dtype=torch.float64)
     e = torch.randn(4, 1, 6, dtype=torch.float64)
     loss = torch.mean((head(x, e) - 1.0) ** 2)
     loss.backward()
     assert all(p.grad is None for p in enc.parameters())
     assert any(p.grad is not None for p in head.parameters())
+
+
+def test_head_output_shapes_and_anchor():
+    for head in (MLPHead().double(), PQCHead(False).double(), PQCHead(True).double()):
+        x = torch.randn(4, 7, 6, dtype=torch.float64)
+        e = torch.randn(4, 1, 6, dtype=torch.float64)
+        out = head(x, e)
+        assert out.shape == (4, 7)
+        anchored = head(e.expand(4, 7, 6), e)
+        assert torch.allclose(anchored, torch.zeros_like(anchored), atol=1e-12)
+    # A batch with one candidate must also keep (B,1), not cross-broadcast.
+    x1 = torch.randn(512, 1, 6, dtype=torch.float64)
+    e1 = torch.randn(512, 1, 6, dtype=torch.float64)
+    for head in (MLPHead().double(), PQCHead(False).double(), PQCHead(True).double()):
+        assert head(x1, e1).shape == (512, 1)
+
+
+def test_hop_distance_uses_unweighted_hops_and_sentinel():
+    adj = np.zeros((3, 3), dtype=np.float64)
+    adj[0, 1] = adj[1, 0] = 0.9
+    adj[0, 2] = adj[2, 0] = 0.1
+    d = hop_distance_pools(adj, np.array([[0, 1, 2]]))
+    # 0-1 and 0-2 are one hop; 1-2 are two hops; no zero sentinel.
+    assert np.isclose(d[0, 0, 1], d[0, 0, 2])
+    assert d[0, 1, 2] > d[0, 0, 1]
+    assert d[0, 0, 1] > 0
+    isolated = np.zeros((4, 4), dtype=np.float64)
+    isolated[0, 1] = isolated[1, 0] = 1.0
+    d2 = hop_distance_pools(isolated, np.array([[0, 1, 2, 3]]))
+    assert np.isclose(d2[0, 0, 2], 1.0)
+    assert d2[0, 0, 2] > d2[0, 0, 1]
 
 
 def test_same_representation_hash_and_standardizer_train_only():
@@ -87,6 +118,8 @@ def test_same_representation_hash_and_standardizer_train_only():
     train = rng.normal(size=(4, 6))
     scaler2 = fit_latent_standardizer(train)
     assert scaler2.mean.shape == (6,)
+    assert scaler2.transform(train).shape == (4, 6)
+    assert scaler2.transform(train.reshape(1, 4, 6)).shape == (1, 4, 6)
     changed = np.vstack([train, rng.normal(size=(4, 6)) * 100])
-    scaler3 = fit_latent_standardizer(changed.reshape(1, 8, 6))
+    scaler3 = fit_latent_standardizer(changed)
     assert not np.allclose(scaler2.mean, scaler3.mean)

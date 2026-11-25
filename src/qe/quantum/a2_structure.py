@@ -34,6 +34,25 @@ class StructureData:
         assert not set(val.tolist()) & set(ev.tolist())
 
 
+def hop_distance_pools(adj: np.ndarray, pool_nodes: np.ndarray,
+                       unreachable_sentinel: float = 1.0) -> np.ndarray:
+    """Unweighted graph-hop distance per pool; unreachable pairs get a finite sentinel."""
+    from scipy.sparse.csgraph import shortest_path
+    hops = shortest_path(adj > 0, directed=False, unweighted=True)
+    d_pool = hops[pool_nodes[:, :, None], pool_nodes[:, None, :]].astype(np.float64)
+    n = d_pool.shape[1]
+    pair_mask = np.ones((n, n), dtype=bool)
+    np.fill_diagonal(pair_mask, False)
+    off = d_pool[:, pair_mask]
+    finite = off[np.isfinite(off)]
+    denom = float(finite.max()) + 1.0 if finite.size else 1.0
+    d_pool = d_pool / denom
+    bad = ~np.isfinite(d_pool)
+    d_pool[bad] = unreachable_sentinel
+    d_pool[:, np.arange(n), np.arange(n)] = 0.0
+    return d_pool
+
+
 def load_structure_data(cache_path: str | Path, graph_path: str | Path,
                         holdout_seed: int = 2026) -> StructureData:
     data = load_experiment_data(cache_path, holdout_seed=holdout_seed)
@@ -43,15 +62,7 @@ def load_structure_data(cache_path: str | Path, graph_path: str | Path,
     pool_index = cache["ctx"][:, 4].astype(np.int64)
     node_index = pool_nodes[pool_index]  # (414, 10)
     a_pool = adj[pool_nodes[:, :, None], pool_nodes[:, None, :]]  # (3,10,10)
-    # Graph distance within each pool, normalized per pool; diagonal zero.
-    from scipy.sparse.csgraph import shortest_path
-    full_d = shortest_path(adj, directed=False, unweighted=False)
-    d_pool = full_d[pool_nodes[:, :, None], pool_nodes[:, None, :]]
-    off = d_pool.copy()
-    off[:, np.arange(10), np.arange(10)] = np.nan
-    scale = np.nanmax(off, axis=(1, 2), keepdims=True)
-    d_pool = np.nan_to_num(d_pool / scale, nan=0.0, posinf=0.0)
-    d_pool[:, np.arange(10), np.arange(10)] = 0.0
+    d_pool = hop_distance_pools(adj, pool_nodes)
     out = StructureData(
         data=data,
         x_pool=data.z.astype(np.float64),
@@ -139,7 +150,10 @@ class MLPHead(nn.Module):
         return self.net(x).squeeze(-1)
 
     def forward(self, x, empty):
-        return self.value(x) - self.value(empty).unsqueeze(-1)
+        # x: (B,S,6), empty: (B,1,6); subtract only along the set axis
+        out = self.value(x) - self.value(empty)
+        assert out.shape == x.shape[:-1], (out.shape, x.shape[:-1])
+        return out
 
 
 class PQCHead(nn.Module):
@@ -160,7 +174,10 @@ class LatentStandardizer:
     std: np.ndarray
 
     def transform(self, x: np.ndarray) -> np.ndarray:
-        return (x - self.mean.reshape(1, 1, -1)) / self.std.reshape(1, 1, -1)
+        x = np.asarray(x, dtype=np.float64)
+        mean = self.mean if x.ndim == 2 else self.mean.reshape(1, 1, -1)
+        std = self.std if x.ndim == 2 else self.std.reshape(1, 1, -1)
+        return (x - mean) / std
 
     def empty(self, batch: int) -> np.ndarray:
         return ((np.zeros((batch, 1, self.mean.size), dtype=np.float64)

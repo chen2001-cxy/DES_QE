@@ -30,7 +30,7 @@
 | 实验二：PQC 诊断 | `experiment2/14_pqc_diagnostics.py` | 只读 CNOT 来源、失败拆解与 QK-0 接口审计 |
 | 实验二：QK-0 入口 | `experiment2/15_run_qk0.py` | 建固定索引或运行五核 smoke；默认不跑完整 QK-0 |
 | 实验二：QK-I2 完整链 | `experiment2/16_run_qk0_full.py` | 默认 dry-run；完整 QK-0 已执行一次并拒绝覆盖 |
-| 实验二：A2-1 smoke | `experiment2/17_a2_smoke.py` | seed 0、编码器/三头部三 epoch；不打开评价段 |
+| 实验二：A2-1R smoke | `experiment2/17_a2_smoke.py` | 修复形状/图距离后 seed 0 三 epoch；不打开评价段 |
 
 ## 实验一调用关系
 
