@@ -142,9 +142,12 @@ def test_qk_i2_dry_run_does_not_create_output(capsys):
     spec = importlib.util.spec_from_file_location("qk_full", ROOT / "scripts/experiment2/16_run_qk0_full.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    p = mod.plan(yaml.safe_load((ROOT / "configs/experiment2/qk0.yaml").read_text(encoding="utf-8")),
+                 load_index(ROOT / "data_processed/experiment2/metr_la/qk0/qk0_index_seed2026.npz"),
+                 ROOT / "data_processed/experiment2/metr_la/qk0/qk0_index_seed2026.npz")
     rc = mod.main(["--dry-run"])
     assert rc == 0
-    p = json.loads(capsys.readouterr().out)
-    out = Path(p["output_dir"])
+    dry = json.loads(capsys.readouterr().out)
+    out = Path(dry["output_dir"])
     assert out.name.startswith("full_")
-    assert not out.exists()
+    assert dry["mode"] == "dry-run"

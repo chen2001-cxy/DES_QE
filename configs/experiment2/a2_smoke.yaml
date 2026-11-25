@@ -1,0 +1,9 @@
+# A2-1 smoke config: seed 0, encoder 3 epochs, heads 3 epochs
+experiment: exp2_quantum_sensor_selection
+module: a2_smoke
+cache: reports/09_set_cache_full_088cac8d.npz
+graph: data_processed/metr_la_v2/adj_sym_noloop.npy
+epochs: 3
+context_batch: 8
+head_batch: 512
+output_dir: reports/experiment2/a2
