@@ -1,5 +1,5 @@
 experiment: exp2_quantum_sensor_selection
-status: closed_metr_la_pqc_no_benefit_qk0_gate_failed_a2_l1_failed
+status: route_c_c0_probe_failed_no_quantum_residual
 created: 2026-11-24
 closed: 2026-11-26
 problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
@@ -95,10 +95,10 @@ outputs:
       path: docs/experiment2/24-第二阶段综合说明.md
       sha256: 1647df89935e47d76fcded72d4ea968b1f2a9f78128ac682284b7fa339dab254
   c0:
-    status: oof_complete
+    status: probe_failed
     protocol:
       path: docs/experiment2/25-C0残差诊断协议.md
-      sha256: 4b49280af3e8650811c4af7199d13dd0b1bf2485422e6f5f34d89d790bdefc08
+      sha256: 3ee30155b8fceb1b5b00f6b8007f18959aae987415fe9fdf5ed5f938f9650190
     config:
       path: configs/experiment2/c0_residual.yaml
       sha256: d3f268aa0c5ccd46be886fc7cfdaf1822b65f627cc9c4ad240337803875bcb26
@@ -124,4 +124,13 @@ outputs:
       report:
         path: docs/experiment2/26-C0-OOF基础预测结果.md
         sha256: decc3a8dff63ab583c623104123f407944c783cd45985cb855c77c7c2aee07ce
-notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 的 3 seeds × 3 folds OOF 已完成，经典/量子残差头未训练。
+      probe:
+        summary:
+          path: reports/experiment2/c0/probe_summary.json
+          sha256: fdf09e16fec723b164ea76fe0cc7970c9db53ab16ffca3fe4d66765c72a325c8
+        directory: runs/experiment2/c0/probe
+        gate: failed
+        report:
+          path: docs/experiment2/27-C0经典残差探针结果.md
+          sha256: 9c66d5e604b874d403bab01becb5686310d19107cca88768da7770178aba5adf
+notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 的 OOF 与 Ridge/MLP 经典残差探针已完成；C0 gate 未通过，量子残差未训练。

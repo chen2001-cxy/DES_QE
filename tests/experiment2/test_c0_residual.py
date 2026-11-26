@@ -150,6 +150,15 @@ def test_staging_is_not_formal_result():
     assert not (root / "fold1.staging").exists()
 
 
+def test_c0_probe_summary_has_pairing_and_failed_gate():
+    import json
+    s = json.loads((ROOT / "reports/experiment2/c0/probe_summary.json").read_text(encoding="utf-8"))
+    assert s["primary_probe"] in ("ridge", "mlp")
+    assert s["gate"]["passed"] is False
+    assert s["evaluation_labels_used"] is False
+    assert len(s["ridge"]) == 3 and len(s["mlp"]) == 3
+
+
 def test_dry_run_does_not_claim_eval_use():
     path = ROOT / "reports/experiment2/c0/dry_run.json"
     d = json.loads(path.read_text(encoding="utf-8"))

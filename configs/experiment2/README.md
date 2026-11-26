@@ -8,7 +8,7 @@
 | `qk0.yaml` | QK-0 量子核验证配置 | 已使用；QK-1 不启动 |
 | `a2_smoke.yaml` | A2-1 最小实现 smoke | 历史检查点 |
 | `a2_formal.yaml` | A2-2 正式 48-run 训练与验证选模 | 已运行；L1 未通过 |
-| `c0_residual.yaml` | 路线 C 的 C0 残差诊断 | 9 折 OOF 已完成；残差头未训练 |
+| `c0_residual.yaml` | 路线 C 的 C0 残差诊断 | OOF、Ridge/MLP 探针完成；C0 gate 未通过 |
 
 约定：
 
