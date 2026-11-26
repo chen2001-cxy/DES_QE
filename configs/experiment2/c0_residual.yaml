@@ -34,7 +34,11 @@ base:
   fold_refit: true
   early_stopping: false
   fixed_epochs: 150
-  fold_preprocessing: fit_days_only
+  fold_preprocessing:
+    node_z_mean_std: fit_days_only
+    label_scale: fit_days_only
+    context_vector: raw_cache_z
+    prediction_fold: transform_only
 
 splits:
   train_days: [0, 1, 2, 3, 4, 5]
@@ -93,10 +97,12 @@ features:
     - degree_mean
     - k_over_3
     - time_sin
-  scaler_fit:
-    train_contexts: 216
+  residual_standardizer:
+    fit_after_all_9_oof_models: true
+    contexts: all_216_training_contexts
     domain: seen_and_nonempty
-    transform_only_for_fold_predict: true
+    validation: transform_only
+    not_used_for_oof_m6: true
   forbidden:
     - labels
     - future_window
@@ -115,7 +121,6 @@ diagnostics:
 classic_probe:
   models: [ridge, MLP]
   ridge_alphas: [0.01, 0.1, 1.0, 10.0]
-  model: MLP
   hidden: 32
   max_epochs: 150
   patience: 15

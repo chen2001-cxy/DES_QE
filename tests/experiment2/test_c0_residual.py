@@ -47,16 +47,14 @@ def test_folds_cover_days_0_to_5_without_overlap():
 def test_fold_scaler_does_not_use_predict_days():
     cache, cfg = _fixture()
     mod = _module()
-    feats = build_quantum_features(cache["z"], cache["masks"])
-    domain = mod.seen_nonempty(cache)
     f = cfg["folds"][0]
     fit, pred = mod.fold_indices(cache, f)
-    a = mod.fit_fold_scaler(feats, fit, domain)
-    perturbed = feats.copy()
+    a_mean, a_std = mod.fit_node_scaler(cache["z"], fit)
+    perturbed = cache["z"].copy()
     perturbed[pred] += 1e6
-    b = mod.fit_fold_scaler(perturbed, fit, domain)
-    assert np.array_equal(a.mean, b.mean)
-    assert np.array_equal(a.std, b.std)
+    b_mean, b_std = mod.fit_node_scaler(perturbed, fit)
+    assert np.array_equal(a_mean, b_mean)
+    assert np.array_equal(a_std, b_std)
 
 
 def test_c0_raw_features_equal_v1_builder():
@@ -82,6 +80,50 @@ def test_unseen_and_empty_residual_are_zero():
     labels2[:, ~domain] += 12345.0
     r2 = mod.residual_targets(labels2, base, domain)
     assert np.array_equal(r, r2)
+
+
+def test_oof_precheck_shape_and_empty_residual():
+    import numpy as np
+    root = ROOT / "runs/experiment2/c0/oof/seed0"
+    d = root / "fold1"
+    assert not (root / "fold1.staging").exists()
+    p = np.load(d / "predictions.npz")
+    assert p["base_raw"].shape == (72, 176)
+    assert p["residual"].shape == (72, 176)
+    assert float(abs(p["residual"][:, 0]).max()) == 0.0
+
+
+def test_oof_raw_scale_roundtrip():
+    import numpy as np
+    d = np.load(ROOT / "runs/experiment2/c0/oof/seed0/fold1/predictions.npz")
+    pre = np.load(ROOT / "runs/experiment2/c0/oof/seed0/fold1/preprocess.npz")
+    dom = d["domain"]
+    r = d["residual"][:, dom]
+    assert np.allclose(r, d["labels_raw"][:, dom] - d["base_raw"][:, dom])
+    assert float(pre["label_scale"]) > 0
+
+
+def test_resume_rejects_identity_mismatch():
+    mod = _module()
+    root = ROOT / "runs/experiment2/c0/oof"
+    stage = root / "seed99" / "fold1.staging"
+    stage.mkdir(parents=True, exist_ok=True)
+    (stage / "identity.json").write_text("{}", encoding="utf-8")
+    try:
+        mod.fit_oof(ROOT / "configs/experiment2/c0_residual.yaml", 99, "fold1", 2, True, None)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("identity mismatch must be rejected")
+    finally:
+        import shutil
+        shutil.rmtree(root / "seed99", ignore_errors=True)
+
+
+def test_staging_is_not_formal_result():
+    root = ROOT / "runs/experiment2/c0/oof/seed0"
+    assert (root / "fold1").exists()
+    assert not (root / "fold1.staging").exists()
 
 
 def test_dry_run_does_not_claim_eval_use():

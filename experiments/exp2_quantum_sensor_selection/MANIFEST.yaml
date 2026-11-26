@@ -95,15 +95,23 @@ outputs:
       path: docs/experiment2/24-第二阶段综合说明.md
       sha256: 1647df89935e47d76fcded72d4ea968b1f2a9f78128ac682284b7fa339dab254
   c0:
-    status: protocol_only_no_training
+    status: oof_precheck_complete_full_oof_not_run
     protocol:
       path: docs/experiment2/25-C0残差诊断协议.md
-      sha256: 0180c67a35006bab12bbc137759c8bfaa391eb18ef7afd0c7b2712609f8cad47
+      sha256: 56cff5960d6f85574ffd1005535d92201e5dbb5177c5649e29321bbce349eb37
     config:
       path: configs/experiment2/c0_residual.yaml
-      sha256: fc8dbfd72b05fb8c531a713ae2d5567dcbee053b1066202f261cb0be17886064
-      normalized_sha256: ee62b888c7028e03c16f770c3d620381817fb7bee3f5703d826211e19b5623cd
+      sha256: d3f268aa0c5ccd46be886fc7cfdaf1822b65f627cc9c4ad240337803875bcb26
+      normalized_sha256: 63f5da74f70c762805f2a1dbb783587c823441cbe276e176f61b85b7f1f5fd2d
     dry_run:
       path: reports/experiment2/c0/dry_run.json
-      sha256: 21589462864aafbadde25966d49d0b24e53ce822160a810d700112d80d9a8efc
-notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 当前只到 C0 协议与 OOF/诊断接口，未训练量子残差。
+      sha256: ced1a6b86d57a607ee651246478e95d332bf91df22cd74d8741dbcda72e114c6
+    precheck:
+      path: runs/experiment2/c0/oof/seed0/fold1
+      predictions_sha256: 46a0f7443a54e7a90a0ad7bbb95441cf6730ba2fc3cfb8be9cd61e2456228d3b
+      model_sha256: 60cc8fe0de1835ee504dfc3d8557a32a9aa161dfea07ed06738db7c59d072871
+      metrics_sha256: 1c902de18693eb4a0d38b5d3e87233070f7027dd0277631a222dc4e3a72d8489
+      identity_sha256: 9b57b14d4fca6f5f90b737c8bdb03af0f20923c576784f7ad86b0e40d2b52762
+    full_oof:
+      status: not_run
+notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 已完成 C0 OOF 短程预检，完整 9 折未运行，未训练量子残差。

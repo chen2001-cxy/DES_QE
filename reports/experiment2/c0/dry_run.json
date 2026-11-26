@@ -20,9 +20,9 @@
         0,
         1
       ],
-      "scaler_mean_sha256": "10f2b7846b22380fcf2d1c2f1b7d5078f05039312c5c45084931b102094301e4",
-      "scaler_std_sha256": "026328989ec1d3c933899f292e164c31afccd2bd04a789653c094e5ad89113e2",
-      "predict_feature_sha256": "01638175c019c53aebec9dbb3492d6676903147b7988480b1af55a7a9ba17d73"
+      "node_z_mean_sha256": "05549f70c0b8ef48468d380c1f4c8e0fb1ef1e890d97333ebabaa894653477c3",
+      "node_z_std_sha256": "4b2b28c737994005527f5330f15ad792a49c5a624ebe97693c2afe2b8b678f31",
+      "label_scale": 0.07905170903722618
     },
     {
       "id": "fold2",
@@ -32,9 +32,9 @@
         2,
         3
       ],
-      "scaler_mean_sha256": "79706348cf2b14767c97951364a86335212cd799f3739fa989786586ec6d3f02",
-      "scaler_std_sha256": "8756237c3490e79bbd3aa79a8a0e62ebe38433d834c86733ee15f21822adc1a9",
-      "predict_feature_sha256": "f549536fab5367b33e783deb7b8e8796c9d6d188b282b6e8def5eee0478be130"
+      "node_z_mean_sha256": "96ac70d1a901b0756c10c0b24405dfb54f71ae30fbe5a33b5c905eae70f5bad7",
+      "node_z_std_sha256": "5d17bb177febc1592fa2a2a99395128ddebfba918a91b634e149fe2a847744dc",
+      "label_scale": 0.08043531673399519
     },
     {
       "id": "fold3",
@@ -44,12 +44,14 @@
         4,
         5
       ],
-      "scaler_mean_sha256": "dcafe7a9afa89c5fecfaf1346cfdc4217e4e88b7215bdeca478b218a9da5495b",
-      "scaler_std_sha256": "42bd7401951e475b6a2039d6829554b49e0dc1cc0929cae34cb54dfed440dba8",
-      "predict_feature_sha256": "ff67939886775e34a0801e8b9d31f681900d47bfc9ad5ec0dfa4f4dfa123ef22"
+      "node_z_mean_sha256": "610dcabab782d2651e3697d5f1f62fda7c5b1a153bf75c8104634236e0c705fa",
+      "node_z_std_sha256": "e517720f4e4021d3a4a4f34a77a0c5a90f6250694e74de445e9ca50a9b5e56dc",
+      "label_scale": 0.08133014567791456
     }
   ],
   "validation_feature_sha256": "fe784dc29b595b7cddb5c9bb73c13b7b14c0bc8a8d5ed4ae5a54aec5606329f6",
+  "residual_feature_scaler_mean_sha256": "2842ab0cfe647aba30464a07150c76798bb1c1cbf17a20b4dd7644583a4dc1dc",
+  "residual_feature_scaler_std_sha256": "6d6ac9a10c2b39752dbdb81e7bf447332b4dd16d5f815b14d32f794a8a8802a0",
   "raw_feature_sha256": "97b097c892bb86e89f06df7d3b56237b363bdc2e2841e0e9d7df33454be1622b",
   "feature_shape": [
     324,
@@ -67,5 +69,5 @@
   "evaluation_labels_used": false,
   "evaluation_predictions_used": false,
   "quantum_residual_training": "blocked_until_c0_approved",
-  "config_normalized_sha256": "ee62b888c7028e03c16f770c3d620381817fb7bee3f5703d826211e19b5623cd"
+  "config_normalized_sha256": "63f5da74f70c762805f2a1dbb783587c823441cbe276e176f61b85b7f1f5fd2d"
 }
