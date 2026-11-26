@@ -57,6 +57,27 @@ def test_fold_scaler_does_not_use_predict_days():
     assert np.array_equal(a_std, b_std)
 
 
+def test_prediction_fold_labels_do_not_change_label_scale():
+    cache, cfg = _fixture()
+    mod = _module()
+    f = cfg["folds"][0]
+    _, pred = mod.fold_indices(cache, f)
+    a = mod.prepare_fold(cache, cfg, f, 0)["scale"]
+    cache2 = dict(cache)
+    cache2["labels"] = cache["labels"].copy()
+    cache2["labels"][pred] += 12345.0
+    b = mod.prepare_fold(cache2, cfg, f, 0)["scale"]
+    assert a == b
+
+
+def test_validate_fold_consumes_precheck():
+    mod = _module()
+    r = mod.validate_fold(ROOT / "configs/experiment2/c0_residual.yaml", 0, "fold1")
+    assert r["base_raw"].shape == (72, 176)
+    assert np.isfinite(r["base_raw"]).all()
+    assert float(abs(r["residual_train"][:, 0]).max()) == 0.0
+
+
 def test_c0_raw_features_equal_v1_builder():
     cache, _ = _fixture()
     mod = _module()
@@ -89,8 +110,10 @@ def test_oof_precheck_shape_and_empty_residual():
     assert not (root / "fold1.staging").exists()
     p = np.load(d / "predictions.npz")
     assert p["base_raw"].shape == (72, 176)
-    assert p["residual"].shape == (72, 176)
-    assert float(abs(p["residual"][:, 0]).max()) == 0.0
+    assert np.isfinite(p["base_raw"]).all()
+    assert p["residual_raw_all"].shape == (72, 176)
+    assert p["residual_train"].shape == (72, 176)
+    assert float(abs(p["residual_train"][:, 0]).max()) == 0.0
 
 
 def test_oof_raw_scale_roundtrip():
@@ -98,8 +121,9 @@ def test_oof_raw_scale_roundtrip():
     d = np.load(ROOT / "runs/experiment2/c0/oof/seed0/fold1/predictions.npz")
     pre = np.load(ROOT / "runs/experiment2/c0/oof/seed0/fold1/preprocess.npz")
     dom = d["domain"]
-    r = d["residual"][:, dom]
+    r = d["residual_raw_all"][:, dom]
     assert np.allclose(r, d["labels_raw"][:, dom] - d["base_raw"][:, dom])
+    assert np.array_equal(d["residual_train"][:, ~dom], np.zeros_like(d["residual_train"][:, ~dom]))
     assert float(pre["label_scale"]) > 0
 
 

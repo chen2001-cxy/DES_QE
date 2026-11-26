@@ -1,0 +1,42 @@
+{
+  "completed": true,
+  "epochs": 150,
+  "seed": 2,
+  "fold": "fold1",
+  "prediction_shape": [
+    72,
+    176
+  ],
+  "base_finite": true,
+  "seconds": 68.28866809999818,
+  "prediction_sha256": "161931ce98d32b384a106f17a46f1328525f34fa933c3e08e408c84fb620d9e2",
+  "checkpoint_sha256": "cef68d7ee73dc6eaf69bf352f04ab81cda29319cd65f635c0435a3a0b96c146a",
+  "preprocess_sha256": "49dd3b04b9340bfdcfcfc5fdf5e2cdf3b46fe06019733d9347be352a276aef04",
+  "identity_sha256": "2b81a6eede402165078817c322c3882148eac1e73d012f503624c96d435a0433",
+  "identity": {
+    "seed": 2,
+    "fold": "fold1",
+    "fit_days": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "predict_days": [
+      0,
+      1
+    ],
+    "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+    "graph_sha256": "0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928",
+    "config_normalized_sha256": "63f5da74f70c762805f2a1dbb783587c823441cbe276e176f61b85b7f1f5fd2d",
+    "code_sha256": "69cb5816734b191a65ee5a4edae898ac101920544b6905afd4b06f2d917a318a",
+    "target_epochs": 150,
+    "torch_num_threads": 1,
+    "deterministic_algorithms": true,
+    "z_mean_sha256": "05549f70c0b8ef48468d380c1f4c8e0fb1ef1e890d97333ebabaa894653477c3",
+    "z_std_sha256": "4b2b28c737994005527f5330f15ad792a49c5a624ebe97693c2afe2b8b678f31",
+    "label_scale": 0.07905170903722618,
+    "fit_contexts": 144,
+    "predict_contexts": 72
+  }
+}

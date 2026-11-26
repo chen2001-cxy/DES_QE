@@ -110,10 +110,32 @@ def _model_predict(model, data, idx):
     return full
 
 
+def build_identity(cfg_path, cfg, cache_path, data, seed, fold, epochs):
+    return {
+        "seed": int(seed), "fold": fold["id"],
+        "fit_days": fold["fit_days"], "predict_days": fold["predict_days"],
+        "cache_sha256": sha(cache_path),
+        "graph_sha256": sha(ROOT / cfg["inputs"]["graph"]["path"]),
+        "config_normalized_sha256": qe_io.sha256_file_normalized(cfg_path),
+        "code_sha256": sha(ROOT / "scripts/experiment2/23_c0_residual.py"),
+        "target_epochs": int(epochs),
+        "torch_num_threads": 1,
+        "deterministic_algorithms": True,
+        "z_mean_sha256": array_sha(data["z_mean"]),
+        "z_std_sha256": array_sha(data["z_std"]),
+        "label_scale": data["scale"],
+        "fit_contexts": int(len(data["fit"])),
+        "predict_contexts": int(len(data["pred"])),
+    }
+
+
 def fit_oof(cfg_path: Path, seed: int, fold_id: str, epochs: int, resume: bool, stop_after: int | None):
     import torch, os, shutil
     from qe.sets_model import DeepSets
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    import torch
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
     cache_path = ROOT / cfg["inputs"]["cache"]["path"]
     cache = load_cache(cache_path)
     fold = next((f for f in cfg["folds"] if f["id"] == fold_id), None)
@@ -123,20 +145,13 @@ def fit_oof(cfg_path: Path, seed: int, fold_id: str, epochs: int, resume: bool, 
     root = ROOT / cfg["outputs"]["future_run_root"] / "oof" / f"seed{seed}"
     final = root / fold_id
     stage = root / f"{fold_id}.staging"
-    identity = {
-        "seed": int(seed), "fold": fold_id,
-        "fit_days": fold["fit_days"], "predict_days": fold["predict_days"],
-        "cache_sha256": sha(cache_path), "graph_sha256": sha(ROOT / cfg["inputs"]["graph"]["path"]),
-        "code_sha256": sha(ROOT / "scripts/experiment2/23_c0_residual.py"),
-        "config_normalized_sha256": qe_io.sha256_file_normalized(cfg_path),
-        "target_epochs": int(epochs),
-        "z_mean_sha256": array_sha(data["z_mean"]), "z_std_sha256": array_sha(data["z_std"]),
-        "label_scale": data["scale"],
-        "fit_contexts": int(len(data["fit"])), "predict_contexts": int(len(data["pred"])),
-    }
+    identity = build_identity(cfg_path, cfg, cache_path, data, seed, fold, epochs)
     if final.exists():
         met = final / "metrics.json"
         if met.exists() and json.loads(met.read_text(encoding="utf-8")).get("completed"):
+            done_epochs = int(json.loads(met.read_text(encoding="utf-8"))["epochs"])
+            if done_epochs != int(epochs):
+                raise SystemExit(f"completed target mismatch: {final} has {done_epochs}, requested {epochs}")
             print(json.dumps({"status": "already_complete", "path": str(final)}, ensure_ascii=False))
             return 0
         raise SystemExit(f"incomplete final dir exists: {final}")
@@ -178,31 +193,38 @@ def fit_oof(cfg_path: Path, seed: int, fold_id: str, epochs: int, resume: bool, 
                     "identity": identity}, stage / "last.pt")
     done = stop_at >= epochs
     if done:
-        # all 176 predictions on the held-out fold contexts
-        full = np.full((len(data["pred"]), 176), np.nan)
+        # all 176 candidates, not only the 141 seen candidates
+        b = len(data["pred"])
+        all_idx = np.arange(176)
         z = data["z"][data["pred"]]
         c = data["ctx"][data["pred"]]
-        m = torch.tensor(np.repeat(data["seen"][None, :], len(data["pred"]), axis=0), dtype=torch.bool)
-        b = len(data["pred"])
-        zz = torch.tensor(np.repeat(z[:, None, :, :], s, axis=1).reshape(b * s, 10, 16), dtype=torch.float64)
-        cc = torch.tensor(np.repeat(c, s, axis=0), dtype=torch.float64)
-        mm = torch.tensor(data["masks"][data["pred"]][:, seen_idx].reshape(b * s, 10), dtype=torch.bool)
+        zz = torch.tensor(np.repeat(z[:, None, :, :], 176, axis=1).reshape(b * 176, 10, 16), dtype=torch.float64)
+        cc = torch.tensor(np.repeat(c, 176, axis=0), dtype=torch.float64)
+        mm = torch.tensor(data["masks"][data["pred"]].reshape(b * 176, 10), dtype=torch.bool)
         with torch.no_grad():
-            out = model(zz, cc, mm).numpy().reshape(b, s)
-        full[:, seen_idx] = out * data["scale"]
+            out = model(zz, cc, mm).numpy().reshape(b, 176)
+        full = out * data["scale"]
+        full[:, 0] = 0.0
+        if not np.isfinite(full).all():
+            raise SystemExit("non-finite base predictions")
         raw_labels = data["labels"][data["pred"]]
-        residual = np.zeros_like(full)
         domain = data["domain"]
-        residual[:, domain] = raw_labels[:, domain] - full[:, domain]
-        residual[:, 0] = 0.0
+        residual_raw_all = raw_labels - full
+        residual_train = residual_raw_all.copy()
+        residual_train[:, ~domain] = 0.0
+        residual_train[:, 0] = 0.0
         np.savez_compressed(stage / "predictions.npz", base_raw=full, labels_raw=raw_labels,
-                            residual=residual, contexts=data["pred"],
+                            residual_raw_all=residual_raw_all,
+                            residual_train=residual_train, contexts=data["pred"],
                             days=context_days(cache)[data["pred"]], domain=domain)
         (stage / "model.pt").write_bytes((stage / "last.pt").read_bytes())
         met = {"completed": True, "epochs": epochs, "seed": seed, "fold": fold_id,
-               "prediction_shape": list(full.shape), "seconds": __import__("time").perf_counter() - t0,
+               "prediction_shape": list(full.shape), "base_finite": bool(np.isfinite(full).all()),
+               "seconds": __import__("time").perf_counter() - t0,
                "prediction_sha256": sha(stage / "predictions.npz"),
                "checkpoint_sha256": sha(stage / "model.pt"),
+               "preprocess_sha256": sha(stage / "preprocess.npz"),
+               "identity_sha256": sha(stage / "identity.json"),
                "identity": identity}
         (stage / "metrics.json").write_text(json.dumps(met, ensure_ascii=False, indent=2), encoding="utf-8")
         if (stage / "progress.json").exists():
@@ -215,6 +237,49 @@ def fit_oof(cfg_path: Path, seed: int, fold_id: str, epochs: int, resume: bool, 
     return 0
 
 
+def validate_fold(cfg_path: Path, seed: int, fold_id: str):
+    import torch
+    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    cache_path = ROOT / cfg["inputs"]["cache"]["path"]
+    cache = load_cache(cache_path)
+    fold = next((f for f in cfg["folds"] if f["id"] == fold_id), None)
+    if fold is None:
+        raise SystemExit(f"unknown fold {fold_id}")
+    data = prepare_fold(cache, cfg, fold, seed)
+    d = ROOT / cfg["outputs"]["future_run_root"] / "oof" / f"seed{seed}" / fold_id
+    met = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
+    if not met.get("completed"):
+        raise SystemExit(f"incomplete fold: {d}")
+    expected = build_identity(cfg_path, cfg, cache_path, data, seed, fold, int(met["epochs"]))
+    if met["identity"] != expected:
+        raise SystemExit(f"fold identity mismatch: {d}")
+    for key, fname in (("prediction_sha256", "predictions.npz"),
+                       ("checkpoint_sha256", "model.pt"),
+                       ("preprocess_sha256", "preprocess.npz"),
+                       ("identity_sha256", "identity.json")):
+        if sha(d / fname) != met[key]:
+            raise SystemExit(f"{fname} sha mismatch: {d}")
+    p = np.load(d / "predictions.npz")
+    ctx = p["contexts"].astype(int)
+    if not np.array_equal(ctx, data["pred"]):
+        raise SystemExit(f"fold context order mismatch: {d}")
+    if p["base_raw"].shape != (72, 176) or p["labels_raw"].shape != (72, 176):
+        raise SystemExit(f"fold prediction shape mismatch: {d}")
+    for key in ("base_raw", "labels_raw", "residual_raw_all", "residual_train"):
+        if not np.isfinite(p[key]).all():
+            raise SystemExit(f"non-finite {key}: {d}")
+    if np.any(np.isin(ctx, np.flatnonzero(split_cache(cache["ctx"]).eval))):
+        raise SystemExit(f"evaluation context in fold: {d}")
+    if np.any(p["residual_train"][:, ~data["domain"]]):
+        raise SystemExit(f"unseen residual leaked into training: {d}")
+    if np.any(p["residual_train"][:, 0]):
+        raise SystemExit(f"empty residual not zero: {d}")
+    return {"path": str(d), "contexts": ctx, "base_raw": p["base_raw"],
+            "labels_raw": p["labels_raw"], "residual_raw_all": p["residual_raw_all"],
+            "residual_train": p["residual_train"], "domain": p["domain"],
+            "metrics": met}
+
+
 def assemble_oof(cfg_path: Path):
     import os
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
@@ -224,34 +289,51 @@ def assemble_oof(cfg_path: Path):
         raise SystemExit("OOF manifest already exists; refusing overwrite")
     seeds = [int(s) for s in cfg["oof"]["seeds"]]
     folds = [f["id"] for f in cfg["folds"]]
-    arrays = {}
-    runs = {}
+    cache = load_cache(ROOT / cfg["inputs"]["cache"]["path"])
+    train_ctx = np.flatnonzero(split_cache(cache["ctx"]).train)
+    if len(train_ctx) != 216:
+        raise SystemExit("training context count mismatch")
+    arrays, runs = {}, {}
     for seed in seeds:
         base = np.full((216, 176), np.nan)
         labels = np.full((216, 176), np.nan)
-        residual = np.full((216, 176), np.nan)
+        residual_raw_all = np.full((216, 176), np.nan)
+        residual_train = np.full((216, 176), np.nan)
         seen_ctx = []
         for fold in folds:
-            d = out / f"seed{seed}" / fold
-            met = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
-            if not met.get("completed"):
-                raise SystemExit(f"incomplete fold: {d}")
-            p = np.load(d / "predictions.npz")
-            ctx = p["contexts"].astype(int)
+            r = validate_fold(cfg_path, seed, fold)
+            ctx = r["contexts"]
             if len(set(ctx.tolist())) != len(ctx) or np.any(np.isin(ctx, seen_ctx)):
-                raise SystemExit(f"context overlap in {d}")
-            base[ctx] = p["base_raw"]; labels[ctx] = p["labels_raw"]; residual[ctx] = p["residual"]
+                raise SystemExit(f"context overlap: seed{seed}/{fold}")
+            rows = np.searchsorted(train_ctx, ctx)
+            if np.any(rows >= len(train_ctx)) or not np.array_equal(train_ctx[rows], ctx):
+                raise SystemExit(f"context not in training split: seed{seed}/{fold}")
+            base[rows] = r["base_raw"]; labels[rows] = r["labels_raw"]
+            residual_raw_all[rows] = r["residual_raw_all"]
+            residual_train[rows] = r["residual_train"]
             seen_ctx.extend(ctx.tolist())
-            runs[f"seed{seed}/{fold}"] = {"metrics_sha256": sha(d / "metrics.json"),
-                                          "predictions_sha256": sha(d / "predictions.npz")}
-        if len(seen_ctx) != 216 or not np.array_equal(np.sort(seen_ctx), np.arange(216)):
+            runs[f"seed{seed}/{fold}"] = {
+                "metrics_sha256": sha(ROOT / r["path"] / "metrics.json"),
+                "predictions_sha256": sha(ROOT / r["path"] / "predictions.npz"),
+                "checkpoint_sha256": sha(ROOT / r["path"] / "model.pt"),
+                "preprocess_sha256": sha(ROOT / r["path"] / "preprocess.npz"),
+                "identity_sha256": sha(ROOT / r["path"] / "identity.json"),
+            }
+        if len(seen_ctx) != 216 or not np.array_equal(np.sort(seen_ctx), np.sort(train_ctx)):
             raise SystemExit(f"OOF coverage failure for seed {seed}")
-        if np.isnan(base).any() or np.isnan(residual).any():
-            raise SystemExit(f"OOF NaN for seed {seed}")
-        arrays[f"seed{seed}"] = {"base_raw": base, "labels_raw": labels, "residual": residual}
+        for name, a in (("base_raw", base), ("labels_raw", labels),
+                        ("residual_raw_all", residual_raw_all),
+                        ("residual_train", residual_train)):
+            if not np.isfinite(a).all():
+                raise SystemExit(f"OOF non-finite {name} seed {seed}")
+        arrays[f"seed{seed}"] = {"base_raw": base, "labels_raw": labels,
+                                 "residual_raw_all": residual_raw_all,
+                                 "residual_train": residual_train}
     out.mkdir(parents=True, exist_ok=True)
-    for seed, a in arrays.items():
-        np.savez_compressed(out / f"oof_{seed}.npz", **a)
+    for seed_key, a in arrays.items():
+        tmp = out / f"oof_{seed_key}.tmp.npz"
+        np.savez_compressed(tmp, **a)
+        os.replace(tmp, out / f"oof_{seed_key}.npz")
     manifest = {"status": "oof_complete", "cache_sha256": sha(ROOT / cfg["inputs"]["cache"]["path"]),
                 "graph_sha256": sha(ROOT / cfg["inputs"]["graph"]["path"]),
                 "config_normalized_sha256": qe_io.sha256_file_normalized(cfg_path),
@@ -268,9 +350,10 @@ def assemble_oof(cfg_path: Path):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/experiment2/c0_residual.yaml")
-    ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--fit-oof", action="store_true")
-    ap.add_argument("--assemble-oof", action="store_true")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--fit-oof", action="store_true")
+    mode.add_argument("--assemble-oof", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--fold", default="fold1")
     ap.add_argument("--epochs", type=int, default=150)
@@ -281,8 +364,6 @@ def main() -> int:
         return fit_oof(ROOT / args.config, args.seed, args.fold, args.epochs, args.resume, args.stop_after)
     if args.assemble_oof:
         return assemble_oof(ROOT / args.config)
-    if not args.dry_run:
-        raise SystemExit("use --dry-run or --fit-oof")
     cfg = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
     cache_path = ROOT / cfg["inputs"]["cache"]["path"]
     graph = ROOT / cfg["inputs"]["graph"]["path"]

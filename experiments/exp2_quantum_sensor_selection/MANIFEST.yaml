@@ -95,10 +95,10 @@ outputs:
       path: docs/experiment2/24-第二阶段综合说明.md
       sha256: 1647df89935e47d76fcded72d4ea968b1f2a9f78128ac682284b7fa339dab254
   c0:
-    status: oof_precheck_complete_full_oof_not_run
+    status: oof_complete
     protocol:
       path: docs/experiment2/25-C0残差诊断协议.md
-      sha256: 56cff5960d6f85574ffd1005535d92201e5dbb5177c5649e29321bbce349eb37
+      sha256: 4b49280af3e8650811c4af7199d13dd0b1bf2485422e6f5f34d89d790bdefc08
     config:
       path: configs/experiment2/c0_residual.yaml
       sha256: d3f268aa0c5ccd46be886fc7cfdaf1822b65f627cc9c4ad240337803875bcb26
@@ -106,12 +106,22 @@ outputs:
     dry_run:
       path: reports/experiment2/c0/dry_run.json
       sha256: ced1a6b86d57a607ee651246478e95d332bf91df22cd74d8741dbcda72e114c6
-    precheck:
-      path: runs/experiment2/c0/oof/seed0/fold1
-      predictions_sha256: 46a0f7443a54e7a90a0ad7bbb95441cf6730ba2fc3cfb8be9cd61e2456228d3b
-      model_sha256: 60cc8fe0de1835ee504dfc3d8557a32a9aa161dfea07ed06738db7c59d072871
-      metrics_sha256: 1c902de18693eb4a0d38b5d3e87233070f7027dd0277631a222dc4e3a72d8489
-      identity_sha256: 9b57b14d4fca6f5f90b737c8bdb03af0f20923c576784f7ad86b0e40d2b52762
     full_oof:
-      status: not_run
-notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 已完成 C0 OOF 短程预检，完整 9 折未运行，未训练量子残差。
+      status: complete
+      manifest:
+        path: runs/experiment2/c0/oof/oof_manifest.json
+        sha256: d04b95de7b9af66894321801910585ca03860d6abf0a035dfb359a7346cfb25e
+      seeds:
+        seed0:
+          path: runs/experiment2/c0/oof/oof_seed0.npz
+          sha256: 2c6552a0477da2ee5948a59459dd99df68f86ea7a3dc9f2f9f8e011229480a04
+        seed1:
+          path: runs/experiment2/c0/oof/oof_seed1.npz
+          sha256: 183ff1b25f54a9400da6dd3cebf062742fdd9ce59f091e63fd8c276ee0601100
+        seed2:
+          path: runs/experiment2/c0/oof/oof_seed2.npz
+          sha256: 09c6502e5a59a9aa28eb13d81606a546ec55556a35be25865c62aa90e42a806e
+      report:
+        path: docs/experiment2/26-C0-OOF基础预测结果.md
+        sha256: decc3a8dff63ab583c623104123f407944c783cd45985cb855c77c7c2aee07ce
+notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 的 3 seeds × 3 folds OOF 已完成，经典/量子残差头未训练。
