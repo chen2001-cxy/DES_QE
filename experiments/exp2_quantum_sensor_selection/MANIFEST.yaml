@@ -93,7 +93,7 @@ outputs:
       sha256: d7c677ce36345f3bc6c64134ab60d5210acd45c76c78bd987cc9254c908e3be8
     comprehensive_report:
       path: docs/experiment2/24-第二阶段综合说明.md
-      sha256: 1647df89935e47d76fcded72d4ea968b1f2a9f78128ac682284b7fa339dab254
+      sha256: 659efa84c87b57e7c60720eca95b4016b329cf4b5a56782c1a8f62fe5a7d2a8e
   c0:
     status: probe_failed
     protocol:
@@ -127,10 +127,10 @@ outputs:
       probe:
         summary:
           path: reports/experiment2/c0/probe_summary.json
-          sha256: fdf09e16fec723b164ea76fe0cc7970c9db53ab16ffca3fe4d66765c72a325c8
+          sha256: 672bc1dc1aa0269161aee677586fefbec44d2fec1890c88fe1dd50aeb1b1e8d0
         directory: runs/experiment2/c0/probe
         gate: failed
         report:
           path: docs/experiment2/27-C0经典残差探针结果.md
-          sha256: 9c66d5e604b874d403bab01becb5686310d19107cca88768da7770178aba5adf
+          sha256: c866aeb35729bf7836a91973f3ec407eed4cae8d3047ff1ad6b10fa34a2811c4
 notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 的 OOF 与 Ridge/MLP 经典残差探针已完成；C0 gate 未通过，量子残差未训练。

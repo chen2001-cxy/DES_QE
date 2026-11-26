@@ -60,6 +60,8 @@ def val_metrics(pred, labels, data, val_idx, domain):
                        "mae": float(np.mean(np.abs(pred[:, idx] - labels[:, idx])))}
     out["mean_regret"] = float(np.mean([out[str(k)]["regret"] for k in (1, 2, 3)]))
     out["mae"] = float(np.mean(np.abs(pred - labels)))
+    seen = np.unique(np.concatenate([data.domains[k]["seen"] for k in (1, 2, 3)]))
+    out["seen_mae"] = float(np.mean(np.abs(pred[:, seen] - labels[:, seen])))
     return out
 
 
@@ -164,7 +166,7 @@ def main():
         opt = torch.optim.Adam(model.parameters(), lr=1e-3)
         X = Xtr[:, domain].reshape(-1, 6)
         y = residuals[seed][:, domain].reshape(-1)
-        best = None; best_reg = float("inf"); best_mae = float("inf"); stale = 0
+        best = None; best_reg = float("inf"); best_mae = float("inf"); stale = 0; sticky_epoch = 0
         for epoch in range(150):
             model.train()
             order = np.random.default_rng(seed * 1000 + epoch).permutation(len(X))
@@ -179,9 +181,9 @@ def main():
                 res = model(torch.tensor(Xva[:, domain].reshape(-1, 6), dtype=torch.float64)).numpy().reshape(len(val_idx), -1)
             pred_res = np.zeros((len(val_idx), 176)); pred_res[:, domain] = res
             met = eval_pred(base_val[seed], pred_res, labels, data, days)["probe"]
-            if met["mean_regret"] < best_reg - 1e-6 or (abs(met["mean_regret"] - best_reg) <= 1e-6 and met["mae"] < best_mae):
+            if met["mean_regret"] < best_reg - 1e-6 or (abs(met["mean_regret"] - best_reg) <= 1e-6 and met["seen_mae"] < best_mae):
                 best = {k: v.detach().clone() for k, v in model.state_dict().items()}
-                best_reg = met["mean_regret"]; best_mae = met["mae"]; stale = 0
+                best_reg = met["mean_regret"]; best_mae = met["seen_mae"]; sticky_epoch = epoch; stale = 0
             else:
                 stale += 1
                 if stale >= 15:
@@ -193,7 +195,7 @@ def main():
         pred_res = np.zeros((len(val_idx), 176)); pred_res[:, domain] = res
         mlp_by_seed[seed] = eval_pred(base_val[seed], pred_res, labels, data, days)
         mlp_by_seed[seed]["epochs_ran"] = epoch + 1
-        mlp_by_seed[seed]["best_epoch"] = best_reg
+        mlp_by_seed[seed]["best_epoch"] = int(sticky_epoch)
         mlp_by_seed[seed]["_pred"] = pred_res
         mlp_by_seed[seed]["_state"] = best
     # select best probe family by three-seed mean probe regret
