@@ -122,6 +122,7 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, ident
         enc.load_state_dict(payload["encoder"]); aux.load_state_dict(payload["aux"])
         opt.load_state_dict(payload["opt"]); start = payload["epoch"] + 1
         history = payload["history"]
+        stale = payload.get("stale", 0)
         best = torch.load(outdir / "best.pt", weights_only=False)["best"] if (outdir / "best.pt").exists() else None
     seen = sd.data.seen
     train = np.flatnonzero(sd.data.split.train)
@@ -130,7 +131,8 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, ident
     t0 = time.perf_counter()
     patience = int(cfg["encoder"].get("early_stopping_patience", 10**9))
     min_delta = float(cfg["encoder"].get("early_stopping_min_delta", 0.0))
-    stale = 0
+    if 'stale' not in locals():
+        stale = 0
     for epoch in range(start, start + epochs):
         rng = np.random.default_rng(seed * 1000 + epoch)
         order = rng.permutation(train)
@@ -156,17 +158,20 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, ident
             stale = 0
             save_ckpt(outdir / "best.pt", {"encoder": enc.state_dict(), "aux": aux.state_dict(),
                                            "opt": opt.state_dict(), "epoch": epoch,
-                                           "history": history, "best": best})
+                                           "history": history, "best": best, "stale": stale})
         else:
             stale += 1
         save_ckpt(ckpt, {"encoder": enc.state_dict(), "aux": aux.state_dict(),
                          "opt": opt.state_dict(), "epoch": epoch,
-                         "history": history, "best": best})
+                         "history": history, "best": best, "stale": stale})
         if stale >= patience:
+            stop_reason = "patience"
             break
-    done = history[-1]["epoch"] + 1 >= int(target_epochs)
+    else:
+        stop_reason = "max_epochs"
+    done = stop_reason == "patience" or history[-1]["epoch"] + 1 >= int(target_epochs)
     save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
-                                        "completed": done,
+                                        "completed": done, "stop_reason": stop_reason,
                                         "history": history, "best": best,
                                         "seconds": time.perf_counter() - t0})
     return {"encoder": enc, "aux": aux, "history": history, "best": best,
@@ -199,6 +204,7 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
         payload = torch.load(ckpt, weights_only=False)
         model.load_state_dict(payload["model"]); opt.load_state_dict(payload["opt"])
         start = payload["epoch"] + 1; history = payload["history"]
+        stale = payload.get("stale", 0)
         best = torch.load(outdir / "best.pt", weights_only=False)["best"] if (outdir / "best.pt").exists() else None
     n = x_train.shape[0] * x_train.shape[1]
     xf = x_train.reshape(n, 6).numpy(); yf = y_train.reshape(-1).numpy()
@@ -209,7 +215,8 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
     t0 = time.perf_counter()
     patience = int(cfg["heads"].get("early_stopping_patience", 10**9))
     min_delta = float(cfg["heads"].get("early_stopping_min_delta", 0.0))
-    stale = 0
+    if 'stale' not in locals():
+        stale = 0
     for epoch in range(start, start + epochs):
         order = np.random.default_rng(seed * 1000 + epoch).permutation(n)
         for j in range(0, n, 512):
@@ -239,12 +246,15 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
         else:
             stale += 1
         save_ckpt(ckpt, {"model": model.state_dict(), "opt": opt.state_dict(),
-                         "epoch": epoch, "history": history, "best": best})
+                         "epoch": epoch, "history": history, "best": best, "stale": stale})
         if stale >= patience:
+            stop_reason = "patience"
             break
-    done = history[-1]["epoch"] + 1 >= int(target_epochs)
+    else:
+        stop_reason = "max_epochs"
+    done = stop_reason == "patience" or history[-1]["epoch"] + 1 >= int(target_epochs)
     save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
-                                        "completed": done,
+                                        "completed": done, "stop_reason": stop_reason,
                                         "history": history, "best": best,
                                         "seconds": time.perf_counter() - t0})
     return model, history, best
