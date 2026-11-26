@@ -37,9 +37,19 @@ def batch(sd, contexts, seen):
             torch.tensor(sd.labels[contexts][:, seen], dtype=torch.float64))
 
 
+def seen_index(data) -> np.ndarray:
+    idx = np.zeros(pred_width := 176, dtype=bool)
+    for k in (1, 2, 3):
+        idx[data.domains[k]["seen"]] = True
+    return idx
+
+
 def regret_metrics(pred, labels, data):
+    seen = seen_index(data)
     regs = [per_context_regret(pred, labels, data.domains[k]["seen"]) for k in (1, 2, 3)]
-    return {"regret": float(np.mean(regs)), "mae": float(np.mean(np.abs(pred - labels)))}
+    # Selection MAE is also restricted to seen combinations.
+    return {"regret": float(np.mean(regs)),
+            "mae": float(np.mean(np.abs(pred[:, seen] - labels[:, seen])))}
 
 
 def save_ckpt(path: Path, payload):
@@ -54,7 +64,50 @@ def save_json(path: Path, payload):
     tmp.replace(path)
 
 
-def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False):
+def identity_of(cfg, kind, seed, lr, init_scale=None, extra=None):
+    from qe import io as qe_io
+    payload = {
+        "kind": kind, "seed": int(seed), "lr": float(lr),
+        "init_scale": None if init_scale is None else float(init_scale),
+        "cache_sha256": sha(ROOT / cfg["data"]["cache"]),
+        "graph_sha256": sha(ROOT / cfg["data"]["graph"]),
+        "config_sha256": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest(),
+        "extra": extra or {},
+    }
+    return payload
+
+
+def prepare_run(outdir: Path, identity: dict, resume: bool) -> bool:
+    """Return True if this run is already complete."""
+    idpath = outdir / "identity.json"
+    metpath = outdir / "metrics.json"
+    if outdir.exists():
+        if not resume:
+            raise SystemExit(f"refusing existing run without --resume: {outdir}")
+        if not idpath.exists():
+            raise SystemExit(f"existing run has no identity: {outdir}")
+        if json.loads(idpath.read_text(encoding="utf-8")) != identity:
+            raise SystemExit(f"run identity mismatch: {outdir}")
+        if metpath.exists() and json.loads(metpath.read_text(encoding="utf-8")).get("completed"):
+            return True
+        return False
+    outdir.mkdir(parents=True)
+    save_json(idpath, identity)
+    return False
+
+
+def load_encoder_best(outdir: Path):
+    payload = torch.load(outdir / "best.pt", weights_only=False)
+    enc = StructureEncoder().double(); enc.load_state_dict(payload["encoder"])
+    enc.eval().requires_grad_(False)
+    return enc, payload
+
+
+def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, identity=None, target_epochs=3):
+    if identity is not None and prepare_run(outdir, identity, resume):
+        enc, payload = load_encoder_best(outdir)
+        return {"encoder": enc, "aux": None, "history": payload["history"],
+                "best": payload["best"], "seconds": 0.0}
     outdir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(seed); np.random.seed(seed)
     enc = StructureEncoder().double()
@@ -75,6 +128,9 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False):
     val = np.flatnonzero(sd.data.split.val)
     allmask = np.ones_like(seen)
     t0 = time.perf_counter()
+    patience = int(cfg["encoder"].get("early_stopping_patience", 10**9))
+    min_delta = float(cfg["encoder"].get("early_stopping_min_delta", 0.0))
+    stale = 0
     for epoch in range(start, start + epochs):
         rng = np.random.default_rng(seed * 1000 + epoch)
         order = rng.permutation(train)
@@ -92,15 +148,25 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False):
             pred = aux(z, z0[:, :1, :])
             met = regret_metrics(pred.numpy(), y.numpy(), sd.data)
         history.append({"epoch": epoch, **met})
-        if best is None or met["regret"] < best["regret"]:
+        improved = best is None or met["regret"] < best["regret"] - min_delta
+        if not improved and best is not None and abs(met["regret"] - best["regret"]) <= min_delta:
+            improved = met["mae"] < best["mae"]
+        if improved:
             best = {"epoch": epoch, **met}
+            stale = 0
             save_ckpt(outdir / "best.pt", {"encoder": enc.state_dict(), "aux": aux.state_dict(),
                                            "opt": opt.state_dict(), "epoch": epoch,
                                            "history": history, "best": best})
+        else:
+            stale += 1
         save_ckpt(ckpt, {"encoder": enc.state_dict(), "aux": aux.state_dict(),
                          "opt": opt.state_dict(), "epoch": epoch,
                          "history": history, "best": best})
-    save_json(outdir / "metrics.json", {"completed_epochs": start + epochs,
+        if stale >= patience:
+            break
+    done = history[-1]["epoch"] + 1 >= int(target_epochs)
+    save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
+                                        "completed": done,
                                         "history": history, "best": best,
                                         "seconds": time.perf_counter() - t0})
     return {"encoder": enc, "aux": aux, "history": history, "best": best,
@@ -120,7 +186,9 @@ def encode(sd, enc, contexts, seen):
 
 
 def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
-                       seed, epochs, outdir, resume=False, lr=1e-3):
+                       seed, epochs, outdir, resume=False, lr=1e-3, identity=None, target_epochs=3):
+    if identity is not None and prepare_run(outdir, identity, resume):
+        return model, [], {"completed": True}
     outdir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(seed)
     opt = torch.optim.Adam(model.parameters(), lr=float(lr), betas=tuple(cfg["optimizer"]["betas"]),
@@ -139,6 +207,9 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
     xvf = x_val.reshape(tv, 6); yvf = y_val.reshape(tv)
     ev = empty[0].reshape(1, 6).repeat(tv, 1)
     t0 = time.perf_counter()
+    patience = int(cfg["heads"].get("early_stopping_patience", 10**9))
+    min_delta = float(cfg["heads"].get("early_stopping_min_delta", 0.0))
+    stale = 0
     for epoch in range(start, start + epochs):
         order = np.random.default_rng(seed * 1000 + epoch).permutation(n)
         for j in range(0, n, 512):
@@ -157,22 +228,114 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
             met = regret_metrics(pred.numpy().reshape(x_val.shape[0], -1),
                                  y_val.numpy(), sd.data)
         history.append({"epoch": epoch, **met})
-        if best is None or met["regret"] < best["regret"]:
+        improved = best is None or met["regret"] < best["regret"] - min_delta
+        if not improved and best is not None and abs(met["regret"] - best["regret"]) <= min_delta:
+            improved = met["mae"] < best["mae"]
+        if improved:
             best = {"epoch": epoch, **met}
+            stale = 0
             save_ckpt(outdir / "best.pt", {"model": model.state_dict(), "opt": opt.state_dict(),
                                            "epoch": epoch, "history": history, "best": best})
+        else:
+            stale += 1
         save_ckpt(ckpt, {"model": model.state_dict(), "opt": opt.state_dict(),
                          "epoch": epoch, "history": history, "best": best})
-    save_json(outdir / "metrics.json", {"completed_epochs": start + epochs,
+        if stale >= patience:
+            break
+    done = history[-1]["epoch"] + 1 >= int(target_epochs)
+    save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
+                                        "completed": done,
                                         "history": history, "best": best,
                                         "seconds": time.perf_counter() - t0})
     return model, history, best
 
 
+def _make_rep(sd, out, best_enc):
+    seen = sd.data.seen
+    train = np.flatnonzero(sd.data.split.train)
+    val = np.flatnonzero(sd.data.split.val)
+    ztr, z0tr, ytr = encode(sd, best_enc, train, seen)
+    zva, z0va, yva = encode(sd, best_enc, val, np.ones_like(seen))
+    nonempty = torch.tensor(sd.masks[train][:, seen].sum(axis=2) > 0)
+    scaler = fit_latent_standardizer(ztr.numpy(), nonempty.numpy())
+    ztr_s = torch.tensor(scaler.transform(ztr.numpy()), dtype=torch.float64)
+    zva_s = torch.tensor(scaler.transform(zva.numpy()), dtype=torch.float64)
+    empty = torch.tensor(scaler.empty(1), dtype=torch.float64)
+    return ztr_s, ytr, zva_s, yva, empty, ztr_s, scaler
+
+
+def _pair_models(cfg, out):
+    pair = {"E-PQC-C": PQCHead(ring=True, init_scale=0.005).double(),
+            "E-PQC-0": PQCHead(ring=False, init_scale=0.005).double()}
+    pair["E-PQC-0"].load_state_dict(pair["E-PQC-C"].state_dict())
+    return pair
+
+
+def start(cfg, sd):
+    out = ROOT / "reports/experiment2/a2/chain_pilot"
+    if out.exists():
+        raise SystemExit(f"refusing to overwrite {out}; use --pilot-resume")
+    out.mkdir(parents=True)
+    eid = identity_of(cfg, "encoder", 0, 5e-4)
+    train_encoder_segment(sd, cfg, 5e-4, 0, 2, out / "encoder", resume=False, identity=eid, target_epochs=3)
+    save_json(out / "stage.json", {"stage": "start", "completed": False})
+    print(json.dumps({"stage": "start", "out": str(out)}, ensure_ascii=False, indent=2))
+
+
+def resume(cfg, sd):
+    out = ROOT / "reports/experiment2/a2/chain_pilot"
+    if not out.exists():
+        raise SystemExit("pilot start output missing")
+    eid = identity_of(cfg, "encoder", 0, 5e-4)
+    train_encoder_segment(sd, cfg, 5e-4, 0, 1, out / "encoder", resume=True, identity=eid, target_epochs=3)
+    best_enc, _ = load_encoder_best(out / "encoder")
+    ztr_s, ytr, zva_s, yva, empty, _, scaler = _make_rep(sd, out, best_enc)
+    np.savez_compressed(out / "representation.npz",
+                        train=ztr_s.numpy(), y_train=ytr.numpy(),
+                        val=zva_s.numpy(), y_val=yva.numpy(),
+                        empty=empty.numpy(), mean=scaler.mean, std=scaler.std)
+    pair = _pair_models(cfg, out)
+    for arm, model in pair.items():
+        pid = identity_of(cfg, arm, 0, 5e-4, init_scale=0.005)
+        train_head_segment(sd, cfg, model, ztr_s, ytr, empty, zva_s, yva,
+                           0, 2, out / arm, resume=False, lr=5e-4, identity=pid, target_epochs=3)
+    save_json(out / "stage.json", {"stage": "resume", "completed": False})
+    print(json.dumps({"stage": "resume", "out": str(out)}, ensure_ascii=False, indent=2))
+
+
+def pair_resume(cfg, sd):
+    out = ROOT / "reports/experiment2/a2/chain_pilot"
+    data = np.load(out / "representation.npz")
+    ztr_s = torch.tensor(data["train"], dtype=torch.float64)
+    ytr = torch.tensor(data["y_train"], dtype=torch.float64)
+    zva_s = torch.tensor(data["val"], dtype=torch.float64)
+    yva = torch.tensor(data["y_val"], dtype=torch.float64)
+    empty = torch.tensor(data["empty"], dtype=torch.float64)
+    pair = _pair_models(cfg, out)
+    for arm, model in pair.items():
+        pid = identity_of(cfg, arm, 0, 5e-4, init_scale=0.005)
+        train_head_segment(sd, cfg, model, ztr_s, ytr, empty, zva_s, yva,
+                           0, 1, out / arm, resume=True, lr=5e-4, identity=pid, target_epochs=3)
+    report = {
+        "status": "cross_process_resume_pilot_no_eval",
+        "encoder": {"best": torch.load(out / "encoder/best.pt", weights_only=False)["best"],
+                    "checkpoint_sha256": sha(out / "encoder/best.pt")},
+        "representation": {"shape": list(ztr_s.shape), "hash": array_sha256(ztr_s.numpy())},
+        "pair": {"checkpoints": {arm: sha(out / arm / "best.pt") for arm in pair}},
+        "eval_used": False,
+    }
+    save_json(out / "pilot.json", report)
+    save_json(out / "stage.json", {"stage": "pair_resume", "completed": True})
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/experiment2/a2_formal.yaml")
-    ap.add_argument("--pilot", action="store_true")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--pilot-start", action="store_true")
+    mode.add_argument("--pilot-resume", action="store_true")
+    mode.add_argument("--pilot-pair-resume", action="store_true")
     args = ap.parse_args(argv)
     cfg = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
     if cfg["data"]["evaluation_closed"] is not True:
@@ -180,50 +343,12 @@ def main(argv=None) -> int:
     torch.set_num_threads(int(cfg["runtime"]["torch_num_threads"]))
     torch.use_deterministic_algorithms(True)
     sd = load_structure_data(ROOT / cfg["data"]["cache"], ROOT / cfg["data"]["graph"])
-    if not args.pilot:
-        raise SystemExit("only --pilot is enabled in the resumable chain pilot")
-    out = ROOT / "reports/experiment2/a2/chain_pilot"
-    if out.exists():
-        raise SystemExit(f"refusing to overwrite {out}")
-    out.mkdir(parents=True)
-    seen = sd.data.seen
-    train = np.flatnonzero(sd.data.split.train)
-    val = np.flatnonzero(sd.data.split.val)
-    enc = train_encoder_segment(sd, cfg, 5e-4, 0, 2, out / "encoder", resume=False)
-    enc2 = train_encoder_segment(sd, cfg, 5e-4, 0, 1, out / "encoder", resume=True)
-    ztr, z0tr, ytr = encode(sd, enc2["encoder"], train, seen)
-    zva, z0va, yva = encode(sd, enc2["encoder"], val, np.ones_like(seen))
-    nonempty = torch.tensor(sd.masks[train][:, seen].sum(axis=2) > 0)
-    scaler = fit_latent_standardizer(ztr.numpy(), nonempty.numpy())
-    ztr_s = torch.tensor(scaler.transform(ztr.numpy()), dtype=torch.float64)
-    zva_s = torch.tensor(scaler.transform(zva.numpy()), dtype=torch.float64)
-    empty = torch.tensor(scaler.empty(1), dtype=torch.float64)
-    pair = {}
-    for arm, ring in (("E-PQC-C", True), ("E-PQC-0", False)):
-        pair[arm] = PQCHead(ring=ring, init_scale=0.005).double()
-    pair["E-PQC-0"].load_state_dict(pair["E-PQC-C"].state_dict())
-    def state_hash(model):
-        state = model.state_dict()
-        return hashlib.sha256(state["model.weights"].detach().numpy().tobytes()
-                              + state["model.w_q"].detach().numpy().tobytes()).hexdigest()
-    init_hashes = {k: state_hash(v) for k, v in pair.items()}
-    for arm, model in pair.items():
-        train_head_segment(sd, cfg, model, ztr_s, ytr, empty, zva_s, yva,
-                           0, 2, out / arm, resume=False)
-        train_head_segment(sd, cfg, model, ztr_s, ytr, empty, zva_s, yva,
-                           0, 1, out / arm, resume=True)
-    report = {
-        "status": "resumable_chain_pilot_no_eval",
-        "encoder": {"best": enc2["best"], "completed_epochs": 3,
-                    "checkpoint": str(out / "encoder/best.pt"),
-                    "checkpoint_sha256": sha(out / "encoder/best.pt")},
-        "representation": {"shape": list(ztr_s.shape), "hash": array_sha256(ztr_s.numpy())},
-        "pair": {"initial_parameter_hashes": init_hashes,
-                 "checkpoints": {k: sha(out / k / "best.pt") for k in pair}},
-        "eval_used": False,
-    }
-    save_json(out / "pilot.json", report)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.pilot_start:
+        start(cfg, sd)
+    elif args.pilot_resume:
+        resume(cfg, sd)
+    else:
+        pair_resume(cfg, sd)
     return 0
 
 
