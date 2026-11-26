@@ -98,12 +98,12 @@ outputs:
     status: protocol_only_no_training
     protocol:
       path: docs/experiment2/25-C0残差诊断协议.md
-      sha256: 9ed724eab23fffcc494f0524c52c841dfd446b2f516993b34f64eac58544a620
+      sha256: 0180c67a35006bab12bbc137759c8bfaa391eb18ef7afd0c7b2712609f8cad47
     config:
       path: configs/experiment2/c0_residual.yaml
-      sha256: b21c2126909d0780164b8edeacabbea62b096b399acca5a243925b47e6b51ab0
-      normalized_sha256: 70897b677a1dc38b2426de8870ea29dc084cb186c130bf2824f31b3c8ff7fd9f
+      sha256: fc8dbfd72b05fb8c531a713ae2d5567dcbee053b1066202f261cb0be17886064
+      normalized_sha256: ee62b888c7028e03c16f770c3d620381817fb7bee3f5703d826211e19b5623cd
     dry_run:
       path: reports/experiment2/c0/dry_run.json
-      sha256: 2ef6c170d8f83fd5904664500335007192ed603531299cf1d6af87e0ea8d2692
+      sha256: 21589462864aafbadde25966d49d0b24e53ce822160a810d700112d80d9a8efc
 notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环；路线 C 当前只到 C0 协议与 OOF/诊断接口，未训练量子残差。

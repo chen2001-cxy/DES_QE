@@ -1,5 +1,5 @@
 {
-  "status": "c0_protocol_dry_run_no_training_no_eval",
+  "status": "c0_protocol_dry_run_no_training",
   "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
   "graph_sha256": "0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928",
   "m6_manifest_sha256": "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f",
@@ -10,38 +10,62 @@
     "validation": 108,
     "evaluation": 90
   },
+  "seen_nonempty_candidates": 140,
   "folds": [
     {
       "id": "fold1",
       "fit_contexts": 144,
-      "predict_contexts": 72
+      "predict_contexts": 72,
+      "predict_days": [
+        0,
+        1
+      ],
+      "scaler_mean_sha256": "10f2b7846b22380fcf2d1c2f1b7d5078f05039312c5c45084931b102094301e4",
+      "scaler_std_sha256": "026328989ec1d3c933899f292e164c31afccd2bd04a789653c094e5ad89113e2",
+      "predict_feature_sha256": "01638175c019c53aebec9dbb3492d6676903147b7988480b1af55a7a9ba17d73"
     },
     {
       "id": "fold2",
       "fit_contexts": 144,
-      "predict_contexts": 72
+      "predict_contexts": 72,
+      "predict_days": [
+        2,
+        3
+      ],
+      "scaler_mean_sha256": "79706348cf2b14767c97951364a86335212cd799f3739fa989786586ec6d3f02",
+      "scaler_std_sha256": "8756237c3490e79bbd3aa79a8a0e62ebe38433d834c86733ee15f21822adc1a9",
+      "predict_feature_sha256": "f549536fab5367b33e783deb7b8e8796c9d6d188b282b6e8def5eee0478be130"
     },
     {
       "id": "fold3",
       "fit_contexts": 144,
-      "predict_contexts": 72
+      "predict_contexts": 72,
+      "predict_days": [
+        4,
+        5
+      ],
+      "scaler_mean_sha256": "dcafe7a9afa89c5fecfaf1346cfdc4217e4e88b7215bdeca478b218a9da5495b",
+      "scaler_std_sha256": "42bd7401951e475b6a2039d6829554b49e0dc1cc0929cae34cb54dfed440dba8",
+      "predict_feature_sha256": "ff67939886775e34a0801e8b9d31f681900d47bfc9ad5ec0dfa4f4dfa123ef22"
     }
   ],
+  "validation_feature_sha256": "fe784dc29b595b7cddb5c9bb73c13b7b14c0bc8a8d5ed4ae5a54aec5606329f6",
+  "raw_feature_sha256": "97b097c892bb86e89f06df7d3b56237b363bdc2e2841e0e9d7df33454be1622b",
   "feature_shape": [
     324,
     176,
     6
   ],
-  "feature_sha256": "b7f8ab3e9a9ad47be68afe020e7f83b1a62a1c32af67f25718fee9dbe95f10f4",
   "feature_names": [
-    "last_mean",
+    "last_value_mean",
     "age_mean",
     "variability_mean",
     "degree_mean",
     "k_over_3",
     "time_sin"
   ],
-  "evaluation_read": false,
+  "evaluation_labels_used": false,
+  "evaluation_predictions_used": false,
   "quantum_residual_training": "blocked_until_c0_approved",
-  "config_normalized_sha256": "70897b677a1dc38b2426de8870ea29dc084cb186c130bf2824f31b3c8ff7fd9f"
+  "config_normalized_sha256": "ee62b888c7028e03c16f770c3d620381817fb7bee3f5703d826211e19b5623cd"
 }

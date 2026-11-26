@@ -21,6 +21,9 @@ python scripts/experiment2/16_run_qk0_full.py --dry-run
 
 # A2 L1 身份审计（只读，不重跑评价）
 python scripts/experiment2/22_a2_identity_audit.py
+
+# C0 协议 dry-run（不训练 OOF）
+python scripts/experiment2/23_c0_residual.py --dry-run
 ```
 
 A2 正式训练与 L1 已执行一次；正式结果在：
@@ -60,6 +63,8 @@ reports/experiment2/qk0/full_7218b9724911ffde/
 - A2 正式清单：`runs/experiment2/a2/full_58a16e872d554b84/selection_manifest.json`
 - A2 L1 结果：`reports/experiment2/a2/l1_eval/summary.json`
 - A2 身份审计：`reports/experiment2/a2/l1_eval/identity_audit.json`
+- C0 协议：`docs/experiment2/25-C0残差诊断协议.md`
+- C0 dry-run：`reports/experiment2/c0/dry_run.json`
 - 身份清单：`experiments/exp2_quantum_sensor_selection/MANIFEST.yaml`
 
 不覆盖实验一产物，不把 QK-0 验证段筛选写成正式任务优势；不重跑 A2 L1，不进入 L2。

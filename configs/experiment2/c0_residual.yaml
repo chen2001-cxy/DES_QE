@@ -32,7 +32,9 @@ base:
     batch_contexts: 8
   full_train_checkpoint_role: validation_base_scores
   fold_refit: true
-  fold_refit_rule: same_hyperparameters_and_early_stopping
+  early_stopping: false
+  fixed_epochs: 150
+  fold_preprocessing: fit_days_only
 
 splits:
   train_days: [0, 1, 2, 3, 4, 5]
@@ -53,28 +55,53 @@ folds:
     predict_days: [4, 5]
     fit_days: [0, 1, 2, 3]
 
+oof:
+  seeds: [0, 1, 2]
+  folds: [fold1, fold2, fold3]
+  models: 9
+  seed_pairing: true
+  epochs_per_model: 150
+  early_stopping: false
+  seed_checkpoint: per_seed_fold
+  per_seed_outputs:
+    - three_fold_checkpoints
+    - 216x176_base_predictions
+    - raw_residual
+    - fold_preprocessing_parameters
+    - sha256
+
 residual:
   target: U - U_B_oof
   target_scale: raw_utility
   train_contexts: all_216_training_contexts
-  validation_base: full_train_M6
+  train_domain: seen_and_nonempty
+  validation_domain: validation_seen
+  unseen_domain: diagnostic_only
+  empty_residual: 0
   exclude_empty_set: true
   oof_only: true
+  restore_raw_scale_before_adding_to_base: true
 
 features:
-  name: c0_six_summary
+  name: v1_six_summary
+  source: raw_cache_z_and_masks
+  builder: qe.quantum.features.build_quantum_features
   per_candidate:
-    - last_mean          # z feature 0, mean over selected nodes
-    - age_mean           # z feature 1
-    - variability_mean   # z feature 6
-    - degree_mean        # z feature 7
-    - k_over_3           # selected set size / 3
-    - time_sin           # z[:,0,10], context-level
+    - last_value_mean
+    - age_mean
+    - variability_mean
+    - degree_mean
+    - k_over_3
+    - time_sin
+  scaler_fit:
+    train_contexts: 216
+    domain: seen_and_nonempty
+    transform_only_for_fold_predict: true
   forbidden:
     - labels
     - future_window
     - evaluation_split
-    - A2_encoder_representation  # would need fold-specific encoder retraining
+    - A2_encoder_representation
 
 diagnostics:
   - residual_mae_bias_variance
@@ -83,6 +110,7 @@ diagnostics:
   - base_wrong_direction
   - residual_gap_best_minus_selected
   - classic_residual_head_validation_regret
+  - not_single_k_or_single_day
 
 classic_probe:
   models: [ridge, MLP]
@@ -95,6 +123,8 @@ classic_probe:
   lr: 0.001
   batch_sets: 512
   seeds: [0, 1, 2]
+  checkpoint_selection: validation_seen_regret
+  tie_break: validation_seen_mae
   purpose: residual_learnability_only
 
 gates:
@@ -102,6 +132,7 @@ gates:
     require_residual_signal: true
     require_validation_regret_improvement: true
     minimum_seed_direction: 2
+    improvement_not_single_k_or_day: true
   quantum_residual_training: blocked_until_c0_approved
   evaluation_split: closed
   l2: blocked
@@ -110,3 +141,5 @@ outputs:
   dry_run_dir: reports/experiment2/c0
   protocol_dir: docs/experiment2
   future_run_root: runs/experiment2/c0
+  evaluation_labels_used: false
+  evaluation_predictions_used: false
