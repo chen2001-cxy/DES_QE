@@ -2,13 +2,13 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-研究主线与阶段衔接见 [研究目标与实验主线](../../研究目标与实验主线.md)。第二阶段围绕任务相关的局部量子效用学习推进；当前 A2 比较冻结结构表示上的经典与量子头，最终以是否帮助经典主动感知作出更好选择来判断研究价值。
+换会话从[项目接续指南](../../项目接续指南.md)开始。[研究主线](../../研究目标与实验主线.md)记录研究问题与阶段衔接，[当前进度表](../../当前进度表.md)记录实际运行节点。
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二的 METR-LA PQC V1 与量子核 QK-0 两条试点分支已经关闭：PQC V1 未达到候选任务收益阈值，QK-0 未通过预设选择质量门槛。当前主线回到预设进程优先的结构条件化变分量子线路：PQC V2 已完成接口、计划、资源与跨进程恢复 pilot，下一步完成正式 48-run 执行器与验证选模链；评价仍关闭。PEMS-BAY 与 Intel Lab 的后续作用待定。
+实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二的 METR-LA PQC V1 和 QK-0 已完成，分别未达到候选任务收益阈值和选择质量门槛。当前主线 A2 在共享结构表示上比较经典头和量子头，按局部选择效果决定是否接入全网络重建。
 
 ## 0. 当前入口（实验一 / 实验二）
 
-2026-11-26：A2 最终 48-run × 1 epoch 验收及四类衔接修复已完成（`123c44f`）。正式长跑剩一项恢复上限问题：metrics 可能落后于 last.pt，须用 checkpoint 实际进度控制目标总 epoch。正式训练未启动，评价段关闭。
+A2 已完成 48-run × 1 epoch 验收。续跑上限修复见 `deafd25`，正式训练与评价状态按[当前进度表](../../当前进度表.md)及实际运行清单确认。
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
@@ -108,15 +108,16 @@ python scripts/experiment1/04_run_baselines.py            # ~13 min
 
 | 路径 | 内容 |
 | --- | --- |
-| `experiments/` | 实验一冻结身份与实验二 METR-LA 试点身份；每个实验包含 README、MANIFEST 和 REPRODUCE |
-| `configs/` | 实验一的 17 个 YAML，以及实验二 METR-LA PQC V1 配置入口（见 `configs/README.md`） |
+| `experiments/` | 实验身份与复现入口，每个实验包含 README、MANIFEST 和 REPRODUCE |
+| `configs/` | 数据与实验入口配置，`experiment2/` 包含 PQC V1、QK-0 与 A2 |
 | `src/qe/` | 数据、重建、选择、指标、交互分析、集合模型、Intel Lab 解析，以及实验二 `quantum/` 最小接口 |
 | `scripts/` | 已按职责分组：`data_processing/` 为可复用数据入口，`experiment1/` 保留冻结的03–12编号，`experiment2/`及后续实验在各自目录内从01开始 |
 | `tools/` | 辅助工具：Markdown → Word（`md_to_docx.py`）、结构自检（`check_project.py`） |
-| `tests/` | 当前 135 passed + 2 skipped；含 PennyLane 兼容性、未见组合预处理隔离、两轮重上传、CNOT 消融差异及 PQC/MLP 最小接口检查 |
+| `tests/` | 经典与量子实验的回归测试，包括数据、评价隔离、A2 指标及 checkpoint 恢复 |
 | `docs/` | 根目录为协议与台账；`experiment1/` 为实验一入口；`experiment2/` 为实验二协议、缓存和环境核验入口；另含指南与历史阶段材料 |
 | `requirements*.txt` | 核心、PyTorch 与量子扩展三层依赖；正式实验统一安装进 `des_qe_ds` |
-| `reports/` | 实验一机器结果与冻结集合缓存，按 README 分组；三个数据集以文件名前缀区分 |
+| `runs/experiment2/` | 训练中的日志与 checkpoint、选模清单和验收运行，按实际运行身份定位 |
+| `reports/` | 冻结集合缓存与机器结果，按 README 分组，实验二归入 `experiment2/` |
 | `deliverables/experiment1/` | 实验一完整技术报告、精简结果报告及交付清单；修订版 PDF 待用户重转 |
 | `deliverables/stage1/` | 第一阶段交付物：报告 DOCX + PDF + MANIFEST |
 | `data/`、`data_processed/` | 原始数据、处理后数据与运行轨迹；保持现有路径 |

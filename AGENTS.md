@@ -5,6 +5,8 @@
 
 除本文件的项目专用规则外，还必须遵守外层 `AGENTS.md` 的“整体核对与完整规划原则”。结构设计和实验规划不得采用用户补一项、方案追加一项的方式推进。
 
+会话交接从外层[项目接续指南](../../项目接续指南.md)开始。工作节点查[当前进度表](../../当前进度表.md)，结论与分支依据[研究主线](../../研究目标与实验主线.md)和各实验协议确认。
+
 ## DS 与 Codex 的代码协作及规则维护（硬规则）
 
 - **DS 负责代码实施**：项目代码的新增、修改、修复、重构和性能优化，以及相应配置、测试和运行脚本的调整，均由 DS 完成。
@@ -19,23 +21,22 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 阶段 | 实验一已冻结；实验二 METR-LA PQC V1 与 QK-0 试点分支已关闭；当前主线为结构条件化 PQC V2，A2-1R 与 A2-2 计划预检已通过，正式训练链与评价仍关闭 |
+| 阶段 | 实验一三数据集已冻结。实验二 METR-LA PQC V1 与 QK-0 已收口，当前主线为结构条件化 PQC V2（A2）。正式运行进度见外层进度表 |
 | 实验一（冻结） | 已完成并冻结；身份与复现入口见 `experiments/exp1_dynamic_sensor_selection/`，当前状态见 [当前进度表](../../当前进度表.md) |
 | 实验二（PQC V1） | 16/16 评价完成。M1 相对 M3、M6 的平均遗憾差分别为 −0.01414、−0.01991，均为 0/3 正向种子；CNOT 消融 `R_M2−R_M1=+0.00794`，3/3 正向但未转化为任务收益。资源成本与结果身份已冻结 |
 | 实验二（量子核） | 完整 QK-0 已完成。QK-B 验证遗憾 0.03454，高于相对最佳经典核的准入值 0.03308；核诊断和资源门槛通过，但选择质量门槛失败，因此不进入 QK-1 |
-| 实验二（当前主线） | 123c44f 已完成最终 48-run × 1 epoch 验收及身份、初始化、尺度、选模清单修复。剩一项长跑阻塞：metrics 可能落后于 last.pt，恢复上限须按实际 checkpoint 进度控制。正式训练未启动，评价段关闭 |
+| 实验二（当前主线） | `123c44f` 完成 48-run × 1 epoch 验收，`deafd25` 修复续跑总上限。依实际运行产物确认正式训练身份和完成状态，冻结验证清单后才裁决 L1 评价 |
 | 代码 | `src/qe/` 公共模块（含 `intel_lab.py` 与 `quantum/` 最小接口）；数据入口位于 `scripts/data_processing/`，实验一入口位于 `scripts/experiment1/`，实验二接线检查位于 `scripts/experiment2/` |
 | 方案 C | 首轮（C0–C2）已完成：集合模型未显示稳定的选择优势；见 `docs/stage1/29-第一阶段整体实验报告.md` 第 5 节 |
 | 数据 | `data_processed/metr_la_v2/` 已重建（配置 `f0603f42…`、参数 `cd5bfabf…`、数据 `06eab3e7…`） |
 | 第三数据集 | Intel Lab 原始文件在 `data/intel_lab/`（已忽略、不入库）；G-1~G-3 已生成 `data_processed/intel_lab_v1/`（52 节点、6624 步）；G-3 为 200 组合、四档、6 日块 bootstrap |
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
-| 测试 | **187 passed + 2 skipped**（DS 本轮报告，统一环境 `des_qe_ds`；Codex 未重跑。当前新增测试覆盖 seen-only 指标与 best 编码器加载） |
-| 文档 | 根目录 6 篇、`guides/` 3 篇、`stage1/` 1 篇；`experiment1/` 7 篇；`experiment2/` 已含索引、协议、缓存审计与依赖/兼容性记录；`exploration/` 1 篇；`assets/` 说明 |
+| 测试 | 以当前提交的测试报告为准。对 `deafd25` 的续跑进度与轮数上限两项针对性复测通过 |
+| 文档 | 各实验索引、环境说明及历史记录由 [文档索引](docs/00-索引.md) 组织 |
 | 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
-**不要再做的事**：重跑全量实验、恢复 `raw`/`interval_normalized` 分支、重建 `docs/18`/`docs/19`、
-恢复已清理的历史过程文档。
+冻结结果按对应清单取用。历史 `raw`/`interval_normalized` 分支和已整理的阶段过程文档从 Git 追溯。
 
 ### 0.1 项目研究模块之间的逻辑关系（硬规则）
 
@@ -134,8 +135,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- **当前实验范围（实验一）**：A–D 与 F-1~F-5 已完成；E 暂停在 E-1；**F-6 正式通过（2026-11-16）**。**G 系列**：G-0 通过（C′ 冻结），**G-3R 通过、Intel Lab 实验一关闭**：结论限定 6 个开发期日期；α=0 下评价的是变异性—陈旧度排序，不是图结构动态选择。**实验二 METR-LA**：PQC V1 与 QK-0 是已经关闭的试点分支；当前主线为结构条件化 PQC V2。A2-1R smoke 已通过，A2-2 已完成计划 dry-run、M6 身份核验和短程资源预检，正式训练链与评价尚未开放。PEMS-BAY/Intel Lab 是否用于复现或跨场景检验由后续协议决定，不自动迁移。实验二使用实验一任务接口，不修改冻结结果。
-- 执行顺序：**每完成一步就停下**，交用户与 GPT 验证后再进入下一步。
+- 实验一当前范围及数据集结论见[三数据集摘要](docs/experiment1/03-实验一三数据集结果摘要.md)。实验二依次完成已授权的训练与验证选模、正式局部评价及条件性全网验证。关键裁决点见[项目接续指南](../../项目接续指南.md)，同一执行器的修复与回归集中交付。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
 
 ### 5.1 什么改动需要重跑（避免无谓等待）
@@ -210,13 +210,13 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
 DES_QE/
 ├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
 ├─ experiments/            # 实验身份：exp1_dynamic_sensor_selection/（README、MANIFEST、REPRODUCE）
-├─ configs/                # 17 个 YAML（含 5 个 Intel Lab 配置）+ README
+├─ configs/                # 共享数据与分实验配置 + README
 ├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、experiment1/、experiment2/、exploration/、assets/
 ├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；METR-LA 与 PEMS-BAY 结果按前缀区分
 ├─ scripts/                # data_processing/ + experiment1/ + experiment2/
 ├─ tools/                  # md_to_docx.py、check_project.py
 ├─ src/qe/                 # 库代码
-├─ tests/                  # 当前 181 passed + 2 skipped（DS 报告）
+├─ tests/                  # 经典与量子实验回归测试
 ├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
 ├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
 ├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
@@ -240,7 +240,7 @@ DES_QE/
 
 1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）或缓存；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
-3. `pytest -q -p no:cacheprovider` 为 135 passed + 2 skipped；
+3. 以当前提交的测试记录与对应环境为准。准备发布时核对相关回归及结构自检；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
@@ -310,13 +310,14 @@ fatal: Could not read from remote repository.
 | 文件用途 | 应放位置 | 约束 |
 | --- | --- | --- |
 | 项目入口、协作规则、依赖与版本管理配置 | 项目根目录 | 只保留 README、AGENTS、requirements、pytest 与 Git 配置等入口；不放报告、图片、数据或一次性脚本 |
-| 数据协议、重建器与分析配置 | `configs/` | 当前 9 个配置、2 个 v1 对照、3 个 PEMS 分析配置、5 个 Intel Lab 配置，共 17 个 YAML；按 `configs/README.md` 分类 |
+| 数据协议、重建器与分析配置 | `configs/` | 按 `configs/README.md` 分类。实验二配置归 `configs/experiment2/` |
 | 用户项目的可复用实现 | `src/qe/` | 按功能组织模块，不把实验启动逻辑、报告和结果放进去 |
 | 实验运行入口 | `scripts/data_processing/`、`scripts/experiment1/`、`scripts/experiment2/` | 数据处理01–02独立复用；实验一保留03–12历史编号；实验二及后续实验在各自目录从01开始；新增入口登记到 `scripts/README.md` |
 | 测试 | `tests/` | 使用 `test_*.py`，覆盖实际生产流程；不把测试输出放根目录 |
 | 文档生成等辅助工具 | `tools/` | 与实验入口分开；一次性调试脚本放 `tmp/`，不要混入正式工具 |
 | 原始数据 | `data/` | 保留来源与只读使用方式；原始论文、官方复现代码应放外层项目的“参考文献/”，不放本仓库 |
 | 处理后数据、冻结参数、运行轨迹 | `data_processed/` | 沿用现有数据集及 runs 层级，不改变主线文件名和哈希身份 |
+| 实验二训练与选模产物 | `runs/experiment2/` | 按运行身份区分预检和正式训练。正式清单绑定入选 checkpoint 和冻结输入 |
 | 机器可读结果与必要缓存 | `reports/` | JSON/CSV/NPZ 按 `reports/README.md` 分组；不放人工报告、Word/PDF 或临时截图 |
 | 长期协议与台账 | `docs/` 根目录 | 保留 00 索引、01 核验、02 交接、03 决策、09 台账及 STRUCTURE；不要将每次回复都新增到此层 |
 | 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21、22；同主题优先维护原文档，避免另造重复入口 |

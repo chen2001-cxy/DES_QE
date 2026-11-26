@@ -1,8 +1,8 @@
 # 项目结构（2026-11-26）
 
-研究路线与阶段交付的统一导航见 [研究目标与实验主线](../../../研究目标与实验主线.md)。A2 的 `scripts/experiment2/19_a2_chain.py` 提供训练子链，`20_a2_full.py` 提供完整编排；`runs/experiment2/a2/full_1e511b82276f44f1/` 是最终 48-run × 1 epoch 验收产物，旧目录由 Git 溯源。说明见 `docs/experiment2/20-A2-2完整执行器短程验收.md`。正式长跑剩恢复上限问题待修复，评价段关闭。
+本文件定义仓库目录职责。阶段路线见[研究主线](../../../研究目标与实验主线.md)，运行状态见[进度表](../../../当前进度表.md)，换会话操作见[项目接续指南](../../../项目接续指南.md)。
 
-实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`。实验二的 METR-LA PQC V1 与量子核 QK-0 试点分支已经关闭，结果分别位于 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md` 与 `docs/experiment2/14-QK-0结果审核.md`。当前主线是结构条件化 PQC V2：A2-1R 最小实现已通过，A2-2 已完成计划 dry-run、M6 身份核验和短程资源预检，正式训练链与评价仍关闭。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
+外层目录保存阶段交付、研究计划、参考文献和个人材料。正式代码与实验产物置于 `Code/DES_QE`。实验一冻结材料从[实验一索引](experiment1/00-实验一索引.md)进入，实验二配置、协议与结果从[实验二索引](experiment2/00-实验二索引.md)进入。
 
 ## 维护职责
 
@@ -16,18 +16,18 @@
 DES_QE/
 ├─ experiments/
 │  ├─ exp1_dynamic_sensor_selection/   # 实验一身份
-│  └─ exp2_quantum_sensor_selection/   # 实验二 METR-LA PQC V1 试点身份
-├─ configs/                            # 实验一配置；experiment2/ 含 PQC V1 候选配置
+│  └─ exp2_quantum_sensor_selection/   # 实验二身份与复现入口
+├─ configs/                            # 共享配置；experiment2/ 含 V1、QK-0 与 A2
 ├─ scripts/
 │  ├─ data_processing/                # 可复用数据核验与加工（01–02）
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
-│  └─ experiment2/                    # 实验二 PQC 训练/评价/诊断与量子核 QK-I1/QK-0 入口
+│  └─ experiment2/                    # V1、QK-0、A2 训练和相应评价/诊断入口
 ├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
-├─ tests/                              # 当前 181 passed + 2 skipped（DS 报告）
+├─ tests/                              # 经典与量子实验回归测试
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
-├─ runs/experiment2/                   # 实验二 96 个候选训练 run、checkpoint 与资源定标
-├─ reports/                            # 实验一结果/缓存；experiment2/ 含训练身份、16 个评价结果与机器汇总
+├─ runs/experiment2/                   # 候选训练、checkpoint、资源定标和 A2 的运行身份
+├─ reports/                            # 实验一结果和冻结缓存，experiment2/ 放评价与诊断汇总
 ├─ docs/
 │  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
 │  ├─ experiment2/                     # 实验二索引、协议、缓存审计、实现与资源检查
@@ -70,7 +70,7 @@ DES_QE/
 ## 5. 新增实验
 
 - 新实验建 `experiments/expN_<topic>/`，写 README、MANIFEST、REPRODUCE；
-- 结果使用 `reports/expN/`、`data_processed/expN/`、`deliverables/expN/`；
-- 配置进入 `configs/expN/`，不再继续平铺；
+- 沿现有实验编号使用 `runs/experimentN/`、`reports/experimentN/`、`data_processed/experimentN/` 与 `deliverables/experimentN/`，按产物用途建立实际需要的目录；
+- 配置进入 `configs/experimentN/`；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- 实验二当前已建立身份、索引、协议、缓存审计、量子依赖、兼容性测试、模型接口、配置候选、训练/评价入口、固定组合索引与资源检查。PQC V1 与 QK-0 试点分支已经关闭；结构条件化 PQC V2 是当前主线。A2-0 协议、A2-1R smoke、A2-2 计划和预检文档位于 `docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md` 至 `docs/experiment2/18-A2-2计划预检报告.md`；完整训练链与评价尚未开放。
+- A2 的训练子链和编排入口分别为 `scripts/experiment2/19_a2_chain.py`、`20_a2_full.py`，配置为 `configs/experiment2/a2_formal.yaml`。验收运行 `runs/experiment2/a2/full_1e511b82276f44f1/` 对应 [48-run × 1 epoch 报告](experiment2/20-A2-2完整执行器短程验收.md)。正式训练按其独立 run ID 登记。报告、机器汇总与训练权重分别归入文档、结果与运行层。
