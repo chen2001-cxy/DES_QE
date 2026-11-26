@@ -42,6 +42,15 @@ def test_a2_m6_frozen_identity():
         assert manifest["selected"]["M6"]["runs"][seed[-1]]["checkpoint_sha256"] == sha
 
 
+def test_selection_uses_regret_then_mae_then_order():
+    spec = importlib.util.spec_from_file_location("a2_full", ROOT / "scripts/experiment2/20_a2_full.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    scores = {0: {"regret": 1.0, "mae": 2.0}, 1: {"regret": 1.0, "mae": 1.0},
+              2: {"regret": 0.9, "mae": 9.0}}
+    assert mod.choose(scores, [0, 1, 2]) == 2
+    assert mod.choose({0: scores[0], 1: scores[1]}, [0, 1]) == 1
+
+
 def test_runtime_hard_checks():
     mod = _module()
     cfg = yaml.safe_load((ROOT / "configs/experiment2/a2_formal.yaml").read_text(encoding="utf-8"))

@@ -1,0 +1,20 @@
+{
+  "completed_epochs": 1,
+  "completed": true,
+  "stop_reason": "max_epochs",
+  "history": [
+    {
+      "epoch": 0,
+      "regret": 0.07440092827613917,
+      "mae": 0.2595708885162167
+    }
+  ],
+  "best": {
+    "epoch": 0,
+    "regret": 0.07440092827613917,
+    "mae": 0.2595708885162167
+  },
+  "best_sha256": "1eb3e03fb3471e7ba5648f279b147b55a4b091d83fe8bde2dcaef943764d0ca5",
+  "last_sha256": "dbc0a91b75756339c71636d5ce18616f3e3624f596e9bf610af791f849396922",
+  "seconds": 3.1966778000000886
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "E-PQC-0",
+  "seed": 1,
+  "lr": 0.0005,
+  "init_scale": 0.01,
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "graph_sha256": "0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928",
+  "config_sha256": "1535a24d6679d8765dc5a2c791737a9ce7755c687ff7f53649e01ca7547699ef",
+  "extra": {
+    "candidate": 1,
+    "init_sha256": "b00958d269dbcc20894ab324a6ef7134f831b7970d1e552a9fe237a43f8c3f40",
+    "encoder_sha256": "c6abcff437b5665d5c5ca07b86663ab0969b29ff5b6c187d80cc316896268519",
+    "representation_sha256": "66b52331670d63bdcf9432db663d783997f83bf85c2bc7e24301b2f3a7d14d4f",
+    "scaler_sha256": "b097ade33c109c5a31a086e911369bc76ea7cf37d89aac0d16393c4ee881e292"
+  }
+}

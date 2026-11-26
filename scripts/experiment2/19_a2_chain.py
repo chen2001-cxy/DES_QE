@@ -46,8 +46,11 @@ def seen_index(data) -> np.ndarray:
 
 def regret_metrics(pred, labels, data):
     seen = seen_index(data)
+    scale = float(getattr(data, "label_scale", 1.0))
+    pred = np.asarray(pred, dtype=np.float64) * scale
+    labels = np.asarray(labels, dtype=np.float64) * scale
     regs = [per_context_regret(pred, labels, data.domains[k]["seen"]) for k in (1, 2, 3)]
-    # Selection MAE is also restricted to seen combinations.
+    # Selection MAE is also restricted to seen combinations, in raw utility units.
     return {"regret": float(np.mean(regs)),
             "mae": float(np.mean(np.abs(pred[:, seen] - labels[:, seen])))}
 
@@ -88,8 +91,13 @@ def prepare_run(outdir: Path, identity: dict, resume: bool) -> bool:
             raise SystemExit(f"existing run has no identity: {outdir}")
         if json.loads(idpath.read_text(encoding="utf-8")) != identity:
             raise SystemExit(f"run identity mismatch: {outdir}")
-        if metpath.exists() and json.loads(metpath.read_text(encoding="utf-8")).get("completed"):
-            return True
+        if metpath.exists():
+            met = json.loads(metpath.read_text(encoding="utf-8"))
+            if met.get("completed"):
+                for fld, fname in (("best_sha256", "best.pt"), ("last_sha256", "last.pt")):
+                    if fld in met and sha(outdir / fname) != met[fld]:
+                        raise SystemExit(f"completed run checkpoint hash mismatch: {outdir / fname}")
+                return True
         return False
     outdir.mkdir(parents=True)
     save_json(idpath, identity)
@@ -173,6 +181,8 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, ident
     save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
                                         "completed": done, "stop_reason": stop_reason,
                                         "history": history, "best": best,
+                                        "best_sha256": sha(outdir / "best.pt"),
+                                        "last_sha256": sha(outdir / "last.pt"),
                                         "seconds": time.perf_counter() - t0})
     return {"encoder": enc, "aux": aux, "history": history, "best": best,
             "seconds": time.perf_counter() - t0}
@@ -256,6 +266,8 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
     save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
                                         "completed": done, "stop_reason": stop_reason,
                                         "history": history, "best": best,
+                                        "best_sha256": sha(outdir / "best.pt"),
+                                        "last_sha256": sha(outdir / "last.pt"),
                                         "seconds": time.perf_counter() - t0})
     return model, history, best
 

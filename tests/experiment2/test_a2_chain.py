@@ -30,7 +30,7 @@ def test_unseen_perturbation_does_not_change_validation_metrics():
         2: {"seen": np.array([11, 12])},
         3: {"seen": np.array([100, 101])},
     }
-    data = SimpleNamespace(domains=domains)
+    data = SimpleNamespace(domains=domains, label_scale=2.0)
     pred = np.arange(2 * 176, dtype=np.float64).reshape(2, 176)
     labels = pred + 1.0
     unseen = 120
@@ -39,6 +39,11 @@ def test_unseen_perturbation_does_not_change_validation_metrics():
     a = mod.regret_metrics(pred, labels, data)
     b = mod.regret_metrics(pred2, labels2, data)
     assert a == b
+    one = SimpleNamespace(domains=domains, label_scale=1.0)
+    raw = mod.regret_metrics(pred, labels, data)
+    scaled = mod.regret_metrics(pred, labels, one)
+    assert abs(raw["regret"] - 2 * scaled["regret"]) < 1e-12
+    assert abs(raw["mae"] - 2 * scaled["mae"]) < 1e-12
 
 
 def test_encoder_best_is_loaded_instead_of_last():

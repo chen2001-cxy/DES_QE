@@ -24,6 +24,8 @@ class StructureData:
     d_pool: np.ndarray
     ctx: np.ndarray
     labels: np.ndarray
+    labels_raw: np.ndarray
+    label_scale: float
     pool_index: np.ndarray
 
     def assert_no_eval_leak(self) -> None:
@@ -72,6 +74,8 @@ def load_structure_data(cache_path: str | Path, graph_path: str | Path,
         d_pool=d_pool,
         ctx=data.ctx.astype(np.float64),
         labels=data.labels.astype(np.float64) / float(data.label_scale),
+        labels_raw=data.labels.astype(np.float64),
+        label_scale=float(data.label_scale),
         pool_index=pool_index,
     )
     out.assert_no_eval_leak()

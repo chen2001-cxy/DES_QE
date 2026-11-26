@@ -1,0 +1,215 @@
+{
+  "status": "full_48_run_completed_no_eval",
+  "max_epochs": 1,
+  "C_star": "M6",
+  "E_MLP_selection": {
+    "selected_lr": 0.001,
+    "scores": {
+      "0.0005": {
+        "regret": 0.07439021758064528,
+        "mae": 0.0501342913640914
+      },
+      "0.001": {
+        "regret": 0.07373863727580814,
+        "mae": 0.051148868140762034
+      }
+    },
+    "checkpoints": {
+      "0": {
+        "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_emlp_lr0.001_s0\\best.pt",
+        "checkpoint_sha256": "8c13aa73370ba265dcb2a7b8c75d7524be593ed23d76e46c318afe283108ef4d",
+        "best_epoch": 0,
+        "validation": {
+          "epoch": 0,
+          "regret": 0.08293773891721853,
+          "mae": 0.055141726824984263
+        }
+      },
+      "1": {
+        "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_emlp_lr0.001_s1\\best.pt",
+        "checkpoint_sha256": "57689d97c5e50551733156a1a2ece5589921ae002dd5179e90d8354615b373bb",
+        "best_epoch": 0,
+        "validation": {
+          "epoch": 0,
+          "regret": 0.07089743939796571,
+          "mae": 0.046192851041691005
+        }
+      },
+      "2": {
+        "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_emlp_lr0.001_s2\\best.pt",
+        "checkpoint_sha256": "134ac712b3377e7ca602d414229c39e45b2064f546cabd3547247764166c77f7",
+        "best_epoch": 0,
+        "validation": {
+          "epoch": 0,
+          "regret": 0.06738073351224018,
+          "mae": 0.052112026555610834
+        }
+      }
+    }
+  },
+  "PQC_selection": {
+    "selected_candidate": 5,
+    "scores": {
+      "0": {
+        "regret": 0.0729011347575578,
+        "mae": 0.19122317544016978
+      },
+      "1": {
+        "regret": 0.07260978465149893,
+        "mae": 0.19113680276187206
+      },
+      "2": {
+        "regret": 0.07256057639536884,
+        "mae": 0.19090339142696414
+      },
+      "3": {
+        "regret": 0.07250268983267956,
+        "mae": 0.18183895572581
+      },
+      "4": {
+        "regret": 0.07281814645866337,
+        "mae": 0.18171001366952585
+      },
+      "5": {
+        "regret": 0.07241015375475335,
+        "mae": 0.1814341926884452
+      }
+    },
+    "checkpoints": {
+      "E-PQC-0": {
+        "0": {
+          "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_epqc0_c5_s0\\best.pt",
+          "checkpoint_sha256": "9977d10ff4a7a709b99954211b0805e6f37b6c1f08c0d2be26b37a29ae3cc918",
+          "best_epoch": 0,
+          "validation": {
+            "epoch": 0,
+            "regret": 0.07142635031503833,
+            "mae": 0.32905751756015966
+          }
+        },
+        "1": {
+          "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_epqc0_c5_s1\\best.pt",
+          "checkpoint_sha256": "1b5f4a92f3637dd14cf5654c008548547e0370e9497c27e8e03bad8a4644b0d1",
+          "best_epoch": 0,
+          "validation": {
+            "epoch": 0,
+            "regret": 0.0687781651316025,
+            "mae": 0.37038206620834396
+          }
+        },
+        "2": {
+          "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_epqc0_c5_s2\\best.pt",
+          "checkpoint_sha256": "bddf02ff99df1d12868bd746fe775b0af8ebd11761cfacd4db2c208b07fd0a61",
+          "best_epoch": 0,
+          "validation": {
+            "epoch": 0,
+            "regret": 0.07741234950206206,
+            "mae": 0.3636299402122139
+          }
+        }
+      },
+      "E-PQC-C": {
+        "0": {
+          "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_epqcc_c5_s0\\best.pt",
+          "checkpoint_sha256": "3ea09f90389d68815c13a1f855a7c11b4dd77d7b7f9bbefdd06fc614a872ab68",
+          "best_epoch": 0,
+          "validation": {
+            "epoch": 0,
+            "regret": 0.07414680287307054,
+            "mae": 0.24456673633125717
+          }
+        },
+        "1": {
+          "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_epqcc_c5_s1\\best.pt",
+          "checkpoint_sha256": "c7db90ca560e122e5ccb48f6da73c51fbbf24446391a469c4ef19a979453e26f",
+          "best_epoch": 0,
+          "validation": {
+            "epoch": 0,
+            "regret": 0.06483981577820863,
+            "mae": 0.09791520697893642
+          }
+        },
+        "2": {
+          "path": "D:\\A_study\\实验\\量子计算\\量子增强人工智能\\Code\\DES_QE\\runs\\experiment2\\a2\\full_1e511b82276f44f1\\heads\\a2_epqcc_c5_s2\\best.pt",
+          "checkpoint_sha256": "98ae4ded73d22a864f3beb886e74b88ed89374d4229423ead2960e958faf8a87",
+          "best_epoch": 0,
+          "validation": {
+            "epoch": 0,
+            "regret": 0.07824384261298085,
+            "mae": 0.2018206347551421
+          }
+        }
+      }
+    }
+  },
+  "M6_verified": {
+    "manifest_sha256": "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f",
+    "candidate_hash": "aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3",
+    "checkpoints": {
+      "seed0": "a1a2193276de83c3dca5aa2466986f85099a97a73be26757512227209c7dd563",
+      "seed1": "96935323d8fdb4cfc43e0798034204be6b977187ab9598e0153b03d2500204da",
+      "seed2": "579bd971ec6b7b95417c41ee0575b83f39281a33faeaa646aef8a8e6dc0b73ae"
+    }
+  },
+  "selected_encoder_lr": 0.001,
+  "encoder_checkpoints": {
+    "0": "00d2bc17c3656c141a97bc05a57bc1f85856c58f9401b7a7e54e3640d6438463",
+    "1": "c6abcff437b5665d5c5ca07b86663ab0969b29ff5b6c187d80cc316896268519",
+    "2": "68b72d1a7f30a19720b43dd71531ef8343a83431923a3df75e1c2941be2ea961"
+  },
+  "representation_files": {
+    "0": "c5a07d4155c326e16fe8525e63efcddba13d323b484e5f222e28a8bb6e041a16",
+    "1": "eee17c7e341a0474688ca5aea9b0b0e5d6de91d7f1295fd8a8bbb535f485054c",
+    "2": "2f70baeea4edc26d484945e9c9420d460caec7adebd38c9b9f1aeb332d63a48a"
+  },
+  "selected_E_MLP_lr": 0.001,
+  "selected_PQC_candidate": 5,
+  "PQC_candidate": {
+    "learning_rate": 0.001,
+    "init_scale": 0.02
+  },
+  "paired_runs": {
+    "0": {
+      "E-PQC-0": "a2_epqc0_c5_s0",
+      "E-PQC-C": "a2_epqcc_c5_s0"
+    },
+    "1": {
+      "E-PQC-0": "a2_epqc0_c5_s1",
+      "E-PQC-C": "a2_epqcc_c5_s1"
+    },
+    "2": {
+      "E-PQC-0": "a2_epqc0_c5_s2",
+      "E-PQC-C": "a2_epqcc_c5_s2"
+    }
+  },
+  "M6": {
+    "source_manifest": "reports/experiment2/selection_manifest.json",
+    "source_manifest_sha256": "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f",
+    "candidate_hash": "aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3",
+    "run_ids": {
+      "seed0": "M6_aaf1fbfb_f47d2b8b_s0",
+      "seed1": "M6_aaf1fbfb_f47d2b8b_s1",
+      "seed2": "M6_aaf1fbfb_f47d2b8b_s2"
+    },
+    "checkpoint_paths": {
+      "seed0": "runs/experiment2/M6_aaf1fbfb_f47d2b8b_s0/checkpoint.pt",
+      "seed1": "runs/experiment2/M6_aaf1fbfb_f47d2b8b_s1/checkpoint.pt",
+      "seed2": "runs/experiment2/M6_aaf1fbfb_f47d2b8b_s2/checkpoint.pt"
+    },
+    "checkpoint_sha256": {
+      "seed0": "a1a2193276de83c3dca5aa2466986f85099a97a73be26757512227209c7dd563",
+      "seed1": "96935323d8fdb4cfc43e0798034204be6b977187ab9598e0153b03d2500204da",
+      "seed2": "579bd971ec6b7b95417c41ee0575b83f39281a33faeaa646aef8a8e6dc0b73ae"
+    },
+    "validation_mean_regret_seen": 0.044857006433943
+  },
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "graph_sha256": "0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928",
+  "config_sha256": "1535a24d6679d8765dc5a2c791737a9ce7755c687ff7f53649e01ca7547699ef",
+  "code_identity": {
+    "scripts/experiment2/19_a2_chain.py": "27e2e10b4aac2879f07c82c3a8b5ccc46a05f0021fc1155eead26a5968ce2525",
+    "scripts/experiment2/20_a2_full.py": "644bbbcb1f1fd2571c500ee8cd77280e183c6755a976a4e12da5555fe6b462f7",
+    "src/qe/quantum/a2_structure.py": "b2faf444a907ac34ae03cdae9b758724203e82d6903652ae5779cd3b6fa963a2"
+  },
+  "evaluation_closed": true
+}
