@@ -20,6 +20,7 @@
 | A2-1 smoke | `experiment2/a2/smoke_seed0/` |
 | A2-2 precheck | `experiment2/a2/precheck.json` |
 | A2-2 chain pilot | `experiment2/a2/chain_pilot/` |
+| A2-2 full acceptance | `../runs/experiment2/a2/full_90a6450b68e20bfc/` |
 
 实验二身份与哈希以 `experiments/exp2_quantum_sensor_selection/MANIFEST.yaml` 为准。QK-0 未通过预设 gate，QK-1 未启动。
 

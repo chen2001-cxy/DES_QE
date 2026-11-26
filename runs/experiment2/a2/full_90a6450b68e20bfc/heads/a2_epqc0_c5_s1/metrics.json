@@ -1,0 +1,18 @@
+{
+  "completed_epochs": 1,
+  "completed": true,
+  "stop_reason": "max_epochs",
+  "history": [
+    {
+      "epoch": 0,
+      "regret": 0.84386103842484,
+      "mae": 4.608317451826842
+    }
+  ],
+  "best": {
+    "epoch": 0,
+    "regret": 0.84386103842484,
+    "mae": 4.608317451826842
+  },
+  "seconds": 2.7563769999999295
+}
