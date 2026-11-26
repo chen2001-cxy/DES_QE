@@ -22,7 +22,8 @@
 | `experiment2/pqc_v1.yaml` | **实验二候选冻结** | METR-LA PQC V1：留出、模型、训练、阈值与输出身份 |
 | `experiment2/qk0.yaml` | 实验二量子核 | QK-0 抽样、六维输入、核、Nyström 与 gate 配置；完整 QK-0 已运行 |
 | `experiment2/a2_smoke.yaml` | A2-1 smoke | 结构编码器与三头部 seed 0 三 epoch 配置 |
-| `experiment2/a2_formal.yaml` | A2-2 计划 | 正式训练、候选网格、选模与运行身份；未运行 |
+| `experiment2/a2_formal.yaml` | A2-2 | 正式训练、候选网格、选模与运行身份 |
+| `experiment2/c0_residual.yaml` | C0 协议 | 冻结 M6、三折 OOF、六维残差特征与诊断门；不训练量子残差 |
 
 ## 约定
 

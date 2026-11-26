@@ -1,0 +1,47 @@
+{
+  "status": "c0_protocol_dry_run_no_training_no_eval",
+  "cache_sha256": "f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76",
+  "graph_sha256": "0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928",
+  "m6_manifest_sha256": "520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f",
+  "m6_candidate_hash": "aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3",
+  "m6_checkpoints_verified": 3,
+  "split_counts": {
+    "train": 216,
+    "validation": 108,
+    "evaluation": 90
+  },
+  "folds": [
+    {
+      "id": "fold1",
+      "fit_contexts": 144,
+      "predict_contexts": 72
+    },
+    {
+      "id": "fold2",
+      "fit_contexts": 144,
+      "predict_contexts": 72
+    },
+    {
+      "id": "fold3",
+      "fit_contexts": 144,
+      "predict_contexts": 72
+    }
+  ],
+  "feature_shape": [
+    324,
+    176,
+    6
+  ],
+  "feature_sha256": "b7f8ab3e9a9ad47be68afe020e7f83b1a62a1c32af67f25718fee9dbe95f10f4",
+  "feature_names": [
+    "last_mean",
+    "age_mean",
+    "variability_mean",
+    "degree_mean",
+    "k_over_3",
+    "time_sin"
+  ],
+  "evaluation_read": false,
+  "quantum_residual_training": "blocked_until_c0_approved",
+  "config_normalized_sha256": "70897b677a1dc38b2426de8870ea29dc084cb186c130bf2824f31b3c8ff7fd9f"
+}

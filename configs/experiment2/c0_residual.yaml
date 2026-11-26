@@ -1,0 +1,112 @@
+# C0 残差诊断协议（计划，不训练量子残差）
+experiment: exp2_quantum_sensor_selection
+route: C
+module: c0_residual
+status: protocol_only_no_training
+
+inputs:
+  cache:
+    path: reports/09_set_cache_full_088cac8d.npz
+    sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+  graph:
+    path: data_processed/metr_la_v2/adj_sym_noloop.npy
+    sha256: 0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928
+  m6_source_manifest:
+    path: reports/experiment2/selection_manifest.json
+    sha256: 520d61aa83b1dfc488fe7472e4f81c2eb56b467083c263b1270ba56ff49fbf0f
+    candidate_hash: aaf1fbfb8366b504747a8c0434b10788f5f5eaca6dd61159bb8b485139fd0cc3
+    checkpoints:
+      seed0: runs/experiment2/M6_aaf1fbfb_f47d2b8b_s0/checkpoint.pt
+      seed1: runs/experiment2/M6_aaf1fbfb_f47d2b8b_s1/checkpoint.pt
+      seed2: runs/experiment2/M6_aaf1fbfb_f47d2b8b_s2/checkpoint.pt
+
+base:
+  model: M6
+  role: frozen_classical_base
+  hyperparameters:
+    lr: 0.0005
+    init_scale: 0.01
+    hidden: 64
+    alpha: 1.0
+    epochs: 150
+    batch_contexts: 8
+  full_train_checkpoint_role: validation_base_scores
+  fold_refit: true
+  fold_refit_rule: same_hyperparameters_and_early_stopping
+
+splits:
+  train_days: [0, 1, 2, 3, 4, 5]
+  validation_days: [6, 7, 8]
+  evaluation_days: [9, 10, 11]
+  training_contexts: 216
+  validation_contexts: 108
+  evaluation_contexts: 90
+
+folds:
+  - id: fold1
+    predict_days: [0, 1]
+    fit_days: [2, 3, 4, 5]
+  - id: fold2
+    predict_days: [2, 3]
+    fit_days: [0, 1, 4, 5]
+  - id: fold3
+    predict_days: [4, 5]
+    fit_days: [0, 1, 2, 3]
+
+residual:
+  target: U - U_B_oof
+  target_scale: raw_utility
+  train_contexts: all_216_training_contexts
+  validation_base: full_train_M6
+  exclude_empty_set: true
+  oof_only: true
+
+features:
+  name: c0_six_summary
+  per_candidate:
+    - last_mean          # z feature 0, mean over selected nodes
+    - age_mean           # z feature 1
+    - variability_mean   # z feature 6
+    - degree_mean        # z feature 7
+    - k_over_3           # selected set size / 3
+    - time_sin           # z[:,0,10], context-level
+  forbidden:
+    - labels
+    - future_window
+    - evaluation_split
+    - A2_encoder_representation  # would need fold-specific encoder retraining
+
+diagnostics:
+  - residual_mae_bias_variance
+  - residual_by_k_pool_day
+  - residual_by_seen_unseen
+  - base_wrong_direction
+  - residual_gap_best_minus_selected
+  - classic_residual_head_validation_regret
+
+classic_probe:
+  models: [ridge, MLP]
+  ridge_alphas: [0.01, 0.1, 1.0, 10.0]
+  model: MLP
+  hidden: 32
+  max_epochs: 150
+  patience: 15
+  min_delta: 1.0e-6
+  lr: 0.001
+  batch_sets: 512
+  seeds: [0, 1, 2]
+  purpose: residual_learnability_only
+
+gates:
+  c0:
+    require_residual_signal: true
+    require_validation_regret_improvement: true
+    minimum_seed_direction: 2
+  quantum_residual_training: blocked_until_c0_approved
+  evaluation_split: closed
+  l2: blocked
+
+outputs:
+  dry_run_dir: reports/experiment2/c0
+  protocol_dir: docs/experiment2
+  future_run_root: runs/experiment2/c0

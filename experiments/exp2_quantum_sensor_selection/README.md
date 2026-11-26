@@ -7,6 +7,7 @@
 - 量子核 QK-0：完整运行完成；未通过预设 gate；
 - QK-1：未启动；
 - A2 结构条件化 PQC：48-run 正式训练完成，验证选模 `C*=M6`；L1 未通过，不进入 L2；
+- 路线 C：C0 协议与只读 dry-run 接口已建立；未训练量子残差；
 - 不再扩大线路、不重复训练、不迁移 PEMS-BAY/Intel Lab。
 
 ## 研究定位
@@ -44,6 +45,7 @@ A2 是本阶段最后一个已执行候选：它检验结构编码器 + 小规�
 - A2-2 L1 评价结果：`docs/experiment2/22-A2-2-L1评价结果.md`
 - A2-2 身份审计：`docs/experiment2/23-A2-2身份审计.md`
 - 第二阶段综合说明：`docs/experiment2/24-第二阶段综合说明.md`
+- C0 残差诊断协议：`docs/experiment2/25-C0残差诊断协议.md`；接口 `scripts/experiment2/23_c0_residual.py`
 - 配置入口：`configs/experiment2/README.md`
 
 ## 当前不做

@@ -36,6 +36,7 @@
 | 实验二：A2-2 完整执行器 | `experiment2/20_a2_full.py` | 48-run 可恢复执行 |
 | 实验二：A2-2 L1 评价 | `experiment2/21_a2_l1_eval.py` | 冻结清单的 90 上下文评价与日块 bootstrap |
 | 实验二：A2-2 身份审计 | `experiment2/22_a2_identity_audit.py` | 只读核对清理、预测和 checkpoint 哈希 |
+| 实验二：C0 协议接口 | `experiment2/23_c0_residual.py` | 只读 dry-run；OOF/残差训练入口未启用 |
 
 ## 实验一调用关系
 
