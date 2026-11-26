@@ -1,0 +1,486 @@
+{
+  "run_id": "full_58a16e872d554b84",
+  "root": "runs\\experiment2\\a2\\full_58a16e872d554b84",
+  "start_local": "2026-11-26T12:37:59+08:00",
+  "end_local": "2026-11-26T15:01:33.215576+08:00",
+  "wall_minutes": 143.57,
+  "total_tasks": 48,
+  "completed_tasks": 48,
+  "total_epochs": 2523,
+  "by_kind": {
+    "encoder": {
+      "count": 6,
+      "epochs_sum": 289,
+      "stops": {
+        "patience": 6
+      }
+    },
+    "EMLP": {
+      "count": 6,
+      "epochs_sum": 174,
+      "stops": {
+        "patience": 6
+      }
+    },
+    "E-PQC-0": {
+      "count": 18,
+      "epochs_sum": 588,
+      "stops": {
+        "patience": 18
+      }
+    },
+    "E-PQC-C": {
+      "count": 18,
+      "epochs_sum": 1472,
+      "stops": {
+        "patience": 13,
+        "max_epochs": 5
+      }
+    }
+  },
+  "manifest_path": "runs\\experiment2\\a2\\full_58a16e872d554b84\\selection_manifest.json",
+  "manifest_sha256": "1f1f337c6e85520d83db87802717c4fdad03f3066437dd32e4ffcaf3333c8d95",
+  "selected_encoder_lr": 0.001,
+  "selected_E_MLP_lr": 0.001,
+  "selected_PQC_candidate": 5,
+  "PQC_candidate": {
+    "learning_rate": 0.001,
+    "init_scale": 0.02
+  },
+  "C_star": "M6",
+  "evaluation_closed": true,
+  "tasks": [
+    {
+      "run": "encoders\\a2_enc_lr0.0005_s0",
+      "kind": "encoder",
+      "epochs": 60,
+      "stop_reason": "patience",
+      "best_epoch": 44,
+      "best_regret": 0.046468677271350504,
+      "best_mae": 0.08219508182132992
+    },
+    {
+      "run": "encoders\\a2_enc_lr0.0005_s1",
+      "kind": "encoder",
+      "epochs": 55,
+      "stop_reason": "patience",
+      "best_epoch": 39,
+      "best_regret": 0.046724104743908375,
+      "best_mae": 0.06000733751843857
+    },
+    {
+      "run": "encoders\\a2_enc_lr0.0005_s2",
+      "kind": "encoder",
+      "epochs": 50,
+      "stop_reason": "patience",
+      "best_epoch": 34,
+      "best_regret": 0.04651367734424742,
+      "best_mae": 0.04992598370284124
+    },
+    {
+      "run": "encoders\\a2_enc_lr0.001_s0",
+      "kind": "encoder",
+      "epochs": 43,
+      "stop_reason": "patience",
+      "best_epoch": 27,
+      "best_regret": 0.04520921026806706,
+      "best_mae": 0.06548811433827219
+    },
+    {
+      "run": "encoders\\a2_enc_lr0.001_s1",
+      "kind": "encoder",
+      "epochs": 48,
+      "stop_reason": "patience",
+      "best_epoch": 32,
+      "best_regret": 0.04639329811494731,
+      "best_mae": 0.06333245069503393
+    },
+    {
+      "run": "encoders\\a2_enc_lr0.001_s2",
+      "kind": "encoder",
+      "epochs": 33,
+      "stop_reason": "patience",
+      "best_epoch": 17,
+      "best_regret": 0.04681586840586851,
+      "best_mae": 0.07194359345557955
+    },
+    {
+      "run": "heads\\a2_emlp_lr0.0005_s0",
+      "kind": "EMLP",
+      "epochs": 21,
+      "stop_reason": "patience",
+      "best_epoch": 5,
+      "best_regret": 0.04499121179102052,
+      "best_mae": 0.0713102046655994
+    },
+    {
+      "run": "heads\\a2_emlp_lr0.0005_s1",
+      "kind": "EMLP",
+      "epochs": 39,
+      "stop_reason": "patience",
+      "best_epoch": 23,
+      "best_regret": 0.045293950966687424,
+      "best_mae": 0.06738167202424702
+    },
+    {
+      "run": "heads\\a2_emlp_lr0.0005_s2",
+      "kind": "EMLP",
+      "epochs": 37,
+      "stop_reason": "patience",
+      "best_epoch": 21,
+      "best_regret": 0.046233303107769685,
+      "best_mae": 0.0683350734463434
+    },
+    {
+      "run": "heads\\a2_emlp_lr0.001_s0",
+      "kind": "EMLP",
+      "epochs": 21,
+      "stop_reason": "patience",
+      "best_epoch": 5,
+      "best_regret": 0.04475608528990581,
+      "best_mae": 0.0721451291257623
+    },
+    {
+      "run": "heads\\a2_emlp_lr0.001_s1",
+      "kind": "EMLP",
+      "epochs": 31,
+      "stop_reason": "patience",
+      "best_epoch": 15,
+      "best_regret": 0.04549900714841781,
+      "best_mae": 0.06941409126874169
+    },
+    {
+      "run": "heads\\a2_emlp_lr0.001_s2",
+      "kind": "EMLP",
+      "epochs": 25,
+      "stop_reason": "patience",
+      "best_epoch": 9,
+      "best_regret": 0.0458522633345259,
+      "best_mae": 0.07321107466212426
+    },
+    {
+      "run": "heads\\a2_epqc0_c0_s0",
+      "kind": "E-PQC-0",
+      "epochs": 63,
+      "stop_reason": "patience",
+      "best_epoch": 47,
+      "best_regret": 0.07175210192792285,
+      "best_mae": 0.07671369194268861
+    },
+    {
+      "run": "heads\\a2_epqc0_c0_s1",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.07629181844182946,
+      "best_mae": 0.39719765200504775
+    },
+    {
+      "run": "heads\\a2_epqc0_c0_s2",
+      "kind": "E-PQC-0",
+      "epochs": 17,
+      "stop_reason": "patience",
+      "best_epoch": 1,
+      "best_regret": 0.08779269495623199,
+      "best_mae": 0.3039248922671065
+    },
+    {
+      "run": "heads\\a2_epqc0_c1_s0",
+      "kind": "E-PQC-0",
+      "epochs": 63,
+      "stop_reason": "patience",
+      "best_epoch": 47,
+      "best_regret": 0.07175210192792285,
+      "best_mae": 0.07671848207493992
+    },
+    {
+      "run": "heads\\a2_epqc0_c1_s1",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.07629181844182946,
+      "best_mae": 0.3972052650624419
+    },
+    {
+      "run": "heads\\a2_epqc0_c1_s2",
+      "kind": "E-PQC-0",
+      "epochs": 17,
+      "stop_reason": "patience",
+      "best_epoch": 1,
+      "best_regret": 0.08776928609699425,
+      "best_mae": 0.3039561507226981
+    },
+    {
+      "run": "heads\\a2_epqc0_c2_s0",
+      "kind": "E-PQC-0",
+      "epochs": 63,
+      "stop_reason": "patience",
+      "best_epoch": 47,
+      "best_regret": 0.07167845270651918,
+      "best_mae": 0.07672901844204744
+    },
+    {
+      "run": "heads\\a2_epqc0_c2_s1",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.07639988835766834,
+      "best_mae": 0.39720051009940816
+    },
+    {
+      "run": "heads\\a2_epqc0_c2_s2",
+      "kind": "E-PQC-0",
+      "epochs": 17,
+      "stop_reason": "patience",
+      "best_epoch": 1,
+      "best_regret": 0.08786443558366554,
+      "best_mae": 0.3040007496731173
+    },
+    {
+      "run": "heads\\a2_epqc0_c3_s0",
+      "kind": "E-PQC-0",
+      "epochs": 68,
+      "stop_reason": "patience",
+      "best_epoch": 52,
+      "best_regret": 0.06504920527979287,
+      "best_mae": 0.05944927220081891
+    },
+    {
+      "run": "heads\\a2_epqc0_c3_s1",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.07684837507360381,
+      "best_mae": 0.38385392977455063
+    },
+    {
+      "run": "heads\\a2_epqc0_c3_s2",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.08779269495623199,
+      "best_mae": 0.3039094086280377
+    },
+    {
+      "run": "heads\\a2_epqc0_c4_s0",
+      "kind": "E-PQC-0",
+      "epochs": 68,
+      "stop_reason": "patience",
+      "best_epoch": 52,
+      "best_regret": 0.06511460581502361,
+      "best_mae": 0.05940715460367094
+    },
+    {
+      "run": "heads\\a2_epqc0_c4_s1",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.07684497932384997,
+      "best_mae": 0.3838754114360381
+    },
+    {
+      "run": "heads\\a2_epqc0_c4_s2",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.08776928609699425,
+      "best_mae": 0.303930518233137
+    },
+    {
+      "run": "heads\\a2_epqc0_c5_s0",
+      "kind": "E-PQC-0",
+      "epochs": 68,
+      "stop_reason": "patience",
+      "best_epoch": 52,
+      "best_regret": 0.06498674261778037,
+      "best_mae": 0.05930223366605723
+    },
+    {
+      "run": "heads\\a2_epqc0_c5_s1",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.07690012663833885,
+      "best_mae": 0.38392197149608226
+    },
+    {
+      "run": "heads\\a2_epqc0_c5_s2",
+      "kind": "E-PQC-0",
+      "epochs": 16,
+      "stop_reason": "patience",
+      "best_epoch": 0,
+      "best_regret": 0.08786443558366554,
+      "best_mae": 0.3039610504752433
+    },
+    {
+      "run": "heads\\a2_epqcc_c0_s0",
+      "kind": "E-PQC-C",
+      "epochs": 122,
+      "stop_reason": "patience",
+      "best_epoch": 106,
+      "best_regret": 0.044564665706257556,
+      "best_mae": 0.05924844486318278
+    },
+    {
+      "run": "heads\\a2_epqcc_c0_s1",
+      "kind": "E-PQC-C",
+      "epochs": 32,
+      "stop_reason": "patience",
+      "best_epoch": 16,
+      "best_regret": 0.04458671177970306,
+      "best_mae": 0.05298968481351657
+    },
+    {
+      "run": "heads\\a2_epqcc_c0_s2",
+      "kind": "E-PQC-C",
+      "epochs": 51,
+      "stop_reason": "patience",
+      "best_epoch": 35,
+      "best_regret": 0.06940621920505127,
+      "best_mae": 0.05091061147705797
+    },
+    {
+      "run": "heads\\a2_epqcc_c1_s0",
+      "kind": "E-PQC-C",
+      "epochs": 106,
+      "stop_reason": "patience",
+      "best_epoch": 90,
+      "best_regret": 0.044716326489319426,
+      "best_mae": 0.05891128309319322
+    },
+    {
+      "run": "heads\\a2_epqcc_c1_s1",
+      "kind": "E-PQC-C",
+      "epochs": 33,
+      "stop_reason": "patience",
+      "best_epoch": 17,
+      "best_regret": 0.04452599132064907,
+      "best_mae": 0.05282066376231409
+    },
+    {
+      "run": "heads\\a2_epqcc_c1_s2",
+      "kind": "E-PQC-C",
+      "epochs": 150,
+      "stop_reason": "max_epochs",
+      "best_epoch": 147,
+      "best_regret": 0.05560379463782274,
+      "best_mae": 0.06489304434716289
+    },
+    {
+      "run": "heads\\a2_epqcc_c2_s0",
+      "kind": "E-PQC-C",
+      "epochs": 22,
+      "stop_reason": "patience",
+      "best_epoch": 6,
+      "best_regret": 0.07771495970489584,
+      "best_mae": 0.1404428906796999
+    },
+    {
+      "run": "heads\\a2_epqcc_c2_s1",
+      "kind": "E-PQC-C",
+      "epochs": 35,
+      "stop_reason": "patience",
+      "best_epoch": 19,
+      "best_regret": 0.045083895422657366,
+      "best_mae": 0.05254093807640809
+    },
+    {
+      "run": "heads\\a2_epqcc_c2_s2",
+      "kind": "E-PQC-C",
+      "epochs": 150,
+      "stop_reason": "max_epochs",
+      "best_epoch": 147,
+      "best_regret": 0.055808880944087015,
+      "best_mae": 0.06490278149348343
+    },
+    {
+      "run": "heads\\a2_epqcc_c3_s0",
+      "kind": "E-PQC-C",
+      "epochs": 82,
+      "stop_reason": "patience",
+      "best_epoch": 66,
+      "best_regret": 0.0444367024902808,
+      "best_mae": 0.059156935537450744
+    },
+    {
+      "run": "heads\\a2_epqcc_c3_s1",
+      "kind": "E-PQC-C",
+      "epochs": 24,
+      "stop_reason": "patience",
+      "best_epoch": 8,
+      "best_regret": 0.04607675732371003,
+      "best_mae": 0.05281635641130804
+    },
+    {
+      "run": "heads\\a2_epqcc_c3_s2",
+      "kind": "E-PQC-C",
+      "epochs": 150,
+      "stop_reason": "max_epochs",
+      "best_epoch": 147,
+      "best_regret": 0.051555726967487996,
+      "best_mae": 0.0657583864589698
+    },
+    {
+      "run": "heads\\a2_epqcc_c4_s0",
+      "kind": "E-PQC-C",
+      "epochs": 82,
+      "stop_reason": "patience",
+      "best_epoch": 66,
+      "best_regret": 0.0444367024902808,
+      "best_mae": 0.059150640115941865
+    },
+    {
+      "run": "heads\\a2_epqcc_c4_s1",
+      "kind": "E-PQC-C",
+      "epochs": 24,
+      "stop_reason": "patience",
+      "best_epoch": 8,
+      "best_regret": 0.045365733188483304,
+      "best_mae": 0.05271528624348121
+    },
+    {
+      "run": "heads\\a2_epqcc_c4_s2",
+      "kind": "E-PQC-C",
+      "epochs": 150,
+      "stop_reason": "max_epochs",
+      "best_epoch": 147,
+      "best_regret": 0.051495285385547485,
+      "best_mae": 0.06576201945734166
+    },
+    {
+      "run": "heads\\a2_epqcc_c5_s0",
+      "kind": "E-PQC-C",
+      "epochs": 85,
+      "stop_reason": "patience",
+      "best_epoch": 69,
+      "best_regret": 0.04448529590132802,
+      "best_mae": 0.059037778553970924
+    },
+    {
+      "run": "heads\\a2_epqcc_c5_s1",
+      "kind": "E-PQC-C",
+      "epochs": 24,
+      "stop_reason": "patience",
+      "best_epoch": 8,
+      "best_regret": 0.04478003521077835,
+      "best_mae": 0.052507654266582916
+    },
+    {
+      "run": "heads\\a2_epqcc_c5_s2",
+      "kind": "E-PQC-C",
+      "epochs": 150,
+      "stop_reason": "max_epochs",
+      "best_epoch": 148,
+      "best_regret": 0.051564437695479345,
+      "best_mae": 0.06558200367492793
+    }
+  ]
+}
