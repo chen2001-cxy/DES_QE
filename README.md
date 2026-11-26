@@ -4,16 +4,16 @@
 
 换会话从[项目接续指南](../../项目接续指南.md)开始。[研究主线](../../研究目标与实验主线.md)记录研究问题与阶段衔接，[当前进度表](../../当前进度表.md)记录实际运行节点。
 
-实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二的 METR-LA PQC V1 和 QK-0 已完成，分别未达到候选任务收益阈值和选择质量门槛。当前主线 A2 在共享结构表示上比较经典头和量子头，按局部选择效果决定是否接入全网络重建。
+实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二的 METR-LA PQC V1、QK-0 和结构条件化 PQC V2（A2）均已完成：V1 未达到候选任务收益，QK-0 未过选择质量门槛，A2 的 L1 局部评价未通过，因此不进入全网络 L2。下一研究分支按[研究主线](../../研究目标与实验主线.md)另行裁决。
 
 ## 0. 当前入口（实验一 / 实验二）
 
-A2 已完成 48-run × 1 epoch 验收。续跑上限修复见 `deafd25`，正式训练与评价状态按[当前进度表](../../当前进度表.md)及实际运行清单确认。
+A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运行 `full_58a16e872d554b84` 用时 143.57 分钟；L1 主差值为 −0.002712，0/3 种子方向为正，不进入 L2。
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1协议](docs/experiment2/01-实验二协议_草稿.md) · [METR-LA初步结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0协议](docs/experiment2/11-量子核QK-0协议_草稿.md) · [QK-I1 smoke](docs/experiment2/12-QK-I1最小实现与smoke.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2-0协议](docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md)
+- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2协议](docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md) · [A2正式训练与选模](docs/experiment2/21-A2-2正式训练与验证选模结果.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 

@@ -73,4 +73,4 @@ DES_QE/
 - 沿现有实验编号使用 `runs/experimentN/`、`reports/experimentN/`、`data_processed/experimentN/` 与 `deliverables/experimentN/`，按产物用途建立实际需要的目录；
 - 配置进入 `configs/experimentN/`；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
-- A2 的训练子链和编排入口分别为 `scripts/experiment2/19_a2_chain.py`、`20_a2_full.py`，配置为 `configs/experiment2/a2_formal.yaml`。验收运行 `runs/experiment2/a2/full_1e511b82276f44f1/` 对应 [48-run × 1 epoch 报告](experiment2/20-A2-2完整执行器短程验收.md)。正式训练按其独立 run ID 登记。报告、机器汇总与训练权重分别归入文档、结果与运行层。
+- A2 的训练子链和正式编排入口分别为 `scripts/experiment2/19_a2_chain.py`、`20_a2_full.py`，配置为 `configs/experiment2/a2_formal.yaml`。单轮验收保存在 `runs/experiment2/a2/full_1e511b82276f44f1/`；正式训练身份为 `runs/experiment2/a2/full_58a16e872d554b84/`，对应[正式训练与选模结果](experiment2/21-A2-2正式训练与验证选模结果.md)。L1 入口为 `scripts/experiment2/21_a2_l1_eval.py`，机器结果在 `reports/experiment2/a2/l1_eval/`，对应[L1 评价结果](experiment2/22-A2-2-L1评价结果.md)。A2 未过 L1，不建立 L2 产物目录。
