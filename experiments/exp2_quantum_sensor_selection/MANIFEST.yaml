@@ -93,7 +93,7 @@ outputs:
       sha256: d7c677ce36345f3bc6c64134ab60d5210acd45c76c78bd987cc9254c908e3be8
     comprehensive_report:
       path: docs/experiment2/24-第二阶段综合说明.md
-      sha256: 659efa84c87b57e7c60720eca95b4016b329cf4b5a56782c1a8f62fe5a7d2a8e
+      sha256: edfb66166bdd82b97d1888241b82aaad319d923c304f8c5b541ca9d1ba0736b9
   c0:
     status: probe_failed
     protocol:
