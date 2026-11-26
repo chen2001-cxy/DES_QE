@@ -33,7 +33,8 @@
 | 实验二：A2-1R smoke | `experiment2/17_a2_smoke.py` | 修复形状/图距离后 seed 0 三 epoch；不打开评价段 |
 | 实验二：A2-2 计划/预检 | `experiment2/18_a2_train.py` | 48-run dry-run、M6 身份与短程 precheck；不跑完整网格 |
 | 实验二：A2-2 训练链 pilot | `experiment2/19_a2_chain.py` | 逐 epoch、最佳 checkpoint、resume 与配对 pilot |
-| 实验二：A2-2 完整执行器 | `experiment2/20_a2_full.py` | 48-run 可恢复执行；正式训练需另行批准 |
+| 实验二：A2-2 完整执行器 | `experiment2/20_a2_full.py` | 48-run 可恢复执行 |
+| 实验二：A2-2 L1 评价 | `experiment2/21_a2_l1_eval.py` | 冻结清单的 90 上下文评价与日块 bootstrap |
 
 ## 实验一调用关系
 

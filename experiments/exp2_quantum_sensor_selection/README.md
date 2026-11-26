@@ -38,6 +38,7 @@
 - A2-2 训练链短程预检：`docs/experiment2/19-A2-2训练链短程预检.md`
 - A2-2 完整执行器短程验收：`docs/experiment2/20-A2-2完整执行器短程验收.md`
 - A2-2 正式训练与验证选模结果：`docs/experiment2/21-A2-2正式训练与验证选模结果.md`
+- A2-2 L1 评价结果：`docs/experiment2/22-A2-2-L1评价结果.md`
 - 配置入口：`configs/experiment2/README.md`
 
 ## 当前不做
