@@ -4,7 +4,7 @@
 
 换会话从[项目接续指南](../../项目接续指南.md)开始。[研究主线](../../研究目标与实验主线.md)记录研究问题与阶段衔接，[当前进度表](../../当前进度表.md)记录实际运行节点。
 
-实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二的 METR-LA PQC V1、QK-0 和结构条件化 PQC V2（A2）均已完成：V1 未达到候选任务收益，QK-0 未过选择质量门槛，A2 的 L1 局部评价未通过，因此不进入全网络 L2。用户已选择下一候选路线 C（经典底座 + 量子残差）；当前仅进入 C0 残差诊断与协议设计，尚未实现或训练。
+实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二的 METR-LA PQC V1、QK-0 和结构条件化 PQC V2（A2）均已完成：V1 未达到候选任务收益，QK-0 未过选择质量门槛，A2 的 L1 局部评价未通过，因此不进入全网络 L2。当前进入候选路线 C（经典底座 + 量子残差）：C0 的 3 seeds × 3 folds 折外 M6 基础预测已经完成并冻结，下一步是经典 Ridge/MLP 残差探针与 C0 可学性判断；量子残差、评价段和 L2 仍未启动。
 
 ## 0. 当前入口（实验一 / 实验二）
 
@@ -13,7 +13,7 @@ A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2协议](docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md) · [A2正式训练与选模](docs/experiment2/21-A2-2正式训练与验证选模结果.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md)
+- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2协议](docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md) · [A2正式训练与选模](docs/experiment2/21-A2-2正式训练与验证选模结果.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md) · [C0协议](docs/experiment2/25-C0残差诊断协议.md) · [C0 OOF结果](docs/experiment2/26-C0-OOF基础预测结果.md)
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
