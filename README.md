@@ -2,9 +2,13 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二的 METR-LA PQC V1 与量子核 QK-0 两条试点分支已经关闭：PQC V1 未达到候选任务收益阈值，QK-0 未通过预设选择质量门槛。当前主线回到预设进程优先的结构条件化变分量子线路：PQC V2 的 A2-1R 最小实现及 A2-2 计划与短程预检已经通过，下一步实现正式训练、checkpoint 与验证选模链；评价仍关闭。PEMS-BAY 与 Intel Lab 的后续作用待定。
+研究主线与阶段衔接见 [研究目标与实验主线](../../研究目标与实验主线.md)。第二阶段围绕任务相关的局部量子效用学习推进；当前 A2 比较冻结结构表示上的经典与量子头，最终以是否帮助经典主动感知作出更好选择来判断研究价值。
+
+实验一已冻结（tag `experiment1-complete-2026-11-17`）：三数据集基础选择、高阶效用与 Deep Sets 集合学习已收尾。实验二的 METR-LA PQC V1 与量子核 QK-0 两条试点分支已经关闭：PQC V1 未达到候选任务收益阈值，QK-0 未通过预设选择质量门槛。当前主线回到预设进程优先的结构条件化变分量子线路：PQC V2 已完成接口、计划、资源与跨进程恢复 pilot，下一步完成正式 48-run 执行器与验证选模链；评价仍关闭。PEMS-BAY 与 Intel Lab 的后续作用待定。
 
 ## 0. 当前入口（实验一 / 实验二）
+
+2026-11-26：A2 已完成跨进程 checkpoint 恢复 pilot（`3af5b2e`）。正式 48-run 执行器、两级共享配置选模和正式清单仍待实现，评价段关闭；本次 pilot 数字使用缩放效用尺度，正式链需统一还原原始效用尺度后与 M6 比较。
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
