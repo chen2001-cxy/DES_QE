@@ -1,6 +1,6 @@
 # 项目结构（2026-11-26）
 
-研究路线与阶段交付的统一导航见 [研究目标与实验主线](../../../研究目标与实验主线.md)。A2 当前已具备 `scripts/experiment2/19_a2_chain.py` 跨进程恢复 pilot；机器预检位于 `reports/experiment2/a2/chain_pilot/`，说明位于 `docs/experiment2/19-A2-2训练链短程预检.md`。完整 48-run 执行器与正式选模清单尚未实现，pilot 目录不作为正式训练结果。
+研究路线与阶段交付的统一导航见 [研究目标与实验主线](../../../研究目标与实验主线.md)。A2 的 `scripts/experiment2/19_a2_chain.py` 提供训练子链，`20_a2_full.py` 提供完整编排；`runs/experiment2/a2/full_90a6450b68e20bfc/` 是 48-run × 1 epoch 验收产物，说明见 `docs/experiment2/20-A2-2完整执行器短程验收.md`。长跑审核尚未通过，正式 150 epoch 训练未启动。
 
 实验一已冻结，身份清单见 `experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml`。实验二的 METR-LA PQC V1 与量子核 QK-0 试点分支已经关闭，结果分别位于 `docs/experiment2/09-METR-LA-PQC-V1初步结果.md` 与 `docs/experiment2/14-QK-0结果审核.md`。当前主线是结构条件化 PQC V2：A2-1R 最小实现已通过，A2-2 已完成计划 dry-run、M6 身份核验和短程资源预检，正式训练链与评价仍关闭。本文件是当前结构的唯一说明，迁移过程由 Git 历史保存。
 

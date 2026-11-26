@@ -8,7 +8,7 @@
 
 ## 0. 当前入口（实验一 / 实验二）
 
-2026-11-26：A2 已完成跨进程 checkpoint 恢复 pilot（`3af5b2e`）。正式 48-run 执行器、两级共享配置选模和正式清单仍待实现，评价段关闭；本次 pilot 数字使用缩放效用尺度，正式链需统一还原原始效用尺度后与 M6 比较。
+2026-11-26：A2 完整编排已实现并完成 48-run × 1 epoch 验收（`051b7a9`）。正式长跑尚未通过审核，执行参数身份、恢复轮数/初始化、原始指标尺度与冻结依赖清单需贯通；评价段关闭。单 epoch 产物登记为执行验收。
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
