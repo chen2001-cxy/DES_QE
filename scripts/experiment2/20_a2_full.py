@@ -92,11 +92,16 @@ def build_reps(sd, cfg, root, selected_lr, seeds):
 
 
 def remaining(outdir: Path, max_epochs: int) -> int:
+    last = outdir / "last.pt"
+    if last.exists():
+        payload = torch.load(last, weights_only=False)
+        done = int(payload["epoch"]) + 1
+        return max(0, max_epochs - done)
     mp = outdir / "metrics.json"
     if not mp.exists():
         return max_epochs
     done = int(json.loads(mp.read_text(encoding="utf-8")).get("completed_epochs", 0))
-    return max(1, max_epochs - done)
+    return max(0, max_epochs - done)
 
 
 def choose(scores: dict, keys):

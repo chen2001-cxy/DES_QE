@@ -111,6 +111,11 @@ def load_encoder_best(outdir: Path):
     return enc, payload
 
 
+def training_end(start: int, requested: int, target: int) -> int:
+    """Hard cap for any recovered segment."""
+    return min(int(start) + max(0, int(requested)), int(target))
+
+
 def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, identity=None, target_epochs=3):
     if identity is not None and prepare_run(outdir, identity, resume):
         enc, payload = load_encoder_best(outdir)
@@ -141,43 +146,45 @@ def train_encoder_segment(sd, cfg, lr, seed, epochs, outdir, resume=False, ident
     min_delta = float(cfg["encoder"].get("early_stopping_min_delta", 0.0))
     if 'stale' not in locals():
         stale = 0
-    for epoch in range(start, start + epochs):
-        rng = np.random.default_rng(seed * 1000 + epoch)
-        order = rng.permutation(train)
-        for j in range(0, len(order), int(cfg["encoder"]["batch_contexts"])):
-            idx = order[j:j + int(cfg["encoder"]["batch_contexts"])]
-            x, m, ni, a, d, c, y = batch(sd, idx, seen)
-            z, _ = enc(x, m, ni, a, d, c)
-            z0, _ = enc(x, torch.zeros_like(m), ni, a, d, c)
-            loss = torch.mean((aux(z, z0[:, :1, :]) - y) ** 2)
-            opt.zero_grad(); loss.backward(); opt.step()
-        with torch.no_grad():
-            x, m, ni, a, d, c, y = batch(sd, val, allmask)
-            z, _ = enc(x, m, ni, a, d, c)
-            z0, _ = enc(x, torch.zeros_like(m), ni, a, d, c)
-            pred = aux(z, z0[:, :1, :])
-            met = regret_metrics(pred.numpy(), y.numpy(), sd.data)
-        history.append({"epoch": epoch, **met})
-        improved = best is None or met["regret"] < best["regret"] - min_delta
-        if not improved and best is not None and abs(met["regret"] - best["regret"]) <= min_delta:
-            improved = met["mae"] < best["mae"]
-        if improved:
-            best = {"epoch": epoch, **met}
-            stale = 0
-            save_ckpt(outdir / "best.pt", {"encoder": enc.state_dict(), "aux": aux.state_dict(),
-                                           "opt": opt.state_dict(), "epoch": epoch,
-                                           "history": history, "best": best, "stale": stale})
-        else:
-            stale += 1
-        save_ckpt(ckpt, {"encoder": enc.state_dict(), "aux": aux.state_dict(),
-                         "opt": opt.state_dict(), "epoch": epoch,
-                         "history": history, "best": best, "stale": stale})
-        if stale >= patience:
-            stop_reason = "patience"
-            break
+    if start >= int(target_epochs):
+        stop_reason = "target_reached"
     else:
         stop_reason = "max_epochs"
-    done = stop_reason == "patience" or history[-1]["epoch"] + 1 >= int(target_epochs)
+        for epoch in range(start, training_end(start, epochs, target_epochs)):
+            rng = np.random.default_rng(seed * 1000 + epoch)
+            order = rng.permutation(train)
+            for j in range(0, len(order), int(cfg["encoder"]["batch_contexts"])):
+                idx = order[j:j + int(cfg["encoder"]["batch_contexts"])]
+                x, m, ni, a, d, c, y = batch(sd, idx, seen)
+                z, _ = enc(x, m, ni, a, d, c)
+                z0, _ = enc(x, torch.zeros_like(m), ni, a, d, c)
+                loss = torch.mean((aux(z, z0[:, :1, :]) - y) ** 2)
+                opt.zero_grad(); loss.backward(); opt.step()
+            with torch.no_grad():
+                x, m, ni, a, d, c, y = batch(sd, val, allmask)
+                z, _ = enc(x, m, ni, a, d, c)
+                z0, _ = enc(x, torch.zeros_like(m), ni, a, d, c)
+                pred = aux(z, z0[:, :1, :])
+                met = regret_metrics(pred.numpy(), y.numpy(), sd.data)
+            history.append({"epoch": epoch, **met})
+            improved = best is None or met["regret"] < best["regret"] - min_delta
+            if not improved and best is not None and abs(met["regret"] - best["regret"]) <= min_delta:
+                improved = met["mae"] < best["mae"]
+            if improved:
+                best = {"epoch": epoch, **met}
+                stale = 0
+                save_ckpt(outdir / "best.pt", {"encoder": enc.state_dict(), "aux": aux.state_dict(),
+                                               "opt": opt.state_dict(), "epoch": epoch,
+                                               "history": history, "best": best, "stale": stale})
+            else:
+                stale += 1
+            save_ckpt(ckpt, {"encoder": enc.state_dict(), "aux": aux.state_dict(),
+                             "opt": opt.state_dict(), "epoch": epoch,
+                             "history": history, "best": best, "stale": stale})
+            if stale >= patience:
+                stop_reason = "patience"
+                break
+    done = stop_reason in ("patience", "target_reached") or history[-1]["epoch"] + 1 >= int(target_epochs)
     save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
                                         "completed": done, "stop_reason": stop_reason,
                                         "history": history, "best": best,
@@ -227,42 +234,44 @@ def train_head_segment(sd, cfg, model, x_train, y_train, empty, x_val, y_val,
     min_delta = float(cfg["heads"].get("early_stopping_min_delta", 0.0))
     if 'stale' not in locals():
         stale = 0
-    for epoch in range(start, start + epochs):
-        order = np.random.default_rng(seed * 1000 + epoch).permutation(n)
-        for j in range(0, n, 512):
-            ids = order[j:j + 512]
-            xb = torch.tensor(xf[ids], dtype=torch.float64).unsqueeze(1)
-            eb = torch.tensor(ef[ids], dtype=torch.float64).unsqueeze(1)
-            yb = torch.tensor(yf[ids], dtype=torch.float64)
-            pred = model(xb, eb).squeeze(1)
-            assert pred.shape == yb.shape
-            loss = torch.mean((pred - yb) ** 2)
-            opt.zero_grad(); loss.backward(); opt.step()
-        with torch.no_grad():
-            xb = xvf.unsqueeze(1); eb = ev.unsqueeze(1)
-            pred = model(torch.tensor(xb, dtype=torch.float64),
-                         torch.tensor(eb, dtype=torch.float64)).squeeze(1)
-            met = regret_metrics(pred.numpy().reshape(x_val.shape[0], -1),
-                                 y_val.numpy(), sd.data)
-        history.append({"epoch": epoch, **met})
-        improved = best is None or met["regret"] < best["regret"] - min_delta
-        if not improved and best is not None and abs(met["regret"] - best["regret"]) <= min_delta:
-            improved = met["mae"] < best["mae"]
-        if improved:
-            best = {"epoch": epoch, **met}
-            stale = 0
-            save_ckpt(outdir / "best.pt", {"model": model.state_dict(), "opt": opt.state_dict(),
-                                           "epoch": epoch, "history": history, "best": best})
-        else:
-            stale += 1
-        save_ckpt(ckpt, {"model": model.state_dict(), "opt": opt.state_dict(),
-                         "epoch": epoch, "history": history, "best": best, "stale": stale})
-        if stale >= patience:
-            stop_reason = "patience"
-            break
+    if start >= int(target_epochs):
+        stop_reason = "target_reached"
     else:
         stop_reason = "max_epochs"
-    done = stop_reason == "patience" or history[-1]["epoch"] + 1 >= int(target_epochs)
+        for epoch in range(start, training_end(start, epochs, target_epochs)):
+            order = np.random.default_rng(seed * 1000 + epoch).permutation(n)
+            for j in range(0, n, 512):
+                ids = order[j:j + 512]
+                xb = torch.tensor(xf[ids], dtype=torch.float64).unsqueeze(1)
+                eb = torch.tensor(ef[ids], dtype=torch.float64).unsqueeze(1)
+                yb = torch.tensor(yf[ids], dtype=torch.float64)
+                pred = model(xb, eb).squeeze(1)
+                assert pred.shape == yb.shape
+                loss = torch.mean((pred - yb) ** 2)
+                opt.zero_grad(); loss.backward(); opt.step()
+            with torch.no_grad():
+                xb = xvf.unsqueeze(1); eb = ev.unsqueeze(1)
+                pred = model(torch.tensor(xb, dtype=torch.float64),
+                             torch.tensor(eb, dtype=torch.float64)).squeeze(1)
+                met = regret_metrics(pred.numpy().reshape(x_val.shape[0], -1),
+                                     y_val.numpy(), sd.data)
+            history.append({"epoch": epoch, **met})
+            improved = best is None or met["regret"] < best["regret"] - min_delta
+            if not improved and best is not None and abs(met["regret"] - best["regret"]) <= min_delta:
+                improved = met["mae"] < best["mae"]
+            if improved:
+                best = {"epoch": epoch, **met}
+                stale = 0
+                save_ckpt(outdir / "best.pt", {"model": model.state_dict(), "opt": opt.state_dict(),
+                                               "epoch": epoch, "history": history, "best": best})
+            else:
+                stale += 1
+            save_ckpt(ckpt, {"model": model.state_dict(), "opt": opt.state_dict(),
+                             "epoch": epoch, "history": history, "best": best, "stale": stale})
+            if stale >= patience:
+                stop_reason = "patience"
+                break
+    done = stop_reason in ("patience", "target_reached") or history[-1]["epoch"] + 1 >= int(target_epochs)
     save_json(outdir / "metrics.json", {"completed_epochs": history[-1]["epoch"] + 1,
                                         "completed": done, "stop_reason": stop_reason,
                                         "history": history, "best": best,

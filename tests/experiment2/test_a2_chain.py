@@ -46,6 +46,35 @@ def test_unseen_perturbation_does_not_change_validation_metrics():
     assert abs(raw["mae"] - 2 * scaled["mae"]) < 1e-12
 
 
+def test_resume_progress_prefers_last_checkpoint():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("a2_full", ROOT / "scripts/experiment2/20_a2_full.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    path = ROOT / "tmp" / "a2_resume_progress"
+    path.mkdir(parents=True, exist_ok=True)
+    try:
+        torch.save({"epoch": 10, "history": [], "best": {}}, path / "last.pt")
+        (path / "metrics.json").write_text('{"completed_epochs": 5}', encoding="utf-8")
+        assert mod.remaining(path, 150) == 139
+        (path / "metrics.json").unlink()
+        assert mod.remaining(path, 150) == 139
+        torch.save({"epoch": 149, "history": [], "best": {}}, path / "last.pt")
+        assert mod.remaining(path, 150) == 0
+    finally:
+        for f in path.glob("*"):
+            f.unlink()
+        path.rmdir()
+
+
+def test_epoch_window_cannot_exceed_target():
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("a2_chain", ROOT / "scripts/experiment2/19_a2_chain.py")
+    mod = module_from_spec(spec); spec.loader.exec_module(mod)
+    assert mod.training_end(10, 150, 150) == 150
+    assert mod.training_end(10, 150, 12) == 12
+    assert mod.training_end(150, 10, 150) == 150
+
+
 def test_encoder_best_is_loaded_instead_of_last():
     mod = _module()
     work = ROOT / "tmp"
