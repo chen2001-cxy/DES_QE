@@ -1,6 +1,6 @@
 # 实验二复现入口（METR-LA 闭环）
 
-> 状态：PQC V1 与完整 QK-0 已完成；PQC V1 未达候选收益，QK-0 未过预设 gate；QK-1 未启动。  
+> 状态：PQC V1、QK-0 与 A2 已完成；A2 L1 未通过，不进入 L2。  
 > 不要求重跑；以下命令用于身份核验和已冻结结果复现。
 
 ## 当前可执行
@@ -18,6 +18,16 @@ python scripts/experiment2/15_run_qk0.py --smoke
 
 # QK-I2 dry-run（不写文件）
 python scripts/experiment2/16_run_qk0_full.py --dry-run
+
+# A2 L1 身份审计（只读，不重跑评价）
+python scripts/experiment2/22_a2_identity_audit.py
+```
+
+A2 正式训练与 L1 已执行一次；正式结果在：
+
+```text
+runs/experiment2/a2/full_58a16e872d554b84/
+reports/experiment2/a2/l1_eval/
 ```
 
 完整 QK-0 已执行一次，正式结果在：
@@ -35,7 +45,8 @@ reports/experiment2/qk0/full_7218b9724911ffde/
 3. 16 个选中 checkpoint 评价；
 4. `05_aggregate_eval.py` 生成 PQC 汇总；
 5. 完整 QK-0：512/256/128、9 个验证上下文、五种核、验证段选 λ；
-6. QK-0 gate 未通过，QK-1 不启动。
+6. QK-0 gate 未通过，QK-1 不启动；
+7. A2：48-run 正式训练、验证选模、L1 评价；L1 未通过。
 
 ## 身份
 
@@ -46,6 +57,9 @@ reports/experiment2/qk0/full_7218b9724911ffde/
 - QK-0 配置：`configs/experiment2/qk0.yaml`
 - PQC 结果：`reports/experiment2/<run_id>/`
 - QK-0 结果：`reports/experiment2/qk0/full_7218b9724911ffde/`
+- A2 正式清单：`runs/experiment2/a2/full_58a16e872d554b84/selection_manifest.json`
+- A2 L1 结果：`reports/experiment2/a2/l1_eval/summary.json`
+- A2 身份审计：`reports/experiment2/a2/l1_eval/identity_audit.json`
 - 身份清单：`experiments/exp2_quantum_sensor_selection/MANIFEST.yaml`
 
-不覆盖实验一产物，不把 QK-0 验证段筛选写成正式任务优势。
+不覆盖实验一产物，不把 QK-0 验证段筛选写成正式任务优势；不重跑 A2 L1，不进入 L2。

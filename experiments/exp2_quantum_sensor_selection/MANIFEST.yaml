@@ -1,12 +1,15 @@
 experiment: exp2_quantum_sensor_selection
-status: closed_metr_la_pqc_no_benefit_qk0_gate_failed
+status: closed_metr_la_pqc_no_benefit_qk0_gate_failed_a2_l1_failed
 created: 2026-11-24
-closed: 2026-11-25
+closed: 2026-11-26
 problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
 inputs:
   cache:
     path: reports/09_set_cache_full_088cac8d.npz
     sha256: f47d2b8be72223cfceaf87733b3366d23527fa8cad9eedfab136858d6a425d76
+  graph:
+    path: data_processed/metr_la_v2/adj_sym_noloop.npy
+    sha256: 0634ae4a94104f7bbd11c147afc7c8b2675b91813c75c5e5e40fa84fc92ef928
   combination_index:
     path: data_processed/experiment2/metr_la/combinations/combination_index_seed2026.npz
     sha256: c9a70603123d6ae9e4335c19c680c25020148a18b0a018bfb96e2d0ddd6cc975
@@ -51,4 +54,44 @@ outputs:
     result_report:
       path: docs/experiment2/14-QK-0结果审核.md
       sha256: 6e3079de72cb20cee633cdd57a8cba5ad5694f8ac1fe09e46fbdee7f55ed13d4
-notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。METR-LA 量子分支关闭。
+  a2:
+    status: l1_failed_no_l2
+    run_id: full_58a16e872d554b84
+    directory: runs/experiment2/a2/full_58a16e872d554b84
+    wall_minutes: 143.57
+    tasks: 48
+    selection_manifest:
+      path: runs/experiment2/a2/full_58a16e872d554b84/selection_manifest.json
+      sha256: 1f1f337c6e85520d83db87802717c4fdad03f3066437dd32e4ffcaf3333c8d95
+    run_summary:
+      path: reports/experiment2/a2/formal_run_summary.json
+      sha256: ecaf5779b7cd5ab7f73b1d9a14317a68cb4afc3ef008c1e01fef77ea31d38e4c
+    start_record:
+      path: reports/experiment2/a2/formal_start.json
+      sha256: b682b5f4eeb7274c9a6170176932785936556764cdee277421e2631cf8430f36
+    config_normalized_sha256: afd7ab063ae1fd9ea14e3897e70bf3169a9d1883d9d4ed75b66cdf02dec301ca
+    cstar: M6
+    l1:
+      status: failed
+      summary:
+        path: reports/experiment2/a2/l1_eval/summary.json
+        sha256: 91d6219007a62eae9db9b8321dfb1374cbb84c6bded7d000e695d5287c0bb59c
+      predictions:
+        path: reports/experiment2/a2/l1_eval/predictions.npz
+        sha256: 4490e871802f4d7a43f718e8f265d8be38aae32797735bc9eb1da3911c462548
+      identity_audit:
+        path: reports/experiment2/a2/l1_eval/identity_audit.json
+        sha256: 1af2a1125a9338c413845ac229a873d125d59625deebddfd0a0cf52b7e2752ad
+      report:
+        path: docs/experiment2/22-A2-2-L1评价结果.md
+        sha256: 60ce08ef99ac24f2d8fde79e3a2c49a99f7d9cf3f262c76078f16023de788956
+      audit_report:
+        path: docs/experiment2/23-A2-2身份审计.md
+        sha256: d299f77a31fcf1c6276b58724eeadf84b3c0fd0b1ed48b4ada3b1cda7c9e8b03
+    result_report:
+      path: docs/experiment2/21-A2-2正式训练与验证选模结果.md
+      sha256: d7c677ce36345f3bc6c64134ab60d5210acd45c76c78bd987cc9254c908e3be8
+    comprehensive_report:
+      path: docs/experiment2/24-第二阶段综合说明.md
+      sha256: 1647df89935e47d76fcded72d4ea968b1f2a9f78128ac682284b7fa339dab254
+notes: PQC V1 未达到候选任务收益；完整 QK-0 未通过预设 gate；QK-1 不启动。A2 正式训练与验证选模完成，L1 未通过，不进入 L2。METR-LA 量子分支当前协议闭环。

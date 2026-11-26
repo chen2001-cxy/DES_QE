@@ -22,7 +22,7 @@
 | A2-2 chain pilot | `experiment2/a2/chain_pilot/` |
 | A2-2 full acceptance | `../runs/experiment2/a2/full_1e511b82276f44f1/` |
 | A2-2 formal run | `../runs/experiment2/a2/full_58a16e872d554b84/`；`experiment2/a2/formal_run_summary.json` |
-| A2-2 L1 eval | `experiment2/a2/l1_eval/` |
+| A2-2 L1 eval | `experiment2/a2/l1_eval/`；`identity_audit.json` |
 
 实验二身份与哈希以 `experiments/exp2_quantum_sensor_selection/MANIFEST.yaml` 为准。QK-0 未通过预设 gate，QK-1 未启动。
 

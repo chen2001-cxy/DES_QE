@@ -35,6 +35,7 @@
 | 实验二：A2-2 训练链 pilot | `experiment2/19_a2_chain.py` | 逐 epoch、最佳 checkpoint、resume 与配对 pilot |
 | 实验二：A2-2 完整执行器 | `experiment2/20_a2_full.py` | 48-run 可恢复执行 |
 | 实验二：A2-2 L1 评价 | `experiment2/21_a2_l1_eval.py` | 冻结清单的 90 上下文评价与日块 bootstrap |
+| 实验二：A2-2 身份审计 | `experiment2/22_a2_identity_audit.py` | 只读核对清理、预测和 checkpoint 哈希 |
 
 ## 实验一调用关系
 
