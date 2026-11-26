@@ -8,7 +8,7 @@
 
 ## 0. 当前入口（实验一 / 实验二）
 
-2026-11-26：A2 完整编排已实现并完成 48-run × 1 epoch 验收（`051b7a9`）。正式长跑尚未通过审核，执行参数身份、恢复轮数/初始化、原始指标尺度与冻结依赖清单需贯通；评价段关闭。单 epoch 产物登记为执行验收。
+2026-11-26：A2 最终 48-run × 1 epoch 验收及四类衔接修复已完成（`123c44f`）。正式长跑剩一项恢复上限问题：metrics 可能落后于 last.pt，须用 checkpoint 实际进度控制目标总 epoch。正式训练未启动，评价段关闭。
 
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
