@@ -2,7 +2,7 @@ experiment: exp2_quantum_sensor_selection
 status: route_c_c0_probe_failed_no_quantum_residual
 created: 2026-11-24
 closed: 2026-11-26
-problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-23.md
+problem_definition: ../../../../11.16-11.30/相关文档/03-问题定义_第二阶段_草稿_2026-11-26.md
 inputs:
   cache:
     path: reports/09_set_cache_full_088cac8d.npz
