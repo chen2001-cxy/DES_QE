@@ -1,8 +1,8 @@
-# 项目结构（2026-11-26）
+# 项目结构（2026-11-27）
 
-本文件定义仓库目录职责。阶段路线见[研究主线](../../../研究目标与实验主线.md)，运行状态见[进度表](../../../当前进度表.md)，换会话操作见[项目接续指南](../../../项目接续指南.md)。
+本文件定义仓库目录职责。研究目标、阶段路线、运行状态和换会话操作见[当前进度表](../../../当前进度表.md)。
 
-外层目录保存阶段交付、研究计划、参考文献和个人材料。正式代码与实验产物置于 `Code/DES_QE`。实验一冻结材料从[实验一索引](experiment1/00-实验一索引.md)进入，实验二配置、协议与结果从[实验二索引](experiment2/00-实验二索引.md)进入。
+外层目录保存阶段交付、研究计划、参考文献和个人材料。`11.16-11.30/相关文档/` 保存问题定义及阶段报告，`11.16-11.30/实验结果/` 按实验保存结果 Markdown 与 Word。正式代码与机器实验产物置于 `Code/DES_QE`。实验一冻结材料从[实验一索引](experiment1/00-实验一索引.md)进入，实验二配置、协议与结果从[实验二索引](experiment2/00-实验二索引.md)进入。
 
 ## 维护职责
 
@@ -17,16 +17,16 @@ DES_QE/
 ├─ experiments/
 │  ├─ exp1_dynamic_sensor_selection/   # 实验一身份
 │  └─ exp2_quantum_sensor_selection/   # 实验二身份与复现入口
-├─ configs/                            # 共享配置；experiment2/ 含 V1、QK-0 与 A2
+├─ configs/                            # 共享配置；experiment2/ 含 V1、QK-0、A2 与 C0
 ├─ scripts/
 │  ├─ data_processing/                # 可复用数据核验与加工（01–02）
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
-│  └─ experiment2/                    # V1、QK-0、A2 训练和相应评价/诊断入口
+│  └─ experiment2/                    # V1、QK-0、A2、C0 的训练、评价与诊断入口
 ├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
 ├─ tests/                              # 经典与量子实验回归测试
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
-├─ runs/experiment2/                   # 候选训练、checkpoint、资源定标和 A2 的运行身份
+├─ runs/experiment2/                   # 候选训练、checkpoint、资源定标、A2 与 C0 的运行身份
 ├─ reports/                            # 实验一结果和冻结缓存，experiment2/ 放评价与诊断汇总
 ├─ docs/
 │  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
@@ -74,3 +74,5 @@ DES_QE/
 - 配置进入 `configs/experimentN/`；
 - 未正式启动的方向放 `docs/exploration/`，不污染冻结实验链路；
 - A2 的训练子链和正式编排入口分别为 `scripts/experiment2/19_a2_chain.py`、`20_a2_full.py`，配置为 `configs/experiment2/a2_formal.yaml`。单轮验收保存在 `runs/experiment2/a2/full_1e511b82276f44f1/`；正式训练身份为 `runs/experiment2/a2/full_58a16e872d554b84/`，对应[正式训练与选模结果](experiment2/21-A2-2正式训练与验证选模结果.md)。L1 入口为 `scripts/experiment2/21_a2_l1_eval.py`，机器结果在 `reports/experiment2/a2/l1_eval/`，对应[L1 评价结果](experiment2/22-A2-2-L1评价结果.md)。A2 未过 L1，不建立 L2 产物目录。
+- C0 的配置在 `configs/experiment2/c0_residual.yaml`，入口为 `scripts/experiment2/23_c0_residual.py`；OOF 身份在 `runs/experiment2/c0/oof/`，探针模型在 `runs/experiment2/c0/probe/`，结果在 `reports/experiment2/c0/`。C0 gate 未通过，量子残差未训练。
+- 第二阶段问题定义、阶段报告及其 Word 位于外层 `11.16-11.30/相关文档/`；实验一与实验二的分实验结果位于外层 `11.16-11.30/实验结果/`。`docs/experiment2/24-第二阶段综合说明.md` 是项目内研究总览。04/05 修订版 Word 与现有 PDF 尚待同步核验，交付状态以外层当前进度表为准。

@@ -2,9 +2,9 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-换会话从[项目接续指南](../../项目接续指南.md)开始。[研究主线](../../研究目标与实验主线.md)记录研究问题与阶段衔接，[当前进度表](../../当前进度表.md)记录实际运行节点。
+换会话从[当前进度表](../../当前进度表.md)第 0 节开始；该表记录研究问题、阶段衔接与实际运行节点。
 
-实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二的 METR-LA PQC V1、QK-0 和结构条件化 PQC V2（A2）均已完成：V1 未达到候选任务收益，QK-0 未过选择质量门槛，A2 的 L1 局部评价未通过，因此不进入全网络 L2。当前进入候选路线 C（经典底座 + 量子残差）：C0 的 3 seeds × 3 folds 折外 M6 基础预测已经完成并冻结，下一步是经典 Ridge/MLP 残差探针与 C0 可学性判断；量子残差、评价段和 L2 仍未启动。
+实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二 METR-LA 的 PQC V1、QK-0、结构条件化 A2 和路线 C 的 C0 均已完成当前协议：V1 未达到候选任务收益，QK-0 未过选择质量门槛，A2 未过 L1，C0 经典残差探针未改善选点。量子残差和全网络 L2 未启动。阶段文档与实验结果已分别归档；04/05 修订版 Word 的内容与 PDF 仍待同步核验。下一阶段方法待结合现有结果裁决。
 
 ## 0. 当前入口（实验一 / 实验二）
 
@@ -13,7 +13,9 @@ A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运
 - **实验一身份与复现**：[README](experiments/exp1_dynamic_sensor_selection/README.md) · [MANIFEST](experiments/exp1_dynamic_sensor_selection/MANIFEST.yaml) · [REPRODUCE](experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
-- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [PQC诊断](docs/experiment2/10-PQC-V1诊断与量子核接口审计.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2协议](docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md) · [A2正式训练与选模](docs/experiment2/21-A2-2正式训练与验证选模结果.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md) · [C0协议](docs/experiment2/25-C0残差诊断协议.md) · [C0 OOF结果](docs/experiment2/26-C0-OOF基础预测结果.md)
+- **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [第二阶段综合说明](docs/experiment2/24-第二阶段综合说明.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md) · [C0经典残差探针结果](docs/experiment2/27-C0经典残差探针结果.md)
+- **第二阶段文档底稿**：[高阶关系分析报告](../../11.16-11.30/相关文档/04-高阶关系分析报告_第二阶段_2026-11-26.md) · [量子模型 V1 与初步对比结果](../../11.16-11.30/相关文档/05-量子模型V1与初步对比结果_第二阶段_2026-11-26.md)（修订版 Word/PDF 状态见[当前进度表](../../当前进度表.md)）
+- **分实验结果**：[实验一三数据集](../../11.16-11.30/实验结果/01-实验一三数据集结果.md) · [实验二 METR-LA](../../11.16-11.30/实验结果/02-实验二METR-LA量子方法结果.md)（同目录有对应 Word）
 - **后续探索**：[探索区](docs/exploration/README.md)（等价选点降成本；实验二入口见上）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
@@ -70,7 +72,7 @@ python scripts/experiment1/05_combination_utility.py --smoke     # 组合效用�
 python scripts/experiment1/07_high_order_analysis.py --smoke     # 高阶交互小规模，约 20–30 s
 python scripts/experiment1/07b_derive_stats.py --input reports/07_high_order_full_<...>.json
 python scripts/experiment1/08_shared_history.py --order 3        # 共享历史小实验，约 35 s
-python -m pytest -q -p no:cacheprovider                          # 181 passed + 2 skipped（DS 最近报告）
+python -m pytest -q -p no:cacheprovider                          # 当前结果以本机实际运行为准
 ```
 
 全量补充分析（METR-LA）：`07` 约 12 分钟、`08` 约 35 秒。
