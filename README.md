@@ -15,7 +15,7 @@ A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
 - **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [第二阶段综合说明](docs/experiment2/24-第二阶段综合说明.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md) · [C0经典残差探针结果](docs/experiment2/27-C0经典残差探针结果.md)
 - **第二阶段文档底稿**：[高阶关系分析报告](../../11.16-11.30/相关文档/04-高阶关系分析报告_第二阶段_2026-11-26.md) · [量子模型 V1 与初步对比结果](../../11.16-11.30/相关文档/05-量子模型V1与初步对比结果_第二阶段_2026-11-26.md)（修订版 Word/PDF 状态见[当前进度表](../../当前进度表.md)）
-- **分实验结果**：[实验一三数据集](../../11.16-11.30/实验结果/01-实验一三数据集结果.md) · [实验二 METR-LA](../../11.16-11.30/实验结果/02-实验二METR-LA量子方法结果.md)（同目录有对应 Word）
+- **阶段结果**：[整体总览](../../11.16-11.30/实验结果/00-第二阶段实验结果总览.md) · [实验一三数据集](../../11.16-11.30/实验结果/01-实验一三数据集结果.md) · [实验二 METR-LA](../../11.16-11.30/实验结果/02-实验二METR-LA量子方法结果.md)（两份分实验结果有对应 Word；总览为 Markdown）
 - **第二阶段结果整理**：[探索区](docs/exploration/README.md) · [METR-LA 动态决策瓶颈诊断](docs/exploration/动态决策瓶颈诊断_2026-11-29.md) · [动态决策质量缺口诊断](docs/exploration/动态决策质量缺口诊断_2026-11-29.md)（后续实验的参考；新方法尚未立项）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
