@@ -26,6 +26,12 @@
 
 实验二身份与哈希以 `experiments/exp2_quantum_sensor_selection/MANIFEST.yaml` 为准。QK-0 未通过预设 gate，QK-1 未启动。
 
+## 实验一后处理诊断
+
+| 产物 | 用途 |
+| --- | --- |
+| `experiment1_dynamic_selection_timing_2026-11-29.json/.npz/.log` | 只跑选点的逐时刻计时补测；不对应正式实验一结果，供动态决策瓶颈诊断使用 |
+
 ## 已清理
 
 `smoke`、`partial_b10`、无 `_bootstrap_fixed` 的旧 bootstrap、PEMS 旧 float32 高阶结果、旧名 `10_sets_c2_9f714a54` 已从当前分支删除，可经 Git 历史追溯。不要手工改名或移动 current 产物。

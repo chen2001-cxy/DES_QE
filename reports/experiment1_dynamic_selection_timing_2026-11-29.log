@@ -1,0 +1,77 @@
+budget 10% k=21 elapsed=10.868s mean=1.5577ms p95=1.9806ms
+budget 20% k=41 elapsed=20.746s mean=2.9896ms p95=3.4186ms
+budget 30% k=62 elapsed=32.630s mean=4.7021ms p95=5.3060ms
+budget 50% k=104 elapsed=53.930s mean=7.7899ms p95=8.5402ms
+{
+  "status": "timing_only_no_reconstruction_no_metrics",
+  "run_id": "full_06eab3e7_f0603f42_cd5bfabf",
+  "dataset": "metr-la",
+  "test_steps": 6912,
+  "load_seconds": 0.207305,
+  "variability_seconds": 0.08058,
+  "per_budget": {
+    "0.10": {
+      "k": 21,
+      "steps": 6912,
+      "elapsed_seconds": 10.86763,
+      "sum_per_step_seconds": 10.766491,
+      "overhead_seconds": 0.101138,
+      "mean_ms": 1.557652,
+      "median_ms": 1.49135,
+      "p95_ms": 1.980645,
+      "p99_ms": 2.386281,
+      "max_ms": 8.9114,
+      "min_ms": 1.3337
+    },
+    "0.20": {
+      "k": 41,
+      "steps": 6912,
+      "elapsed_seconds": 20.746263,
+      "sum_per_step_seconds": 20.664242,
+      "overhead_seconds": 0.082022,
+      "mean_ms": 2.989618,
+      "median_ms": 2.93815,
+      "p95_ms": 3.418615,
+      "p99_ms": 3.872268,
+      "max_ms": 11.5664,
+      "min_ms": 2.5929
+    },
+    "0.30": {
+      "k": 62,
+      "steps": 6912,
+      "elapsed_seconds": 32.630019,
+      "sum_per_step_seconds": 32.500612,
+      "overhead_seconds": 0.129407,
+      "mean_ms": 4.702056,
+      "median_ms": 4.6214,
+      "p95_ms": 5.30599,
+      "p99_ms": 6.890418,
+      "max_ms": 15.2492,
+      "min_ms": 4.0408
+    },
+    "0.50": {
+      "k": 104,
+      "steps": 6912,
+      "elapsed_seconds": 53.929556,
+      "sum_per_step_seconds": 53.843948,
+      "overhead_seconds": 0.085607,
+      "mean_ms": 7.789923,
+      "median_ms": 7.6944,
+      "p95_ms": 8.540235,
+      "p99_ms": 11.674489,
+      "max_ms": 21.5125,
+      "min_ms": 6.7075
+    }
+  },
+  "identity": {
+    "config_sha256": "f0603f426ebaa78c9315ee1f2ec2c68e5b85ee3e4e5279c4d1078d6b2c5ad235",
+    "params_sha256": "cd5bfabf582a252a40e5672fd0db1a0ffff49e733c9baf542cb9c8a2cdc3c177",
+    "data_fingerprint": null,
+    "code_sha256": "7fcc48eb130c8baf5c18fb043e735f2db171bf55fc123ba0f8dacf8448ac7ef5"
+  },
+  "notes": [
+    "Only selection; no reconstruction, metrics, masks file, or formal run directory.",
+    "record_timings=True includes per-step timer overhead.",
+    "P95 is over 6912 test steps, not over repeated process runs."
+  ]
+}
