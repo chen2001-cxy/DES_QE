@@ -35,12 +35,12 @@ A2 是本阶段最后一个已执行候选：它检验结构编码器 + 小规�
 - PQC V1 结果：`docs/experiment2/09-METR-LA-PQC-V1初步结果.md`
 - PQC V1 诊断：`docs/experiment2/10-PQC-V1诊断与量子核接口审计.md`
 - 量子核 QK-0 结果：`docs/experiment2/14-QK-0结果审核.md`
-- A2-0 结构条件化 PQC V2 协议：`docs/experiment2/15-A2-0结构条件化PQC-V2协议与接口审计.md`
-- A2-1 最小实现与 smoke：`docs/experiment2/16-A2-1最小实现与smoke.md`
-- A2-2 正式训练与选模计划：`docs/experiment2/17-A2-2正式训练与选模计划.md`
-- A2-2 计划预检报告：`docs/experiment2/18-A2-2计划预检报告.md`
-- A2-2 训练链短程预检：`docs/experiment2/19-A2-2训练链短程预检.md`
-- A2-2 完整执行器短程验收：`docs/experiment2/20-A2-2完整执行器短程验收.md`
+- A2-0 结构条件化 PQC V2 协议：`docs/experiment2/archive/15-A2-0结构条件化PQC-V2协议与接口审计.md`
+- A2-1 最小实现与 smoke：`docs/experiment2/archive/16-A2-1最小实现与smoke.md`
+- A2-2 正式训练与选模计划：`docs/experiment2/archive/17-A2-2正式训练与选模计划.md`
+- A2-2 计划预检报告：`docs/experiment2/archive/18-A2-2计划预检报告.md`
+- A2-2 训练链短程预检：`docs/experiment2/archive/19-A2-2训练链短程预检.md`
+- A2-2 完整执行器短程验收：`docs/experiment2/archive/20-A2-2完整执行器短程验收.md`
 - A2-2 正式训练与验证选模结果：`docs/experiment2/21-A2-2正式训练与验证选模结果.md`
 - A2-2 L1 评价结果：`docs/experiment2/22-A2-2-L1评价结果.md`
 - A2-2 身份审计：`docs/experiment2/23-A2-2身份审计.md`
