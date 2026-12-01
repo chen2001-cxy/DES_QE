@@ -47,6 +47,24 @@ def test_non_frozen_budget_is_rejected() -> None:
         MODULE.validate_budgets([0.1, 0.4])
 
 
+def test_rounding_is_not_accepted() -> None:
+    """0.10001 四舍五入后是 0.1，但原值不同，必须拒绝。"""
+    with pytest.raises(ValueError):
+        MODULE.validate_budgets([0.10001])
+    with pytest.raises(ValueError):
+        MODULE.validate_budgets([0.1, 0.20001])
+
+
+def test_config_requires_exactly_four_distinct_levels() -> None:
+    assert MODULE.validate_configured_budgets([0.5, 0.1, 0.3, 0.2]) == [0.1, 0.2, 0.3, 0.5]
+    with pytest.raises(ValueError):
+        MODULE.validate_configured_budgets([0.1, 0.2, 0.3, 0.5, 0.5])
+    with pytest.raises(ValueError):
+        MODULE.validate_configured_budgets([0.1, 0.2, 0.3])
+    with pytest.raises(ValueError):
+        MODULE.validate_configured_budgets([0.1, 0.2, 0.3, 0.4])
+
+
 def test_empty_budget_is_rejected() -> None:
     with pytest.raises(ValueError):
         MODULE.validate_budgets([])

@@ -56,16 +56,43 @@ FROZEN_BUDGETS = (0.1, 0.2, 0.3, 0.5)
 
 
 def validate_budgets(requested) -> list[float]:
-    """校验预算参数：非空、无重复、全部属于冻结四档，返回升序列表。"""
-    normalized = [round(float(b), 4) for b in requested]
-    if not normalized:
+    """按原数值校验预算参数：非空、无重复、全部精确等于冻结四档，返回升序列表。
+
+    不做四舍五入：``0.10001`` 不等于 ``0.1``，必须拒绝，否则会按 22 个节点
+    执行却仍被标成 b10、与 21 个节点的冻结轨迹对照。
+    """
+    values = [float(b) for b in requested]
+    if not values:
         raise ValueError("budgets 不能为空")
-    if len(set(normalized)) != len(normalized):
+    if len(set(values)) != len(values):
         raise ValueError(f"budgets 有重复档位：{requested}")
-    unknown = sorted(set(normalized) - set(FROZEN_BUDGETS))
+    unknown = sorted(set(values) - set(FROZEN_BUDGETS))
     if unknown:
-        raise ValueError(f"budgets 只允许冻结档位 {list(FROZEN_BUDGETS)}，收到未登记档位 {unknown}")
-    return sorted(normalized)
+        raise ValueError(
+            f"budgets 只允许冻结档位 {list(FROZEN_BUDGETS)}（按原值精确匹配，不四舍五入），"
+            f"收到未登记档位 {unknown}"
+        )
+    return sorted(values)
+
+
+def validate_configured_budgets(configured) -> list[float]:
+    """配置侧守卫：必须恰好是四个互异的冻结档位。
+
+    集合比较会放过 ``[0.1, 0.2, 0.3, 0.5, 0.5]`` 这类重复配置，因此同时检查
+    项数与互异性，再检查取值集合。
+    """
+    values = [float(b) for b in configured]
+    if len(values) != len(FROZEN_BUDGETS):
+        raise ValueError(
+            f"配置预算必须恰好包含冻结四档 {list(FROZEN_BUDGETS)}，"
+            f"收到 {len(values)} 项：{configured}"
+        )
+    if len(set(values)) != len(values):
+        raise ValueError(f"配置预算有重复档位：{configured}")
+    unknown = sorted(set(values) - set(FROZEN_BUDGETS))
+    if unknown:
+        raise ValueError(f"配置预算含未登记档位 {unknown}；冻结档位为 {list(FROZEN_BUDGETS)}")
+    return sorted(values)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -168,13 +195,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"缺少冻结动态基线轨迹：{baseline_dir}", file=sys.stderr)
         return 1
 
-    configured = [round(float(b), 4) for b in sel_cfg["budgets"]]
-    if set(configured) != set(FROZEN_BUDGETS):
-        print(
-            f"配置预算 {configured} 与冻结四档 {list(FROZEN_BUDGETS)} 不一致；"
-            "请先确认数据协议与冻结轨迹。",
-            file=sys.stderr,
-        )
+    try:
+        validate_configured_budgets(sel_cfg["budgets"])
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
     try:
         budgets = validate_budgets(args.budgets if args.budgets is not None else sel_cfg["budgets"])
