@@ -1,0 +1,77 @@
+{
+  "symmetrize": "max",
+  "keep_self_loops": true,
+  "isolated_node_policy": "none",
+  "raw": {
+    "shape": [
+      325,
+      325
+    ],
+    "n_nonzero": 2694,
+    "n_unique_weights": 2062,
+    "weight_min": 0.10002,
+    "weight_max": 1.0,
+    "is_symmetric": false,
+    "self_loop_min": 1.0,
+    "self_loop_max": 1.0,
+    "n_self_loops": 325,
+    "asymmetric_pairs": 1818,
+    "n_zero_degree_nodes": 12,
+    "isolated_nodes": [
+      "400001",
+      "400017",
+      "400240",
+      "400560",
+      "400677",
+      "400832",
+      "400964",
+      "401507",
+      "404553",
+      "407202",
+      "407323",
+      "407373"
+    ],
+    "degree_min": 0,
+    "degree_median": 7.0,
+    "degree_max": 22
+  },
+  "isolated_before_fallback": [
+    "400001",
+    "400017",
+    "400240",
+    "400560",
+    "400677",
+    "407202"
+  ],
+  "fallback_weight": 0.10002011805772781,
+  "fallback_edges": [],
+  "final": {
+    "n_nodes": 325,
+    "n_edges_undirected": 2079,
+    "density": 0.03948717948717949,
+    "has_self_loops": true,
+    "degree_min": 0.0,
+    "degree_max": 16.2063,
+    "degree_median": 6.2719,
+    "degree_mean": 6.8021,
+    "isolated_nodes": [
+      "400001",
+      "400017",
+      "400240",
+      "400560",
+      "400677",
+      "407202"
+    ],
+    "n_components": 7,
+    "component_sizes": [
+      319,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "max_fallback_distance_m": 0.0
+}

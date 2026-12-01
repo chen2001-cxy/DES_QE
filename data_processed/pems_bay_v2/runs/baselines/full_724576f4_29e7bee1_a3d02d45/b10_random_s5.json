@@ -1,0 +1,49 @@
+{
+  "row": {
+    "run_id": "full_724576f4_29e7bee1_a3d02d45",
+    "run_file": "b10_random_s5.npz",
+    "budget": 0.1,
+    "k": 32,
+    "method": "random",
+    "seed": 5,
+    "mae": 2.111679,
+    "rmse": 4.378414,
+    "network_fixed_mae": 1.903759,
+    "network_smoothed_mae": 1.903759,
+    "n_cells": 3122011,
+    "steps_with_cells": 10656,
+    "per_node_min": 9517,
+    "per_node_median": 9607,
+    "per_node_nonzero_min": 9517,
+    "zero_eval_nodes": 0,
+    "full_outage_steps": 0,
+    "full_outage_rate": 0.0,
+    "switch_rate": 0.177403,
+    "replacement_ratio": 0.900877,
+    "seconds": 10.28,
+    "recon_seconds": 10.157,
+    "metrics_seconds": 0.121,
+    "save_seconds": 0.117,
+    "selection_seconds": 0.067,
+    "variability_seconds": null,
+    "prior_only_mae": 2.82914,
+    "improvement": 0.253597,
+    "per_step_ms_mean": null,
+    "per_step_ms_median": null,
+    "per_step_ms_p95": null,
+    "per_step_ms_max": null
+  },
+  "meta": {
+    "seed": 5,
+    "k": 32
+  },
+  "test_steps": 10656,
+  "fingerprints": {
+    "data_config_sha256": "35dbb45ab23dc448432cc45328e6035a944b617b5be97bd07a190968a1ff4c99",
+    "data_fingerprint": "724576f42edc7669db341c9d2f55c026311d6b21cf276ac86acacb6898032b16",
+    "data_split_mode": "explicit_dates",
+    "data_scaler_mode": "hybrid",
+    "experiment_config_sha256": "29e7bee137a32548125a41c7df68c557efd91e81aeb7f12a881461441f99ade1",
+    "recon_params_sha256": "a3d02d457308a164b896bf2e42b128ac9ad9233c7e4cb68ee515fd0a823c567f"
+  }
+}

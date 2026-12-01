@@ -42,28 +42,29 @@ pip install -r requirements-quantum.txt # requirements.txt + torch + PennyLane
 
 ## 2. 数据
 
-GitHub `main` 中三套加工数据的可用范围不同：
+GitHub `main` 包含三套冻结的加工数据：
 
 | 数据集 | GitHub 仓库中已有 | 克隆后仍缺少 |
 | --- | --- | --- |
 | METR-LA v2 | `dataset.npz`、图、划分及冻结主线轨迹 | 原始 `metr-la.h5` 与原始传感器图；从原始数据重建时需要另行取得 |
-| PEMS-BAY v2 | 冻结重建器参数、实验配置、结果报告和集合缓存 | `dataset.npz`、加工图及基线轨迹；这些文件目前只在本地，受 `.gitignore` 排除 |
-| Intel Lab v1 | `dataset.npz`、加工图、划分和重建器参数 | 原始 Intel Lab 文件及实验一基线轨迹；基线轨迹目前只在本地 |
+| PEMS-BAY v2 | `dataset.npz`、图、划分、重建器参数及冻结主线轨迹 | 原始 `pems-bay.h5` 与原始传感器图 |
+| Intel Lab v1 | `dataset.npz`、图、划分、重建器参数及冻结主线轨迹 | 原始 Intel Lab 文件 |
 
-因此，仓库可以直接阅读和核验三数据集已发布的汇总结果；只凭一次克隆，尚不能从头复跑 PEMS-BAY 或复用其冻结加工数据。METR-LA 的已上传加工数据可直接用于不需要原始文件的后续步骤。
+克隆仓库后，三数据集的冻结加工输入和主线轨迹均可直接使用。若要从原始文件重新生成加工数据，须按下方路径另行取得原始数据，并核对 [data/README.md](data/README.md) 中的 SHA-256。历史试跑与 smoke 轨迹不属于正式复现输入。
 
 三个数据集的原始文件说明（来源、结构、缺失、编号对应）见 [data/README.md](data/README.md)。
 
-若要**从原始数据重建**（`01`→`03`），把 METR-LA 原始文件放到：
+若要**从原始数据重新生成加工数据**，先从 [DCRNN 数据说明](https://github.com/liyaguang/DCRNN#data-preparation)及其 [METR-LA / PEMS-BAY 下载目录](https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX)取得交通数据；传感器图见 [DCRNN 的 sensor_graph 目录](https://github.com/liyaguang/DCRNN/tree/master/data/sensor_graph)。Intel Lab 原始数据见 [MIT CSAIL 发布页](https://db.csail.mit.edu/labdata/labdata.html)。按下列路径放置，并以 [data/README.md](data/README.md) 所列哈希核对实际副本：
 
 ```
 data/
 ├─ metr-la.h5
 ├─ pems-bay.h5
-└─ sensor_graph/{adj_mx.pkl, graph_sensor_locations.csv, graph_sensor_ids.txt}
+├─ sensor_graph/{邻接、距离、节点编号与位置文件}
+└─ intel_lab/{data.txt.gz, mote_locs.txt, connectivity.txt}
 ```
 
-原始 h5 不随仓库发布；没有它时只能做重建以外的步骤。
+直接使用仓库内的加工数据时，不需要下载原始文件；从原始观测重新加工时才需要上述文件。
 
 ## 3. 复现命令（需要复现时使用）
 
@@ -176,7 +177,7 @@ python scripts/experiment1/04_run_baselines.py            # ~13 min
 ## 8. GitHub 中的材料
 
 - **代码与复现入口**：`src/qe/`、`scripts/data_processing/`、`scripts/experiment1/`、`scripts/experiment2/`、`configs/`、`tests/`、`requirements*.txt`，以及两个实验在 `experiments/` 下的 README、MANIFEST、REPRODUCE。
-- **结果与身份**：仓库内的 `docs/experiment1/`、`docs/experiment2/`、`reports/`、受 Git 跟踪的 `runs/experiment2/` 和部分 `data_processed/` 文件。三数据集加工数据的上传范围见第 2 节；实验二的冻结结果从[身份入口](experiments/exp2_quantum_sensor_selection/README.md)进入。
-- **不随代码仓库发布**：外部发布的原始 h5、被忽略的大型本地加工数据、临时文件，以及位于仓库外层的阶段 Word/Markdown 交付。对应结果可从仓库内报告和机器清单复核。
+- **结果与身份**：仓库内的 `docs/experiment1/`、`docs/experiment2/`、`reports/`、受 Git 跟踪的 `runs/experiment2/`，以及三套正式 `data_processed/` 数据和主线轨迹。实验二的冻结结果从[身份入口](experiments/exp2_quantum_sensor_selection/README.md)进入。
+- **不随代码仓库发布**：原始观测文件、历史试跑与 smoke 轨迹、临时文件，以及位于仓库外层的阶段 Word/Markdown 交付。原始文件获取入口见第 2 节。
 
 `main` 还包含第三阶段的问题定义草案与探索性参照；它们不是已完成的第三阶段正式实验。推送操作按用户当次授权执行。

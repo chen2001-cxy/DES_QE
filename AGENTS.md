@@ -233,13 +233,14 @@ DES_QE/
 | `data/*.h5`、`data/sensor_graph/*` | 原始数据 ~192 MB |
 | `data/intel_lab/` | 外部原始数据 34 MB；已加入 `.gitignore`，不得手工加入提交 |
 | `data_processed/metr_la/**`（历史 v1 输出，当前不存在） | 仅在运行 `configs/metr_la.yaml` 时重新生成；旧协议且体积大，保持忽略 |
-| `data_processed/pems_bay_v2/**` | 实验一 PEMS-BAY 加工数据与轨迹，体积较大；单独目录、暂不入库 |
+| `data_processed/pems_bay_v2/runs/recon_fit/history/`、`runs/baselines/partial_*/` | PEMS-BAY 历史参数与部分试跑；正式加工数据及冻结主线轨迹入库 |
+| `data_processed/intel_lab_v1/runs/baselines/smoke_*/` | Intel Lab 接线试跑；冻结主线轨迹入库 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/`、`tmp/` | 缓存与临时 |
 | `.idea/` | IDE 配置 |
 
 ### 8.3 上传检查清单
 
-1. `git status` 干净，且不出现 `data/`、`data_processed/`（README 与 v2 产物除外）或缓存；
+1. 本次提交仅包含明确选定的文件；原始 `data/`、历史试跑与缓存保持忽略。三数据集的正式加工输入和冻结主线轨迹应在 `data_processed/` 中受 Git 跟踪；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
 3. 以当前提交的测试记录与对应环境为准。准备发布时核对相关回归及结构自检；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。

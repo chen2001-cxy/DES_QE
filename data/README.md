@@ -5,8 +5,8 @@
 
 | 数据集 | 入口文件 | 当前状态 |
 | --- | --- | --- |
-| METR-LA | `metr-la.h5` | 第一阶段唯一数据集，已预处理并跑完实验 |
-| PEMS-BAY | `pems-bay.h5` | 仅下载 + 只读核验，未进入任何实验 |
+| METR-LA | `metr-la.h5` | 已预处理并完成实验一、实验二 METR-LA 分支 |
+| PEMS-BAY | `pems-bay.h5` | 已预处理并完成实验一；原始文件不随仓库发布 |
 | Intel Lab | `intel_lab/` | 已清洗、重建并完成实验一；结果见 `docs/experiment1/results/IntelLab结果.md` |
 | 传感器图 | `sensor_graph/` | 两个交通数据集共用；节点编号对应关系逐项核对过 |
 
@@ -31,7 +31,7 @@
 
 ### 1.1 来源
 
-Los Angeles County 环路检测器速度，5 分钟粒度，2012-03-01 至 2012-06-27。本地文件来自 DCRNN / Graph WaveNet 等公开仓库发布的同一副本；**具体下载日期与地址待核验**。
+Los Angeles County 环路检测器速度，5 分钟粒度，2012-03-01 至 2012-06-27。公开获取入口为 [DCRNN 数据说明](https://github.com/liyaguang/DCRNN#data-preparation)及其 [Google Drive 数据目录](https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX)；图文件见 [sensor_graph 目录](https://github.com/liyaguang/DCRNN/tree/master/data/sensor_graph)。本地下载记录未保留，取得文件后应按下表 SHA-256 确认副本一致。
 
 ### 1.2 文件
 
@@ -90,11 +90,11 @@ Los Angeles County 环路检测器速度，5 分钟粒度，2012-03-01 至 2012-
 
 ## 2. PEMS-BAY
 
-> **状态：仅下载 + 只读核验，未进入任何实验，无预处理产物。** 第一阶段只用 METR-LA（[docs/03](../docs/03-分叉决策登记表.md) D1）。
+> 以下为 2026-11-16 的原始文件核验记录。PEMS-BAY 后来进入实验一，加工输入与冻结结果分别见 `data_processed/pems_bay_v2/` 和[实验一整体报告](../docs/experiment1/02-三数据集整体实验报告.md)。
 
 ### 2.1 来源与文件
 
-Bay Area 高速公路检测器速度，5 分钟粒度，2017-01-01 至 2017-06-30；来自 DCRNN 发布副本，**下载日期与地址待核验**。
+Bay Area 高速公路检测器速度，5 分钟粒度，2017-01-01 至 2017-06-30。公开获取入口为 [DCRNN 数据说明](https://github.com/liyaguang/DCRNN#data-preparation)及其 [Google Drive 数据目录](https://drive.google.com/drive/folders/10FOTa6HXPqX8Pf5WRoRwcFnW9BrNZEIX)；图文件见 [sensor_graph 目录](https://github.com/liyaguang/DCRNN/tree/master/data/sensor_graph)。本地下载记录未保留，取得文件后应按下表 SHA-256 确认副本一致。
 
 | 文件 | 字节 | SHA-256 |
 | --- | --- | --- |
@@ -130,8 +130,8 @@ Bay Area 高速公路检测器速度，5 分钟粒度，2017-01-01 至 2017-06-3
 
 ### 2.5 状态与注意
 
-- 未预处理、未划分、未标准化、未实验；启用前需决定划分（含夏令时断点）、标准化、缺失判定与图处理，并登记 `docs/03`。
-- 不要直接套用 METR-LA 的 83/12/24 划分、hybrid 标准化或 `717804` 规则。
+- 当前加工协议和划分见 [`configs/pems_bay_v2.yaml`](../configs/pems_bay_v2.yaml)；冻结加工数据与主线轨迹见 `data_processed/pems_bay_v2/`。
+- PEMS-BAY 使用自己的划分、标准化与图处理规则；METR-LA 的 `717804` 特例不套用于该数据集。
 - 邻接为加权非对称矩阵（0.10002–1.0），不能当 0/1 图。
 - 历史核验（[docs/01](../docs/01-数据核验报告.md)）：对称化后零度节点 6 个（`400001`、`400017`、`400240`、`400560`、`400677`、`407202`），连通分量 7 个。
 - **孤立节点的口径**（**本次实测**）：邻接带 325 个自环，直接把自环算进度会得到“零孤立节点”的错误结论；**去掉自环**后原始零度节点 12 个，逐元素 `max` 对称化后剩 6 个（即上面 6 个），连通分量 7 个（319 + 6 个单点）。
@@ -139,7 +139,7 @@ Bay Area 高速公路检测器速度，5 分钟粒度，2017-01-01 至 2017-06-3
 
 ## 3. Intel Lab
 
-> **状态：只读结构核验 + G-0 协议（2026-11-16 通过，C′ 划分）；未解压落盘、未生成处理后数据。** 来源 <https://db.csail.mit.edu/labdata/labdata.html>（MIT CSAIL），下载日期 2026-11-14。
+> 以下为 2026-11-16 的原始文件核验记录。Intel Lab 后来完成加工和实验一，冻结输入与结果见 `data_processed/intel_lab_v1/` 和[实验一整体报告](../docs/experiment1/02-三数据集整体实验报告.md)。来源 <https://db.csail.mit.edu/labdata/labdata.html>（MIT CSAIL），下载日期 2026-11-14。
 
 ### 3.1 文件
 
@@ -234,8 +234,9 @@ Bay Area 高速公路检测器速度，5 分钟粒度，2017-01-01 至 2017-06-3
 | `data/README.md` | **跟踪** |
 
 ```text
-data/metr-la.h5 + data/sensor_graph/
-   └─ scripts/02_build_dataset.py → data_processed/metr_la_v2/（见该目录 README）
+data/{metr-la.h5, pems-bay.h5, sensor_graph/, intel_lab/}
+   └─ scripts/data_processing/02_build_dataset.py
+      → data_processed/{metr_la_v2/, pems_bay_v2/, intel_lab_v1/}
 ```
 
-只复现实验时不需要原始文件（仓库已带 `data_processed/metr_la_v2/`）；只有重跑 `01`/`02`/`03` 才需要。
+三套冻结加工数据和主线轨迹已随仓库发布，可直接复用。只有重新执行原始数据检查、加工或重训重建器时才需要上述原始文件；运行方法见[实验一复现入口](../experiments/exp1_dynamic_sensor_selection/REPRODUCE.md)。
