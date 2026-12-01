@@ -50,6 +50,22 @@ RESUME_RULE = (
     "06:00 恢复动态 Greedy；age 由夜间实际读到的观测更新；"
     "重建器继承同一条掩码轨迹"
 )
+# 只允许冻结的实验一四档预算；否则 0.104 会按 22 个节点执行、却与 21 个节点的
+# 冻结轨迹对照，并把目录误标成 b10。子集可以用于调试，但必须是这四个值的非重复子集。
+FROZEN_BUDGETS = (0.1, 0.2, 0.3, 0.5)
+
+
+def validate_budgets(requested) -> list[float]:
+    """校验预算参数：非空、无重复、全部属于冻结四档，返回升序列表。"""
+    normalized = [round(float(b), 4) for b in requested]
+    if not normalized:
+        raise ValueError("budgets 不能为空")
+    if len(set(normalized)) != len(normalized):
+        raise ValueError(f"budgets 有重复档位：{requested}")
+    unknown = sorted(set(normalized) - set(FROZEN_BUDGETS))
+    if unknown:
+        raise ValueError(f"budgets 只允许冻结档位 {list(FROZEN_BUDGETS)}，收到未登记档位 {unknown}")
+    return sorted(normalized)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -152,7 +168,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"缺少冻结动态基线轨迹：{baseline_dir}", file=sys.stderr)
         return 1
 
-    budgets = [float(b) for b in (args.budgets or sel_cfg["budgets"])]
+    configured = [round(float(b), 4) for b in sel_cfg["budgets"]]
+    if set(configured) != set(FROZEN_BUDGETS):
+        print(
+            f"配置预算 {configured} 与冻结四档 {list(FROZEN_BUDGETS)} 不一致；"
+            "请先确认数据协议与冻结轨迹。",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        budgets = validate_budgets(args.budgets if args.budgets is not None else sel_cfg["budgets"])
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     modes = sorted(set(args.modes))
     mode_tag = "+".join(modes)
     budget_tag = "-".join(f"b{int(round(f * 100)):02d}" for f in budgets)
