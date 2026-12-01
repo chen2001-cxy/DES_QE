@@ -3,19 +3,11 @@
 > 状态：PQC V1、QK-0 与 A2 已完成；A2 L1 未通过，不进入 L2。  
 > 不要求重跑；以下命令用于身份核验和已冻结结果复现。
 
+当前 GitHub `main` 包含 METR-LA 的 `data_processed/metr_la_v2/` 加工输入、实验二固定索引、冻结预测和运行身份。核对现有结果无需下载原始 `metr-la.h5`；原始文件的获取与校验见仓库根 [README](../../README.md#2-数据)。
+
 ## 当前可执行
 
 ```powershell
-# 只校验固定组合索引，不覆盖
-python scripts/experiment2/02_train_pqc_v1.py --build-index-only
-
-# PQC V1 评价状态/汇总（已有产物）
-python scripts/experiment2/12_evaluate_manifest.py
-python scripts/experiment2/05_aggregate_eval.py
-
-# QK-I1 smoke（不产生正式 QK-0 结果）
-python scripts/experiment2/15_run_qk0.py --smoke
-
 # QK-I2 dry-run（不写文件）
 python scripts/experiment2/16_run_qk0_full.py --dry-run
 
@@ -25,6 +17,8 @@ python scripts/experiment2/22_a2_identity_audit.py
 # C0 协议 dry-run（不训练 OOF）
 python scripts/experiment2/23_c0_residual.py --dry-run
 ```
+
+PQC V1 冻结选模与评价汇总直接见 `reports/experiment2/selection_manifest.json` 和 `reports/experiment2/evaluation_summary.json`。`02_train_pqc_v1.py --build-index-only`、`12_evaluate_manifest.py`、`05_aggregate_eval.py` 与 QK smoke 会生成或改写产物，重新执行时须在独立副本中确认目标路径。
 
 A2 正式训练与 L1 已执行一次；正式结果在：
 
