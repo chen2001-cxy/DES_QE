@@ -2,10 +2,6 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-本地工作区换会话时，从外层 `当前进度表.md` 第 0 节接手。GitHub 上的仓库入口以本 README 和各实验的 README、MANIFEST、REPRODUCE 为准；外层进度表与正式 Word 交付不在本代码仓库中。
-
-实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二 METR-LA 的 PQC V1、QK-0、结构条件化 A2 和路线 C 的 C0 均已按当前协议收口，未取得相对强经典对照的局部选择收益。第三阶段正在分别界定 METR-LA、PEMS-BAY、Intel Lab 的动态 Greedy 质量缺口；正式实验协议尚未确定。当前阶段状态以本地外层进度表为准。
-
 ## 0. 已完成实验入口
 
 A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运行 `full_58a16e872d554b84` 用时 143.57 分钟；L1 主差值为 −0.002712，0/3 种子方向为正，不进入 L2。
