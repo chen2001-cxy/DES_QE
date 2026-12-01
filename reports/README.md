@@ -32,6 +32,15 @@
 | --- | --- |
 | `experiment1_dynamic_selection_timing_2026-11-29.json/.npz/.log` | 只跑选点的逐时刻计时补测；不对应正式实验一结果，供动态决策瓶颈诊断使用 |
 
+## 实验三（问题界定阶段的参照运行）
+
+| 产物 | 用途 |
+| --- | --- |
+| `experiment3/switch_night_0000-0600_<modes>_<budgets>_<data8>_<config8>_<params8>/summary.json` | 固定时段切换参照：每天 00:00–05:59 强制 Top-K / 静态 Greedy，其余时间动态 Greedy（时段固定，不含自定义窗口参数）；对照实验一冻结动态轨迹；含日程、身份哈希、逐预算指标、06:00 首小时损失、换点与累计新增节点数 |
+| 同名目录下 `b<预算>_{topk,static}.npz` | 各切换轨迹的逐时刻掩码、固定分母 MAE 与有效单元数 |
+
+当前身份为 `switch_night_0000-0600_static+topk_b10-b20-b30-b50_06eab3e7_f0603f42_cd5bfabf`（数据指纹/配置/参数与实验一主线一致）；该参照运行不是正式实验一结果，也不改变实验一冻结身份。
+
 ## 已清理
 
 `smoke`、`partial_b10`、无 `_bootstrap_fixed` 的旧 bootstrap、PEMS 旧 float32 高阶结果、旧名 `10_sets_c2_9f714a54` 已从当前分支删除，可经 Git 历史追溯。不要手工改名或移动 current 产物。

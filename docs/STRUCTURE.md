@@ -21,16 +21,20 @@ DES_QE/
 ├─ scripts/
 │  ├─ data_processing/                # 可复用数据核验与加工（01–02）
 │  ├─ experiment1/                    # 实验一冻结入口（03–12）
-│  └─ experiment2/                    # V1、QK-0、A2、C0 的训练、评价与诊断入口
+│  ├─ experiment2/                    # V1、QK-0、A2、C0 的训练、评价与诊断入口
+│  └─ experiment3/                    # 第三阶段探索性参照入口
 ├─ src/qe/                             # 公共实现；quantum/ 含实验二模型与训练辅助
 ├─ tests/                              # 经典与量子实验回归测试
 ├─ data/                               # 原始数据（不入库）
 ├─ data_processed/                     # 三数据集底座 + 实验一轨迹 + 实验二固定组合索引
 ├─ runs/experiment2/                   # 候选训练、checkpoint、资源定标、A2 与 C0 的运行身份
-├─ reports/                            # 实验一结果和冻结缓存，experiment2/ 放评价与诊断汇总
+├─ reports/                            # 实验一结果和冻结缓存
+│  ├─ experiment2/                     # 实验二评价与诊断汇总
+│  └─ experiment3/                     # 第三阶段探索性参照产物
 ├─ docs/
 │  ├─ experiment1/                     # 实验一入口：索引、协议、报告、results、audits
 │  ├─ experiment2/                     # 实验二索引、协议、缓存审计、实现与资源检查
+│  ├─ experiment3/                     # 第三阶段问题定义与相关文档
 │  ├─ exploration/                     # 未冻结探索与动态决策只读诊断；个人材料已移出
 │  ├─ stage1/                          # 第一阶段材料
 │  ├─ guides/                          # 20/21 阅读指南，22 环境与复现
@@ -50,8 +54,8 @@ DES_QE/
 
 1. **身份层**：`experiments/` 只放身份与复现入口，不放代码或结果。
 2. **实现层**：`scripts/data_processing/` 放可跨实验复用的01–02数据检查与加工入口；`scripts/experiment1/` 保留实验一冻结的03–12运行与分析入口；`scripts/experiment2/`及后续实验在各自目录内从01开始。实验之间共享接口但独立回答研究问题，编号不表达前后依赖。`src/qe/` 继续放公共实现，不为每个实验复制已有模块。
-3. **结果层**：实验一 `reports/` 与 `data_processed/*/runs/` 的冻结产物不搬动、不改名；实验二使用独立的 `data_processed/experiment2/`、`runs/experiment2/`、`reports/experiment2/`。
-4. **文档层**：`docs/experiment1/`、`docs/experiment2/` 分别是两个实验的入口；历史阶段材料由 Git 追溯。
+3. **结果层**：实验一 `reports/` 与 `data_processed/*/runs/` 的冻结产物不搬动、不改名；实验二使用独立的 `data_processed/experiment2/`、`runs/experiment2/`、`reports/experiment2/`。第三阶段当前的固定时段切换参照放在 `reports/experiment3/`，参照产出仅供报告和讨论，不进入策略开发。
+4. **文档层**：`docs/experiment1/`、`docs/experiment2/` 分别是两个实验的入口；`docs/experiment3/` 放[第三阶段问题定义草案](experiment3/01-问题定义-草案.md)及相关材料。第三阶段当前属于问题界定，正式实验身份留待协议确定。历史阶段材料由 Git 追溯。
 5. **交付层**：实验一 `deliverables/experiment1/` 中，11-17 是完整技术报告，11-18 是精简结果报告，二者角色不同；不再使用“唯一正式报告”。
 
 ## 3. 三个共享数据集

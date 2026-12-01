@@ -316,3 +316,108 @@ def select_greedy_online(
         masks=masks,
         meta=meta,
     )
+
+
+def select_greedy_online_schedule(
+    laplacian: np.ndarray,
+    alpha: float,
+    beta: float,
+    k: int,
+    values: np.ndarray,
+    valid: np.ndarray,
+    variability: np.ndarray,
+    forced: np.ndarray | None = None,
+    gamma: float = 0.9,
+    mode: str = "staleness",
+    record_timings: bool = False,
+) -> SelectionResult:
+    """动态贪心 + 可选强制掩码行：``forced[t].any()`` 时本步使用给定集合。
+
+    与 ``select_greedy_online`` 的唯一差别：强制步不做 A-最优搜索，直接采用
+    给定集合（每行必须恰好 K 个节点；全 False 行表示该步仍走动态贪心）。
+    强制步与动态步共用同一个 ``age`` 状态：强制步实际读到的有效观测同样把
+    ``age`` 归零、写入 last_value/last_step，因此恢复动态后下一时刻的权重
+    反映的是强制时段真实发生的观测历史。
+
+    用于"固定时段切换"参照：例如每天 00:00–05:59 强制 Top-K 或静态 Greedy，
+    其余时间恢复动态 Greedy，并由同一条连续轨迹更新重建历史。
+    """
+    if mode not in ("staleness", "activity"):
+        raise ValueError(f"未知贪心权重 {mode!r}")
+
+    values = np.asarray(values, dtype=np.float64)
+    valid = np.asarray(valid, dtype=bool)
+    variability = np.asarray(variability, dtype=np.float64)
+    if values.ndim != 2 or valid.shape != values.shape:
+        raise ValueError("values / valid 必须是同一形状的二维数组")
+    steps, n_nodes = values.shape
+    if np.asarray(laplacian).shape != (n_nodes, n_nodes):
+        raise ValueError("laplacian 形状与节点数不一致")
+    if variability.shape != (n_nodes,):
+        raise ValueError("variability 长度必须等于节点数")
+    if not np.all(np.isfinite(variability)):
+        raise ValueError("variability 必须全部有限")
+    if (variability < 0).any():
+        raise ValueError("variability 不能为负")
+    if not isinstance(k, (int, np.integer)) or not (1 <= k <= n_nodes):
+        raise ValueError(f"K 必须是 [1, {n_nodes}] 内的整数，收到 {k!r}")
+
+    if forced is not None:
+        forced = np.asarray(forced, dtype=bool)
+        if forced.shape != (steps, n_nodes):
+            raise ValueError(f"forced 形状应为 {(steps, n_nodes)}，收到 {forced.shape}")
+        row_sums = forced.sum(axis=1)
+        bad = (row_sums > 0) & (row_sums != k)
+        if bad.any():
+            first = int(np.flatnonzero(bad)[0])
+            raise ValueError(f"forced 第 {first} 步有 {int(row_sums[first])} 个节点，应为 0 或 {k}")
+
+    prior_matrix = alpha * np.asarray(laplacian, dtype=np.float64) + beta * np.eye(n_nodes)
+    base = np.linalg.inv(prior_matrix)
+    base_diag = np.diag(base).copy()
+    observation_weight = 1.0 - beta
+
+    masks = np.zeros((steps, n_nodes), dtype=bool)
+    per_step = np.zeros(steps, dtype=np.float64) if record_timings else None
+    state = variability.copy()
+    last_value = np.zeros(n_nodes, dtype=np.float64)
+    last_step = np.full(n_nodes, -1, dtype=np.int64)
+    has_last = np.zeros(n_nodes, dtype=bool)
+    age = np.full(n_nodes, 1000.0, dtype=np.float64)
+    forced_steps = 0
+
+    for t in range(steps):
+        t_step = time.perf_counter() if record_timings else 0.0
+        if forced is not None and forced[t].any():
+            masks[t] = forced[t]
+            forced_steps += 1
+        else:
+            weights = state * (1.0 - gamma ** np.minimum(age, 1000.0)) if mode == "staleness" else state
+            if weights.sum() <= 0:
+                weights = np.ones(n_nodes)
+            chosen = _greedy_pick(
+                base.copy(), base_diag.copy(), weights, k, observation_weight=observation_weight
+            )
+            masks[t, chosen] = True
+
+        # 状态更新只使用当前已发生的观测；强制步与动态步一致。
+        m = masks[t] & valid[t]
+        if m.any():
+            last_value[m] = values[t, m]
+            last_step[m] = t
+            has_last |= m
+        age = np.where(m, 0.0, age + 1.0)
+        if record_timings:
+            per_step[t] = time.perf_counter() - t_step
+
+    meta = {
+        "k": int(k),
+        "mode": mode,
+        "gamma": gamma,
+        "forced_steps": int(forced_steps),
+        "equivalent_to": "greedy_online" if forced is None else "greedy_online_with_forced_rows",
+    }
+    if record_timings:
+        meta["per_step_seconds"] = per_step.tolist()
+    name = f"greedy_{mode}" if forced is None else f"greedy_{mode}_scheduled"
+    return SelectionResult(name=name, masks=masks, meta=meta)
