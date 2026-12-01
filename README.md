@@ -2,11 +2,11 @@
 
 > **Dynamic Environmental Sensing · Quantum Enhancement**（动态环境感知 · 量子增强）
 
-换会话从[当前进度表](../../当前进度表.md)第 0 节开始；该表记录研究问题、阶段衔接与实际运行节点。
+本地工作区换会话时，从外层 `当前进度表.md` 第 0 节接手。GitHub 上的仓库入口以本 README 和各实验的 README、MANIFEST、REPRODUCE 为准；外层进度表与正式 Word 交付不在本代码仓库中。
 
-实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二 METR-LA 的 PQC V1、QK-0、结构条件化 A2 和路线 C 的 C0 均已按当前协议收口，未取得相对强经典对照的局部选择收益。第三阶段已开始分别研究 METR-LA、PEMS-BAY、Intel Lab 的动态 Greedy 在哪些情境下重建效果较差、可能受哪些因素影响；不预设共同规律，具体主动动态方法与正式实验协议尚未确定。最新节点见外层[当前进度表](../../当前进度表.md)第 0 节。
+实验一三数据集结果已冻结，整合版见 tag `experiment1-integrated-2026-11-23`。实验二 METR-LA 的 PQC V1、QK-0、结构条件化 A2 和路线 C 的 C0 均已按当前协议收口，未取得相对强经典对照的局部选择收益。第三阶段正在分别界定 METR-LA、PEMS-BAY、Intel Lab 的动态 Greedy 质量缺口；正式实验协议尚未确定。当前阶段状态以本地外层进度表为准。
 
-## 0. 当前入口（实验一 / 实验二）
+## 0. 已完成实验入口
 
 A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运行 `full_58a16e872d554b84` 用时 143.57 分钟；L1 主差值为 −0.002712，0/3 种子方向为正，不进入 L2。
 
@@ -14,8 +14,7 @@ A2 已完成 48-run 正式训练、验证选模和一次冻结评价。正式运
 - **实验一文档入口**：[实验一索引](docs/experiment1/00-实验一索引.md) · [协议与评价口径](docs/experiment1/01-实验协议与评价口径.md) · [三数据集整体报告](docs/experiment1/02-三数据集整体实验报告.md)
 - **正式交付**：[交付清单](deliverables/experiment1/MANIFEST.md)（Word；PDF 待重转）
 - **实验二量子效用学习**：[实验二身份](experiments/exp2_quantum_sensor_selection/README.md) · [索引](docs/experiment2/00-实验二索引.md) · [第二阶段综合说明](docs/experiment2/24-第二阶段综合说明.md) · [PQC V1结果](docs/experiment2/09-METR-LA-PQC-V1初步结果.md) · [QK-0结果](docs/experiment2/14-QK-0结果审核.md) · [A2 L1结果](docs/experiment2/22-A2-2-L1评价结果.md) · [C0经典残差探针结果](docs/experiment2/27-C0经典残差探针结果.md)
-- **第二阶段文档底稿**：[高阶关系分析报告](../../11.16-11.30/相关文档/04-高阶关系分析报告_第二阶段.md) · [量子模型 V1 与初步对比结果](../../11.16-11.30/相关文档/05-量子模型V1与初步对比结果_第二阶段.md)（修订版 Word/PDF 状态见[当前进度表](../../当前进度表.md)）
-- **阶段结果**：[整体总览](../../11.16-11.30/实验结果/00-第二阶段实验结果总览.md) · [实验一三数据集](../../11.16-11.30/实验结果/01-实验一三数据集结果.md) · [实验二 METR-LA](../../11.16-11.30/实验结果/02-实验二METR-LA量子方法结果.md)（两份分实验结果有对应 Word；总览为 Markdown）
+- **本地正式阶段交付**：外层 `11.16-11.30/相关文档/` 保存问题定义和阶段报告，`11.16-11.30/实验结果/` 保存总览与分实验结果及其 Word。这两个目录位于本仓库之外；GitHub 阅读以仓库内的实验一报告、实验二综合说明和冻结结果为入口。
 - **第二阶段结果整理**：[探索区](docs/exploration/README.md) · [METR-LA 动态决策瓶颈诊断](docs/exploration/动态决策瓶颈诊断_2026-11-29.md) · [动态决策质量缺口诊断](docs/exploration/动态决策质量缺口诊断_2026-11-29.md)（后续实验的参考；新方法尚未立项）
 - **通用实现**：[脚本导航](scripts/README.md) · [配置包](configs/README.md) · [结构说明](docs/STRUCTURE.md) · [协作规则](AGENTS.md)
 
@@ -166,6 +165,10 @@ python scripts/experiment1/04_run_baselines.py            # ~13 min
 | 中文乱码 | `$env:PYTHONIOENCODING='utf-8'` |
 | `--force` 被拒 | 产物已存在，确认后加 `--force` |
 
-## 8. 上传
+## 8. GitHub 中的材料
 
-原始 h5、临时文件和旧尝试不入库；当前 v2 数据及主线轨迹按既有规则保留在版本管理中。清单见 `AGENTS.md` 第 8 节；上传需用户明确授权。
+- **代码与复现入口**：`src/qe/`、`scripts/data_processing/`、`scripts/experiment1/`、`scripts/experiment2/`、`configs/`、`tests/`、`requirements*.txt`，以及两个实验在 `experiments/` 下的 README、MANIFEST、REPRODUCE。
+- **结果与身份**：仓库内的 `docs/experiment1/`、`docs/experiment2/`、`reports/`、受 Git 跟踪的 `runs/experiment2/` 和必要的 `data_processed/` 文件。实验二的固定评价结果从[身份入口](experiments/exp2_quantum_sensor_selection/README.md)进入。
+- **不随代码仓库发布**：外部发布的原始 h5、被忽略的大型本地加工数据、临时文件，以及位于仓库外层的阶段 Word/Markdown 交付。对应结果可从仓库内报告和机器清单复核。
+
+`main` 还包含第三阶段的问题定义草案与探索性参照；它们不是已完成的第三阶段正式实验。推送操作按用户当次授权执行。

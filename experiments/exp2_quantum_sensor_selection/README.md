@@ -30,19 +30,14 @@ A2 是本阶段最后一个已执行候选：它检验结构编码器 + 小规�
 
 ## 入口
 
-- 问题定义：`../../../../11.16-11.30/相关文档/03-问题定义_第二阶段.md`
-- 实验二索引：`docs/experiment2/00-实验二索引.md`
-- PQC V1 结果：`docs/experiment2/09-METR-LA-PQC-V1初步结果.md`
-- PQC V1 诊断：`docs/experiment2/10-PQC-V1诊断与量子核接口审计.md`
-- 量子核 QK-0 结果：`docs/experiment2/14-QK-0结果审核.md`
-- 实现过程记录（归档）：`docs/experiment2/archive/`
-- A2-2 正式训练与验证选模结果：`docs/experiment2/21-A2-2正式训练与验证选模结果.md`
-- A2-2 L1 评价结果：`docs/experiment2/22-A2-2-L1评价结果.md`
-- A2-2 身份审计：`docs/experiment2/23-A2-2身份审计.md`
-- 第二阶段综合说明：`docs/experiment2/24-第二阶段综合说明.md`
-- C0 残差诊断协议：`docs/experiment2/25-C0残差诊断协议.md`；接口 `scripts/experiment2/23_c0_residual.py`
-- C0 经典残差探针：`docs/experiment2/27-C0经典残差探针结果.md`
-- 配置入口：`configs/experiment2/README.md`
+- 阶段问题定义与正式 Word：位于本地工作区外层 `11.16-11.30/相关文档/`；GitHub 上从下列实验二索引及第二阶段综合说明阅读研究问题和结果。
+- [实验二索引](../../docs/experiment2/00-实验二索引.md)
+- [PQC V1 结果](../../docs/experiment2/09-METR-LA-PQC-V1初步结果.md)与[诊断](../../docs/experiment2/10-PQC-V1诊断与量子核接口审计.md)
+- [量子核 QK-0 结果](../../docs/experiment2/14-QK-0结果审核.md)
+- [A2 正式训练与选模](../../docs/experiment2/21-A2-2正式训练与验证选模结果.md)、[L1 评价](../../docs/experiment2/22-A2-2-L1评价结果.md)与[身份审计](../../docs/experiment2/23-A2-2身份审计.md)
+- [C0 残差诊断协议](../../docs/experiment2/25-C0残差诊断协议.md)与[经典残差探针结果](../../docs/experiment2/27-C0经典残差探针结果.md)
+- [第二阶段综合说明](../../docs/experiment2/24-第二阶段综合说明.md)
+- [实现过程记录](../../docs/experiment2/archive/)与[配置入口](../../configs/experiment2/README.md)
 
 ## 当前不做
 
@@ -52,4 +47,3 @@ A2 是本阶段最后一个已执行候选：它检验结构编码器 + 小规�
 - 不把 QK-0 验证段筛选写成量子核任务优势；
 - 不进入 L2，不重跑 A2 L1；
 - 不迁移 PEMS-BAY/Intel Lab，除非另行协议；
-- 不推送。
