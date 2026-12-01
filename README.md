@@ -42,7 +42,15 @@ pip install -r requirements-quantum.txt # requirements.txt + torch + PennyLane
 
 ## 2. 数据
 
-**仓库自带处理后的 METR-LA v2 数据**（`data_processed/metr_la_v2/`，约 32 MB）与主线运行结果（`data_processed/metr_la_v2/runs/baselines/full_06eab3e7_f0603f42_cd5bfabf/`，约 12 MB），装好环境即可直接跑第 3 节的“直接运行”。PEMS-BAY v2 与 Intel Lab v1 已在本地 `data_processed/` 生成；体积较大，是否随发布以 `.gitignore` 和 MANIFEST 为准。
+GitHub `main` 中三套加工数据的可用范围不同：
+
+| 数据集 | GitHub 仓库中已有 | 克隆后仍缺少 |
+| --- | --- | --- |
+| METR-LA v2 | `dataset.npz`、图、划分及冻结主线轨迹 | 原始 `metr-la.h5` 与原始传感器图；从原始数据重建时需要另行取得 |
+| PEMS-BAY v2 | 冻结重建器参数、实验配置、结果报告和集合缓存 | `dataset.npz`、加工图及基线轨迹；这些文件目前只在本地，受 `.gitignore` 排除 |
+| Intel Lab v1 | `dataset.npz`、加工图、划分和重建器参数 | 原始 Intel Lab 文件及实验一基线轨迹；基线轨迹目前只在本地 |
+
+因此，仓库可以直接阅读和核验三数据集已发布的汇总结果；只凭一次克隆，尚不能从头复跑 PEMS-BAY 或复用其冻结加工数据。METR-LA 的已上传加工数据可直接用于不需要原始文件的后续步骤。
 
 三个数据集的原始文件说明（来源、结构、缺失、编号对应）见 [data/README.md](data/README.md)。
 
@@ -168,7 +176,7 @@ python scripts/experiment1/04_run_baselines.py            # ~13 min
 ## 8. GitHub 中的材料
 
 - **代码与复现入口**：`src/qe/`、`scripts/data_processing/`、`scripts/experiment1/`、`scripts/experiment2/`、`configs/`、`tests/`、`requirements*.txt`，以及两个实验在 `experiments/` 下的 README、MANIFEST、REPRODUCE。
-- **结果与身份**：仓库内的 `docs/experiment1/`、`docs/experiment2/`、`reports/`、受 Git 跟踪的 `runs/experiment2/` 和必要的 `data_processed/` 文件。实验二的固定评价结果从[身份入口](experiments/exp2_quantum_sensor_selection/README.md)进入。
+- **结果与身份**：仓库内的 `docs/experiment1/`、`docs/experiment2/`、`reports/`、受 Git 跟踪的 `runs/experiment2/` 和部分 `data_processed/` 文件。三数据集加工数据的上传范围见第 2 节；实验二的冻结结果从[身份入口](experiments/exp2_quantum_sensor_selection/README.md)进入。
 - **不随代码仓库发布**：外部发布的原始 h5、被忽略的大型本地加工数据、临时文件，以及位于仓库外层的阶段 Word/Markdown 交付。对应结果可从仓库内报告和机器清单复核。
 
 `main` 还包含第三阶段的问题定义草案与探索性参照；它们不是已完成的第三阶段正式实验。推送操作按用户当次授权执行。
