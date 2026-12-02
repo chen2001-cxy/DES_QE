@@ -1,6 +1,6 @@
 # AGENTS.md — 项目运行与依赖约定
 
-**目录迁移提示（2026-12-02）**：当前本地仓库位于 `Code/qes/`；实现位于 `qes/`，原始数据与加工数据分别位于 `data/original/`、`data/processed/`，机器产物位于 `qes/results_middle/`，实验文档与复现材料位于 `docs/products/`、`docs/recurrence/`、`docs/delivery/`。旧章节中的 `scripts/`、`configs/`、`src/qe/`、`data_processed/`、`runs/`、`reports/` 和 `experiments/` 是生成时路径，当前可由 `qe.paths.RepoRoot` 映射；当前命令见各实验 REPRODUCE。接线、结构自检、C0 历史归档只读校验和实验一文档历史哈希核验均已通过；正式复现未运行，迁移尚未提交或推送。核对口径见[结构说明](docs/STRUCTURE.md)。原始数据和 `try/` 个人尝试区不得提交到 Git。以下历史实验身份及分工约束继续有效。
+**目录迁移提示（2026-12-02）**：当前本地仓库位于 `Code/qes/`；实现位于 `qes/`，原始数据与加工数据分别位于 `data/original/`、`data/processed/`，机器产物位于 `qes/results_middle/`，实验文档与复现材料位于 `docs/products/`、`docs/recurrence/`、`docs/delivery/`，跨实验记录位于 `docs/records/`，文档总入口为 `docs/README.md`。旧章节中的 `scripts/`、`configs/`、`src/qe/`、`data_processed/`、`runs/`、`reports/` 和 `experiments/` 是生成时路径，当前可由 `qe.paths.RepoRoot` 映射；当前命令见各实验 REPRODUCE。接线、结构自检、C0 历史归档只读校验和实验一文档历史哈希核验均已通过；正式复现未运行，初次布局迁移已记录于提交 `22047c5`，当前 records 整理及导航调整等待提交前校验。核对口径见[结构说明](docs/STRUCTURE.md)。原始数据和 `try/` 个人尝试区不得提交到 Git。以下历史实验身份及分工约束继续有效。
 
 本文件是给后续所有 agent / 协作者的硬约定，优先级高于各脚本里的示例命令。
 **第一阶段（截至 11-15）已收尾**，项目当前状态见第 0 节。
@@ -41,8 +41,8 @@
 | 主线运行 | `full_06eab3e7_f0603f42_cd5bfabf`（52 条、104 个文件） |
 | 统计 | 第一阶段 12 个主对比 Holm 后**全部 p < 0.05**（修正后最大 0.042，见 `docs/experiment1/audits/日块Bootstrap勘误.md`）；`06` 自校验通过 |
 | 测试 | DS 报告 C0 探针及第二阶段整合后为 202 passed、2 skipped；Codex 未据此重跑全套测试 |
-| 文档 | 各实验索引、环境说明及历史记录由 [文档索引](docs/00-索引.md) 组织 |
-| 仓库 | `https://github.com/chen2001-cxy/DES_QE`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
+| 文档 | 各实验索引、环境说明及历史记录由 [文档索引](docs/README.md) 组织 |
+| 仓库 | `https://github.com/chen2001-cxy/qes`；已推送过基线，后续本地提交默认不推送（见第 11 节） |
 
 冻结结果按对应清单取用。历史 `raw`/`interval_normalized` 分支和已整理的阶段过程文档从 Git 追溯。
 
@@ -144,7 +144,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
 - 实验一当前范围及数据集结论见[三数据集摘要](docs/products/experiment1/03-实验一三数据集结果摘要.md)。新方法按独立协议确定训练、验证、正式局部评价及条件性全网验证；关键裁决点见[当前进度表](../../当前进度表.md)，同一执行器的修复与回归集中交付。
-- 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
+- 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/records/03-分叉决策登记表.md` 登记为可回滚分叉。
 
 ### 5.1 什么改动需要重跑（避免无谓等待）
 
@@ -204,7 +204,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
 ## 7. 分叉优先
 
 真正含糊的选择（评价口径、标准化、时间先验、贪心权重、输出策略）先并行试两条分支：
-配置加开关 → 同数据同评价各跑一遍 → 写差异表 → 证据定主线 → 另一条登记进 `docs/03` 作消融。
+配置加开关 → 同数据同评价各跑一遍 → 写差异表 → 证据定主线 → 另一条登记进 `docs/records/03-分叉决策登记表.md` 作消融。
 如果差异小于噪声，就写"当前数据无法区分"，不要假装选出更优。
 
 > 注意：阶段收尾时**已删除**探性的变异性分支（`raw` / `interval_normalized`）与 `04b` 脚本，
@@ -221,7 +221,8 @@ Code/qes/                     # 当前 Git 仓库根目录
 │  ├─ README.md
 │  └─ processed/              # 共享加工数据、冻结轨迹及实验二索引
 ├─ docs/
-│  ├─ README.md  STRUCTURE.md  00-索引.md  01/02/03/09 等跨实验记录
+│  ├─ README.md  STRUCTURE.md
+│  ├─ records/                # 01 核验、02 交接、03 决策、09 台账
 │  ├─ products/               # 实验、探索、数据处理与临时文档
 │  ├─ recurrence/             # 实验身份、MANIFEST 与 REPRODUCE
 │  └─ delivery/               # 正式交付
@@ -253,13 +254,13 @@ Code/qes/                     # 当前 Git 仓库根目录
 ### 8.3 上传检查清单
 
 1. 从当前仓库根目录整体暂存所有未忽略的文件，包括目录迁移产生的旧路径删除与新路径添加；核对 `.gitignore` 对原始数据、个人尝试区、历史试跑和缓存的排除效果，正式加工输入与冻结主线轨迹应在 `data/processed/` 中受 Git 跟踪；
-2. `docs/00-索引.md` 的分组、链接与实际目录一致；
+2. `docs/README.md` 的分组、链接与实际目录一致；
 3. 以当前提交的测试记录与对应环境为准。准备发布时核对相关回归及结构自检；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。
 
 ### 8.4 推送
 
-仓库已推送到 `https://github.com/chen2001-cxy/DES_QE`（`main`）。
+仓库已推送到 `https://github.com/chen2001-cxy/qes`（`main`）。
 本机沙箱内 `git push` / `git fetch` 走 SSH 会因命名管道被拦而失败（`couldn't create signal pipe`），
 原因、处理顺序与四种通道见 §9.1。
 **推送前必须先看第 11 节：默认只本地提交，上传需用户明确授权。**
@@ -284,7 +285,7 @@ fatal: Could not read from remote repository.
    核对哈希。审批可见、作用范围最小，是 agent 场景的默认做法。
 2. **用户在普通 PowerShell 执行**：`git push origin main`。零权限变换，最稳。
 3. **改走 HTTPS + 个人访问令牌**（2026-11-14 核对：本机未装 GCM、无 `gh`、无 `GITHUB_TOKEN`/`GH_TOKEN`）：
-   `git push https://<token>@github.com/chen2001-cxy/DES_QE.git main`。令牌只从环境变量读取，
+   `git push https://<token>@github.com/chen2001-cxy/qes.git main`。令牌只从环境变量读取，
    不写进 `.git/config`、不写进仓库、不贴进对话。
 4. **离线备份**（不需要网络）：`git bundle create des_qe_backup.bundle --all`，
    需要时 `git clone des_qe_backup.bundle`。
@@ -319,7 +320,7 @@ fatal: Could not read from remote repository.
 
 本节是 DS 后续新增、修改和归档文件时的放置规则。先按用途确定位置，再创建文件；不得先散落到根目录、等阶段结束再集中清理。用户当次明确指定位置时，以用户要求为准。
 
-总入口为根 `README.md`；文档入口为 `docs/00-索引.md`；结构与迁移关系见 `docs/STRUCTURE.md`。脚本已按可复用数据处理与实验归属完成分组；后续正式实验沿用同一规则建立独立目录，不再把入口堆回 `scripts/` 根目录，也不无理由重复搬动冻结入口或结果。
+总入口为根 `README.md`；文档入口为 `docs/README.md`；结构与迁移关系见 `docs/STRUCTURE.md`。脚本已按可复用数据处理与实验归属完成分组；后续正式实验沿用同一规则建立独立目录，不再把入口堆回 `scripts/` 根目录，也不无理由重复搬动冻结入口或结果。
 
 | 文件用途 | 应放位置 | 约束 |
 | --- | --- | --- |
@@ -333,7 +334,8 @@ fatal: Could not read from remote repository.
 | 处理后数据、冻结参数、运行轨迹 | `data_processed/` | 沿用现有数据集及 runs 层级，不改变主线文件名和哈希身份 |
 | 实验二训练与选模产物 | `runs/experiment2/` | 按运行身份区分预检和正式训练。正式清单绑定入选 checkpoint 和冻结输入 |
 | 机器可读结果与必要缓存 | `reports/` | JSON/CSV/NPZ 按 `reports/README.md` 分组；不放人工报告、Word/PDF 或临时截图 |
-| 长期协议与台账 | `docs/` 根目录 | 保留 00 索引、01 核验、02 交接、03 决策、09 台账及 STRUCTURE；不要将每次回复都新增到此层 |
+| 文档总入口与结构说明 | `docs/README.md`、`docs/STRUCTURE.md` | docs 根目录只保留这两个入口；原 00 索引已合并进 README，不再恢复独立索引文件 |
+| 跨实验核验、交接、决策与台账 | `docs/records/` | 保留 01 核验、02 交接、03 决策、09 台账；现有记录优先就地维护，历史状态不冒充当前结论 |
 | 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21、22；同主题优先维护原文档，避免另造重复入口 |
 | 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
 | 正式 Word/PDF 等交付文件 | `deliverables/experiment1/`、`deliverables/stage1/`；外层 `11.16-11.30/相关文档/`、`11.16-11.30/实验结果/` | 仓库内交付遵循对应清单；外层相关文档放问题定义与阶段报告，实验结果按实验分文件。PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
@@ -359,7 +361,7 @@ fatal: Could not read from remote repository.
   - 解释器可用环境变量 `DES_QE_PYTHON` 指定；钩子默认尝试本机 `des_qe_ds`，回退 `des_qe314`。
   - 注意：DSH 沙箱内 git 钩子可能因 `sh` 管道被拦而无法启动；此时用 `git commit --no-verify` 提交，并在普通终端手动跑一次检查，不能跳过检查本身。
 - 新建前：查看当前目录、`git status`、相关 README 和目标同名文件，确认没有覆盖用户文件或其他人的修改。
-- 文档变更：同步 `docs/00-索引.md`；指南、分析与正式报告按 10.1 分开；历史检查点状态不要冒充当前验收状态。
+- 文档变更：同步 `docs/README.md`；指南、分析与正式报告按 10.1 分开；历史检查点状态不要冒充当前验收状态。
 - 脚本、配置、结果变更：DS 同步对应的 `scripts/README.md`、`configs/README.md`、`reports/README.md` 和必要索引，并按 §5.2 向 Codex 报告变化；项目根 `README.md`、项目内 `AGENTS.md` 与 `docs/STRUCTURE.md` 由 Codex 核验后更新。
 - 正式交付变更：同步所在阶段的 MANIFEST，核对源码与交付版对应关系；不要把过程说明写入正式报告正文。
 - 结构变更、移动或更名：DS 先向 Codex 提交旧路径→新路径及引用、哈希和实验身份影响，审核通过后再操作；冻结文件原则上不搬动。确需移动时记录迁移关系并核对前后哈希，不以重跑实验掩盖结构变化。

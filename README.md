@@ -1,8 +1,8 @@
 # DES_QE / qes
 
-动态环境感知与量子增强研究的本地代码仓库。本地目录为 `Code/qes/`；GitHub 页面现显示 `chen2001-cxy/qes`，本地 `origin` 仍记录旧的 `DES_QE.git` 地址，推送前应核对远端指向。
+动态环境感知与量子增强研究的本地代码仓库。本地目录为 `Code/qes/`；GitHub 仓库与本地 `origin` 均指向 `chen2001-cxy/qes`。
 
-**迁移状态（2026-12-02）**：路径解析、忽略规则、复现命令和文档链接已接通。默认结构自检与 `--verify-hashes`、C0 历史归档只读校验均通过；全量测试由 DS 在临时副本中验证为 216 passed、2 skipped。实验一清单的两条文档哈希对应历史版本，现行文档继续单独检查；C0 当前脚本不会冒用旧 fold 身份。没有重训或重跑正式实验，也没有刷新冻结清单；迁移仍在工作区，未提交、未推送。细节见[结构说明](docs/STRUCTURE.md)。
+**迁移状态（2026-12-02）**：路径解析、忽略规则、复现命令和文档链接已接通。默认结构自检与 `--verify-hashes`、C0 历史归档只读校验均通过；全量测试由 DS 在临时副本中验证为 216 passed、2 skipped。实验一清单的两条文档哈希对应历史版本，现行文档继续单独检查；C0 当前脚本不会冒用旧 fold 身份。没有重训或重跑正式实验，也没有刷新冻结清单；初次布局迁移已记录于提交 `22047c5`；当前四份跨实验记录移入 `docs/records/`，原文档索引合并进 `docs/README.md`，这些后续调整等待提交前校验。细节见[结构说明](docs/STRUCTURE.md)。
 
 ## 研究与既有结果
 
@@ -19,7 +19,7 @@
 | [`qes/`](qes/README.md) | 具体实现：`configs/`、`src/qe/`、`scripts/`、`tests/`、`tools/` |
 | [`data/`](data/README.md) | `original/` 原始输入；`processed/` 加工数据与冻结轨迹 |
 | [`qes/results_middle/`](qes/results_middle/README.md) | `runs/` 与 `reports/` 机器中间产物及结果 |
-| [`docs/`](docs/README.md) | `products/` 实验与探索文档；`recurrence/` 实验身份与复现材料；`delivery/` 正式交付 |
+| [`docs/`](docs/README.md) | `products/` 实验与探索文档；`recurrence/` 实验身份与复现材料；`delivery/` 正式交付；`records/` 跨实验核验、交接、决策与台账 |
 | [`docs/STRUCTURE.md`](docs/STRUCTURE.md) | 新旧目录映射、目录职责及归档身份校验 |
 | [`AGENTS.md`](AGENTS.md) | 代码协作、依赖与冻结结果约定 |
 | `try/` | 用户个人尝试区，不由 agent 处理，也不纳入 Git |

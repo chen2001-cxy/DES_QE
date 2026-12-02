@@ -52,10 +52,7 @@ REQUIRED_DIRS = [
     "qes/tests",
     "qes/tools",
 ]
-DOCS_ROOT = {
-    "00-索引.md", "01-数据核验报告.md", "02-预处理与交接说明.md",
-    "03-分叉决策登记表.md", "09-状态台账.md", "STRUCTURE.md", "README.md",
-}
+DOCS_ROOT = {"README.md", "STRUCTURE.md"}
 # 文档入口：严格检查链接；其余 docs 文档同样检查，历史记录如仍引用旧路径需登记说明。
 ENTRY_DOCS = [
     REPO / "README.md",
@@ -64,7 +61,6 @@ ENTRY_DOCS = [
     REPO / "data" / "README.md",
     DOCS / "README.md",
     DOCS / "STRUCTURE.md",
-    DOCS / "00-索引.md",
     CODE / "scripts" / "README.md",
     CODE / "configs" / "README.md",
     CODE / "results_middle" / "README.md",
@@ -162,15 +158,16 @@ def check_links(problems: list[str]) -> None:
 
 
 def check_index(problems: list[str]) -> None:
-    index = DOCS / "00-索引.md"
+    index = DOCS / "README.md"
     if not index.exists():
+        problems.append("缺少 docs/README.md（文档入口与索引）")
         return
     text = index.read_text(encoding="utf-8")
     for md in sorted(DOCS.rglob("*.md")):
-        if md.name == "00-索引.md":
+        if md == index:
             continue
         if md.name not in text:
-            problems.append(f"docs/00-索引.md 未登记：{rel(md)}")
+            problems.append(f"docs/README.md 未登记：{rel(md)}")
 
 
 def check_delivery(problems: list[str]) -> None:

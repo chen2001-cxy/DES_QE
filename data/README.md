@@ -1,6 +1,6 @@
 # 数据目录
 
-本目录区分外部原始输入与项目加工数据。数据处理文档预留在 `docs/products/process/`，该目录当前为空；既有数据的处理协议与校验记录可从 [`qes/configs/`](../qes/configs/README.md)、[`docs/01-数据核验报告.md`](../docs/01-数据核验报告.md)和各实验复现说明查阅。
+本目录区分外部原始输入与项目加工数据。数据处理文档预留在 `docs/products/process/`，该目录当前为空；既有数据的处理协议与校验记录可从 [`qes/configs/`](../qes/configs/README.md)、[`docs/records/01-数据核验报告.md`](../docs/records/01-数据核验报告.md)和各实验复现说明查阅。
 
 | 目录 | 内容 | Git 范围 |
 | --- | --- | --- |
