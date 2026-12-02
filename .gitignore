@@ -9,20 +9,24 @@ pytest-cache-files-*/
 .venv/
 venv/
 
-# 原始数据不纳入版本管理（体积大、来自外部发布）
+# 原始数据：体积大、来自外部发布，只本地使用，不纳入版本管理
+data/original/
 data/*.h5
 data/intel_lab/
 data/sensor_graph/*.pkl
 data/sensor_graph/*.csv
 data/sensor_graph/*.txt
 
-# 预处理产物：仓库带上 METR-LA v2 主线数据与主运行结果，保证装好环境即可跑 04/05/06
+# 用户个人尝试区：agent 不处理，也不入库
+try/
+
+# 预处理产物：仓库带三数据集正式加工数据与冻结主线轨迹
 # 仅排除 v1 对照、旧参数/旧运行与消融轨迹
-data_processed/metr_la/**
-data_processed/metr_la_v2/runs/recon_fit/history/**
+data/processed/metr_la/**
+data/processed/metr_la_v2/runs/recon_fit/history/**
 # 旧版散落在 baselines 根下的单档轨迹
-data_processed/metr_la_v2/runs/baselines/*.npz
-data_processed/metr_la_v2/runs/baselines/*.json
+data/processed/metr_la_v2/runs/baselines/*.npz
+data/processed/metr_la_v2/runs/baselines/*.json
 
 # 已废弃的越界尝试，仅本地保留
 scratch/
@@ -31,17 +35,15 @@ tmp/
 tmp_*
 
 # 保留 PEMS-BAY 正式加工数据与冻结主线轨迹；历史参数和部分试跑留在本地
-data_processed/pems_bay_v2/runs/recon_fit/history/
-data_processed/pems_bay_v2/runs/baselines/partial_*/
+data/processed/pems_bay_v2/runs/recon_fit/history/
+data/processed/pems_bay_v2/runs/baselines/partial_*/
 
 # IDE
 .idea/
 docs/_local/
 
-# 第二阶段尝试区：输出不入库，脚本与说明可入库
-
 # 冒烟产物不入库（正式结果另行登记）
-reports/*_smoke_*
+qes/results_middle/reports/*_smoke_*
 
 # 保留 Intel Lab 冻结主线轨迹；smoke 留在本地
-data_processed/intel_lab_v1/runs/baselines/smoke_*/
+data/processed/intel_lab_v1/runs/baselines/smoke_*/

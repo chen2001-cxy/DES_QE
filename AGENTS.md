@@ -1,5 +1,7 @@
 # AGENTS.md — 项目运行与依赖约定
 
+**目录迁移提示（2026-12-02）**：当前本地仓库位于 `Code/qes/`；实现位于 `qes/`，原始数据与加工数据分别位于 `data/original/`、`data/processed/`，机器产物位于 `qes/results_middle/`，实验文档与复现材料位于 `docs/products/`、`docs/recurrence/`、`docs/delivery/`。旧章节中的 `scripts/`、`configs/`、`src/qe/`、`data_processed/`、`runs/`、`reports/` 和 `experiments/` 是生成时路径，当前可由 `qe.paths.RepoRoot` 映射；当前命令见各实验 REPRODUCE。接线、结构自检、C0 历史归档只读校验和实验一文档历史哈希核验均已通过；正式复现未运行，迁移尚未提交或推送。核对口径见[结构说明](docs/STRUCTURE.md)。原始数据和 `try/` 个人尝试区不得提交到 Git。以下历史实验身份及分工约束继续有效。
+
 本文件是给后续所有 agent / 协作者的硬约定，优先级高于各脚本里的示例命令。
 **第一阶段（截至 11-15）已收尾**，项目当前状态见第 0 节。
 
@@ -16,6 +18,11 @@
 - Codex 不得因发现代码问题而直接修改代码，也不得代替 DS 实施性能优化；应先把可定位、可执行的修改要求交给 DS，再审核 DS 的修正结果。
 - 只有用户在当次任务中**明确要求 Codex 直接修改代码**时，Codex 才可写入代码文件；该授权仅适用于当次明确指定的范围，不能沿用到后续任务。
 - 在 DS 尚未完成或仍在编辑代码时，Codex 应暂停正式审核，避免基于中间版本形成失效结论或与 DS 发生并行写入冲突。
+
+## 阶段工作节奏
+
+- **每阶段前 7 天用于探索与文献阅读。** 可以编写探索代码、运行探索性尝试、比较不同方向，同时配合用户阅读文献，讲清思路、观察和疑问，使用户能够理解和判断所做工作。
+- **从第二周起开展正式实验设计与执行。** 结合探索所得和用户反馈确定正式方案，按方案需要选择性复用第一周的代码与方法，必要时重新实现。探索分支可以独立结束；正式实验的代码、流程和依赖以正式方案为依据，探索产物沿用时保留其原有身份及数据用途。代码实施与审核继续遵循 DS 和 Codex 的分工。
 
 ## 0. 当前状态（2026-12-01）
 
@@ -136,7 +143,7 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
   **不得**写成"高阶互补不存在"；严格验证与池规模/τ 敏感性属第二阶段。
 - 第二阶段**历史计划**：三节点以上定量分析 → 经典高阶效用模型 → 4–6 比特 PQC V1 →
   纠缠/非纠缠与容量匹配经典对照。**以上不纳入 11-15 交付，也不是当前验收条件。**
-- 实验一当前范围及数据集结论见[三数据集摘要](docs/experiment1/03-实验一三数据集结果摘要.md)。新方法按独立协议确定训练、验证、正式局部评价及条件性全网验证；关键裁决点见[当前进度表](../../当前进度表.md)，同一执行器的修复与回归集中交付。
+- 实验一当前范围及数据集结论见[三数据集摘要](docs/products/experiment1/03-实验一三数据集结果摘要.md)。新方法按独立协议确定训练、验证、正式局部评价及条件性全网验证；关键裁决点见[当前进度表](../../当前进度表.md)，同一执行器的修复与回归集中交付。
 - 每个数据协议 / 重建器 / 选择策略选择都要在 `docs/03` 登记为可回滚分叉。
 
 ### 5.1 什么改动需要重跑（避免无谓等待）
@@ -208,39 +215,44 @@ D:\anaconda3\envs\des_qe_ds\python.exe -c "from importlib.metadata import versio
 ### 8.1 需要提交
 
 ```text
-DES_QE/
-├─ README.md  AGENTS.md  requirements.txt  requirements-ds.txt  pytest.ini  .gitignore
-├─ experiments/            # 实验身份：exp1_dynamic_sensor_selection/（README、MANIFEST、REPRODUCE）
-├─ configs/                # 共享数据与分实验配置 + README
-├─ docs/                   # 00/01/02/03/09 + STRUCTURE.md；guides/、stage1/、experiment1/、experiment2/、exploration/、assets/
-├─ reports/                # 当前结果与缓存（JSON/CSV/NPZ）+ README；METR-LA 与 PEMS-BAY 结果按前缀区分
-├─ scripts/                # data_processing/ + experiment1/ + experiment2/
-├─ tools/                  # md_to_docx.py、check_project.py
-├─ src/qe/                 # 库代码
-├─ tests/                  # 经典与量子实验回归测试
-├─ deliverables/stage1/    # DOCX + PDF + MANIFEST
-├─ deliverables/experiment1/ # 完整技术报告 + 精简结果报告 + MANIFEST
-├─ docs/experiment1/       # 实验一入口（索引、协议、报告、results、audits）
-├─ docs/experiment2/       # 实验二协议、实现与资源检查入口
-├─ docs/exploration/       # 未冻结探索材料
-└─ data_processed/README.md + metr_la_v2 + pems_bay_v2 + intel_lab_v1
+Code/qes/                     # 当前 Git 仓库根目录
+├─ README.md  AGENTS.md  requirements*.txt  pytest.ini  .gitignore
+├─ data/
+│  ├─ README.md
+│  └─ processed/              # 共享加工数据、冻结轨迹及实验二索引
+├─ docs/
+│  ├─ README.md  STRUCTURE.md  00-索引.md  01/02/03/09 等跨实验记录
+│  ├─ products/               # 实验、探索、数据处理与临时文档
+│  ├─ recurrence/             # 实验身份、MANIFEST 与 REPRODUCE
+│  └─ delivery/               # 正式交付
+└─ qes/
+   ├─ README.md
+   ├─ configs/                # 数据与实验配置
+   ├─ src/qe/                 # 库代码
+   ├─ scripts/                # 数据处理、实验一至三入口
+   ├─ tests/                  # 回归及身份守卫
+   ├─ tools/                  # 结构与归档自检
+   └─ results_middle/        # 正式机器报告与运行结果
 ```
+
+上述目录内凡未被明确忽略的现有文件随整个仓库提交，不在目录内抽取单个文件。Git 不跟踪空目录；`docs/products/process/`、`docs/products/temp/` 暂为空时不会出现在提交中。
 
 ### 8.2 不提交
 
 | 路径 | 原因 |
 | --- | --- |
-| `data/*.h5`、`data/sensor_graph/*` | 原始数据 ~192 MB |
-| `data/intel_lab/` | 外部原始数据 34 MB；已加入 `.gitignore`，不得手工加入提交 |
-| `data_processed/metr_la/**`（历史 v1 输出，当前不存在） | 仅在运行 `configs/metr_la.yaml` 时重新生成；旧协议且体积大，保持忽略 |
-| `data_processed/pems_bay_v2/runs/recon_fit/history/`、`runs/baselines/partial_*/` | PEMS-BAY 历史参数与部分试跑；正式加工数据及冻结主线轨迹入库 |
-| `data_processed/intel_lab_v1/runs/baselines/smoke_*/` | Intel Lab 接线试跑；冻结主线轨迹入库 |
+| `data/original/`（含外部 h5、图和 Intel Lab 输入） | 外部原始数据，已忽略 |
+| `try/` | 用户个人尝试区，已忽略 |
+| `data/processed/metr_la/**`（历史 v1 输出） | 历史协议且体积大，保持忽略 |
+| `data/processed/pems_bay_v2/runs/recon_fit/history/`、`runs/baselines/partial_*/` | PEMS-BAY 历史参数与部分试跑；正式加工数据及冻结主线轨迹入库 |
+| `data/processed/intel_lab_v1/runs/baselines/smoke_*/` | Intel Lab 接线试跑；冻结主线轨迹入库 |
+| `qes/results_middle/reports/*_smoke_*` | 接线试跑，不作正式结果 |
 | `__pycache__/`、`.pytest_cache/`、`pytest-cache-files-*/`、`tmp/` | 缓存与临时 |
 | `.idea/` | IDE 配置 |
 
 ### 8.3 上传检查清单
 
-1. 本次提交仅包含明确选定的文件；原始 `data/`、历史试跑与缓存保持忽略。三数据集的正式加工输入和冻结主线轨迹应在 `data_processed/` 中受 Git 跟踪；
+1. 从当前仓库根目录整体暂存所有未忽略的文件，包括目录迁移产生的旧路径删除与新路径添加；核对 `.gitignore` 对原始数据、个人尝试区、历史试跑和缓存的排除效果，正式加工输入与冻结主线轨迹应在 `data/processed/` 中受 Git 跟踪；
 2. `docs/00-索引.md` 的分组、链接与实际目录一致；
 3. 以当前提交的测试记录与对应环境为准。准备发布时核对相关回归及结构自检；
 4. 文档中无本机绝对路径（统一 `conda run -n <你的环境名> python`）。

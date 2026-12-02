@@ -1,0 +1,74 @@
+{
+  "symmetrize": "max",
+  "keep_self_loops": true,
+  "isolated_node_policy": "knn_fallback",
+  "raw": {
+    "shape": [
+      207,
+      207
+    ],
+    "n_nonzero": 1722,
+    "n_unique_weights": 1476,
+    "weight_min": 0.100084,
+    "weight_max": 1.0,
+    "is_symmetric": false,
+    "self_loop_min": 1.0,
+    "self_loop_max": 1.0,
+    "n_self_loops": 207,
+    "asymmetric_pairs": 1303,
+    "n_zero_degree_nodes": 5,
+    "isolated_nodes": [
+      "717804",
+      "769867",
+      "717513",
+      "717825",
+      "717595"
+    ],
+    "degree_min": 0,
+    "degree_median": 7.0,
+    "degree_max": 18
+  },
+  "isolated_before_fallback": [
+    "717804"
+  ],
+  "fallback_weight": 0.10008397698402405,
+  "fallback_edges": [
+    {
+      "node": "717804",
+      "node_index": 26,
+      "neighbor": "717816",
+      "neighbor_index": 9,
+      "distance_m": 6799.78
+    },
+    {
+      "node": "717804",
+      "node_index": 26,
+      "neighbor": "760024",
+      "neighbor_index": 43,
+      "distance_m": 7248.26
+    },
+    {
+      "node": "717804",
+      "node_index": 26,
+      "neighbor": "769430",
+      "neighbor_index": 82,
+      "distance_m": 7274.0
+    }
+  ],
+  "final": {
+    "n_nodes": 207,
+    "n_edges_undirected": 1316,
+    "density": 0.06172318371558557,
+    "has_self_loops": true,
+    "degree_min": 0.3003,
+    "degree_max": 11.1335,
+    "degree_median": 5.6212,
+    "degree_mean": 5.3177,
+    "isolated_nodes": [],
+    "n_components": 1,
+    "component_sizes": [
+      207
+    ]
+  },
+  "max_fallback_distance_m": 7274.0
+}
