@@ -1,6 +1,6 @@
 # AGENTS.md — 项目运行与依赖约定
 
-**目录迁移提示（2026-12-02）**：当前本地仓库位于 `Code/qes/`；实现位于 `qes/`，原始数据与加工数据分别位于 `data/original/`、`data/processed/`，机器产物位于 `qes/results_middle/`，实验文档与复现材料位于 `docs/products/`、`docs/recurrence/`、`docs/delivery/`，跨实验记录位于 `docs/records/`，文档总入口为 `docs/README.md`。旧章节中的 `scripts/`、`configs/`、`src/qe/`、`data_processed/`、`runs/`、`reports/` 和 `experiments/` 是生成时路径，当前可由 `qe.paths.RepoRoot` 映射；当前命令见各实验 REPRODUCE。接线、结构自检、C0 历史归档只读校验和实验一文档历史哈希核验均已通过；正式复现未运行，初次布局迁移已记录于提交 `22047c5`，当前 records 整理及导航调整等待提交前校验。核对口径见[结构说明](docs/STRUCTURE.md)。原始数据和 `try/` 个人尝试区不得提交到 Git。以下历史实验身份及分工约束继续有效。
+**目录迁移提示（2026-12-02）**：当前本地仓库位于 `Code/qes/`；实现位于 `qes/`，原始数据与加工数据分别位于 `data/original/`、`data/processed/`，机器产物位于 `qes/results_middle/`，实验文档与复现材料位于 `docs/products/`、`docs/recurrence/`、`docs/delivery/`，跨实验记录位于 `docs/records/`，文档总入口为 `docs/README.md`。旧章节中的 `scripts/`、`configs/`、`src/qe/`、`data_processed/`、`runs/`、`reports/` 和 `experiments/` 是生成时路径，当前可由 `qe.paths.RepoRoot` 映射；当前命令见各实验 REPRODUCE。接线、结构自检、C0 历史归档只读校验和实验一文档历史哈希核验均已通过；正式复现未运行，初次布局迁移已记录于提交 `22047c5`，records 整理与索引合并已记录于提交 `c69fd30`；后续文件放置按第 10.1 节执行。核对口径见[结构说明](docs/STRUCTURE.md)。原始数据和 `try/` 个人尝试区不得提交到 Git。以下历史实验身份及分工约束继续有效。
 
 本文件是给后续所有 agent / 协作者的硬约定，优先级高于各脚本里的示例命令。
 **第一阶段（截至 11-15）已收尾**，项目当前状态见第 0 节。
@@ -316,33 +316,37 @@ fatal: Could not read from remote repository.
 - 总流程图 PNG 位于 `docs/assets/stage1/DES_QE_项目总流程.png`，与项目导读中的总流程对应；流程调整时同步图片与 Mermaid 源。
 - 第一阶段交付物只放 `deliverables/stage1/`，不要把根 README、AGENTS、requirements 复制进去；该目录自己的 MANIFEST 是交付清单，应保留。
 
-### 10.1 阶段收尾后的目录规范（2026-11-13）
+### 10.1 当前目录规范（2026-12-02）
 
-本节是 DS 后续新增、修改和归档文件时的放置规则。先按用途确定位置，再创建文件；不得先散落到根目录、等阶段结束再集中清理。用户当次明确指定位置时，以用户要求为准。
+本节规定后续新增、修改和归档文件的位置，以仓库根目录 `Code/qes/` 为基准。历史协议与冻结清单中的旧路径用于溯源；新文件按下表放置。完整结构由 `docs/STRUCTURE.md` 维护。
 
-总入口为根 `README.md`；文档入口为 `docs/README.md`；结构与迁移关系见 `docs/STRUCTURE.md`。脚本已按可复用数据处理与实验归属完成分组；后续正式实验沿用同一规则建立独立目录，不再把入口堆回 `scripts/` 根目录，也不无理由重复搬动冻结入口或结果。
+总入口为根 `README.md`；文档总入口为 `docs/README.md`。简单说明集中在对应层 README，只有具有独立协议或复现要求时才新增子目录 README。
 
 | 文件用途 | 应放位置 | 约束 |
 | --- | --- | --- |
-| 项目入口、协作规则、依赖与版本管理配置 | 项目根目录 | 只保留 README、AGENTS、requirements、pytest 与 Git 配置等入口；不放报告、图片、数据或一次性脚本 |
-| 数据协议、重建器与分析配置 | `configs/` | 按 `configs/README.md` 分类。实验二配置归 `configs/experiment2/` |
-| 用户项目的可复用实现 | `src/qe/` | 按功能组织模块，不把实验启动逻辑、报告和结果放进去 |
-| 实验运行入口 | `scripts/data_processing/`、`scripts/experiment1/`、`scripts/experiment2/` | 数据处理01–02独立复用；实验一保留03–12历史编号；实验二及后续实验在各自目录从01开始；新增入口登记到 `scripts/README.md` |
-| 测试 | `tests/` | 使用 `test_*.py`，覆盖实际生产流程；不把测试输出放根目录 |
-| 文档生成等辅助工具 | `tools/` | 与实验入口分开；一次性调试脚本放 `tmp/`，不要混入正式工具 |
-| 原始数据 | `data/` | 保留来源与只读使用方式；原始论文、官方复现代码应放外层项目的“参考文献/”，不放本仓库 |
-| 处理后数据、冻结参数、运行轨迹 | `data_processed/` | 沿用现有数据集及 runs 层级，不改变主线文件名和哈希身份 |
-| 实验二训练与选模产物 | `runs/experiment2/` | 按运行身份区分预检和正式训练。正式清单绑定入选 checkpoint 和冻结输入 |
-| 机器可读结果与必要缓存 | `reports/` | JSON/CSV/NPZ 按 `reports/README.md` 分组；不放人工报告、Word/PDF 或临时截图 |
-| 文档总入口与结构说明 | `docs/README.md`、`docs/STRUCTURE.md` | docs 根目录只保留这两个入口；原 00 索引已合并进 README，不再恢复独立索引文件 |
-| 跨实验核验、交接、决策与台账 | `docs/records/` | 保留 01 核验、02 交接、03 决策、09 台账；现有记录优先就地维护，历史状态不冒充当前结论 |
-| 项目介绍与代码阅读指南 | `docs/guides/` | 当前为 20、21、22；同主题优先维护原文档，避免另造重复入口 |
-| 第一阶段报告源码 | `docs/stage1/` | 只保留 29 号整体报告；历史分析已并入，不再单列 |
-| 正式 Word/PDF 等交付文件 | `deliverables/experiment1/`、`deliverables/stage1/`；外层 `11.16-11.30/相关文档/`、`11.16-11.30/实验结果/` | 仓库内交付遵循对应清单；外层相关文档放问题定义与阶段报告，实验结果按实验分文件。PDF 由用户转换；不混入缓存、审核对话和工具脚本 |
-| 需要保留的图片、截图 | `docs/assets/` | 按用途分组；`review/_boost.png` 为历史沟通截图，不是实验结果 |
-| 短期调试、裁图、临时输出 | `tmp/`（需要时创建） | 已忽略，不作为唯一证据来源；验收所需产物应转入正式位置并登记 |
+| 项目入口、协作规则、依赖和 Git 配置 | 仓库根目录 | 不放实验输出、一次性脚本或报告 |
+| 数据与实验配置 | `qes/configs/` | 共享数据配置沿用原位；新实验配置按 `experimentN/` 分组 |
+| 可复用实现 | `qes/src/qe/` | 按功能组织；入口调用公共模块，不复制整套工程 |
+| 数据处理入口 | `qes/scripts/data_processing/` | 跨实验复用；处理协议文档放 `docs/products/process/` |
+| 正式实验入口 | `qes/scripts/experimentN/` | 编号仅在目录内有效；现有实验一 03–12 编号保留 |
+| 探索代码与配置 | 按需建 `qes/scripts/exploration/<主题>/`、`qes/configs/exploration/<主题>/` | 第一周可独立尝试；转入正式实验时按正式方案选择性复用，记录来源 |
+| 测试、维护工具 | `qes/tests/`、`qes/tools/` | 按模块或实验分组；脚本入口登记在 `qes/scripts/README.md` |
+| 原始输入 | `data/original/` | 仅本地使用，受 `.gitignore` 排除；来源说明在 `data/README.md` |
+| 共享加工数据 | `data/processed/<数据集>/` | 既有冻结参数和轨迹沿用原位与身份 |
+| 实验专用加工数据 | `data/processed/experimentN/` | 与共享底座区分，记录数据来源与处理配置 |
+| 模型、checkpoint 和训练记录 | `qes/results_middle/runs/experimentN/<运行身份>/` | 每次正式运行具有独立身份，不覆盖冻结运行 |
+| 机器结果、指标、缓存和诊断 | `qes/results_middle/reports/experimentN/` | 既有实验一平铺结果保持原位；新增实验按目录分组 |
+| 探索运行与结果 | `qes/results_middle/runs/exploration/<主题>/`、`qes/results_middle/reports/exploration/<主题>/` | 按需创建；明确标注探索用途，不自动变成正式实验结果 |
+| 文档总入口与结构说明 | `docs/README.md`、`docs/STRUCTURE.md` | docs 根只保留这两个入口；原 00 索引已合并，不再另建 |
+| 跨实验核验、交接、决策与台账 | `docs/records/` | 01、02、03、09 记录优先就地维护 |
+| 实验协议、分析与报告源码 | `docs/products/experimentN/` | 与对应实验一致；相关图表放在所属主题目录中 |
+| 探索、非探索阶段临时实验、数据处理说明 | `docs/products/exploration/`、`temp/`、`process/` | 遵循 `docs/README.md` 的职责定义；完成后按证据与用途归档 |
+| 实验身份与复现材料 | `docs/recurrence/<实验身份>/` | README、MANIFEST、REPRODUCE；保留原始生成身份 |
+| Word、Excel 等正式交付 | `docs/delivery/experimentN/` 或 `stageN/` | 阶段编号由用户确定；交付版对应报告源码和清单 |
+| 短期调试与临时输出 | `qes/tmp/` | 已忽略；需要保留的证据转入正式记录位置 |
+| 用户个人尝试 | `try/` | 用户维护、Git 忽略；agent 不将其作为探索代码默认目录 |
 
-说明：`reports/` 是机器结果，`docs/stage1/` 是可读说明与报告源码，`deliverables/stage1/` 是正式交付版。三者按用途关联，不复制出三套同类文件。冻结配置与 `data_processed/` 历史副本里的 `docs/stage2/` 注释保留原文，用于维持哈希身份，不代表当前文件仍存在。
+新目录在实际需要时创建。第一周探索与第二周正式实验的衔接按“阶段工作节奏”执行，不能把全部探索代码和流程自动延续。既有冻结配置、清单及产物保留生成时内容，目录规范不构成重跑授权。
 
 ### 10.2 命名、版本与后续阶段
 
@@ -351,18 +355,18 @@ fatal: Could not read from remote repository.
 3. **过程记录归入所属阶段。** 只在用户要求或确有溯源价值时新建独立记录，使用“YYYY-MM-DD_主题_审核记录.md”等明确名称。同一检查点的简短进度优先追加状态台账，不每轮制造一份重复总结。旧稿默认通过 Git 追溯，不自行重建已清理的 history/archive；用户要求保留独立历史副本时再按指定位置保存并列出索引。
 4. **机器产物必须可区分。** 延续既有脚本前缀与 run_id/参数哈希命名。新增实验使用独立输出身份；修正已有结果时保留父产物身份和修正来源，不手工改结果数字。不得仅为整理而修改带哈希的脚本、配置或结果。
 5. **正式版本与源码对应。** MANIFEST 应列明交付文件、对应 Markdown 源和版本/日期；不要同时将两个文件标为唯一当前版。Word 格式与公式检查遵守外层 AGENTS：由用户转换 PDF，助手不得自行转换。
-6. **新阶段另行分组。** 用户确认启动后，才按需建立 `docs/experiment2/`、`deliverables/experiment2/` 等对应实验目录；不要预建空目录或把新阶段材料继续塞入 stage1。共享协议、公共代码和指南继续维护原位置，不整套复制工程。
+6. **新阶段另行分组。** 用户确认启动后，才按需建立 `docs/products/experimentN/`、`docs/delivery/experimentN/` 等对应实验目录；不要预建空目录或把新阶段材料继续塞入 stage1。共享协议、公共代码和指南继续维护原位置，不整套复制工程。
 7. **路径书写一致。** 正文中的代码样式路径以项目根目录为基准；Markdown 可点击链接按所在文件使用相对路径。移动文件时同步检查入链和出链，不只修改文件所在目录。
 
 ### 10.3 DS 每次交付前的结构自检
 
-- **本地已启用硬检查**：`tools/check_project.py` + `.git/hooks/pre-commit`。提交前自动检查根目录散落文件、docs 分组、Markdown 链接、scripts 登记、MANIFEST、禁止提交路径；失败则阻止提交。
-  - 手动运行：`python tools/check_project.py`；
+- **本地已启用硬检查**：`qes/tools/check_project.py` + `.git/hooks/pre-commit`。提交前自动检查根目录散落文件、docs 分组、Markdown 链接、scripts 登记、MANIFEST、禁止提交路径；失败则阻止提交。
+  - 手动运行：`python qes/tools/check_project.py`；
   - 解释器可用环境变量 `DES_QE_PYTHON` 指定；钩子默认尝试本机 `des_qe_ds`，回退 `des_qe314`。
   - 注意：DSH 沙箱内 git 钩子可能因 `sh` 管道被拦而无法启动；此时用 `git commit --no-verify` 提交，并在普通终端手动跑一次检查，不能跳过检查本身。
 - 新建前：查看当前目录、`git status`、相关 README 和目标同名文件，确认没有覆盖用户文件或其他人的修改。
 - 文档变更：同步 `docs/README.md`；指南、分析与正式报告按 10.1 分开；历史检查点状态不要冒充当前验收状态。
-- 脚本、配置、结果变更：DS 同步对应的 `scripts/README.md`、`configs/README.md`、`reports/README.md` 和必要索引，并按 §5.2 向 Codex 报告变化；项目根 `README.md`、项目内 `AGENTS.md` 与 `docs/STRUCTURE.md` 由 Codex 核验后更新。
+- 脚本、配置、结果变更：DS 同步对应的 `qes/scripts/README.md`、`qes/configs/README.md`、`qes/results_middle/reports/README.md` 和必要索引，并按 §5.2 向 Codex 报告变化；项目根 `README.md`、项目内 `AGENTS.md` 与 `docs/STRUCTURE.md` 由 Codex 核验后更新。
 - 正式交付变更：同步所在阶段的 MANIFEST，核对源码与交付版对应关系；不要把过程说明写入正式报告正文。
 - 结构变更、移动或更名：DS 先向 Codex 提交旧路径→新路径及引用、哈希和实验身份影响，审核通过后再操作；冻结文件原则上不搬动。确需移动时记录迁移关系并核对前后哈希，不以重跑实验掩盖结构变化。
 - 完成前：检查本地链接、命名和根目录是否新增杂项；确认 `.gitignore` 没有误隐藏唯一需要交付的文件，也没有将原始数据或临时缓存带入提交。
